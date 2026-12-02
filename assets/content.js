@@ -172,15 +172,21 @@ const MISSIONS = [
         {q:"Kuras lietas Rihardam būtu jāizdzēš vai jāpaslēpj? <span class='mut'>(visas)</span>", multi:true, opts:["Skola un klase","Mājas numurs bildē","GPS atrašanās vieta foto datos","Ceļojuma datumi, kad māja tukša","Stāsts par paroli","Dzimšanas datums","Viņa mīļākā futbola komanda"], ok:[0,1,2,3,4,5], pts:12}
       ],
       ex:"Atsevišķi ieraksti šķiet nevainīgi. Kopā tie atklāj paroli, adresi, skolu un laiku, kad māja ir tukša. Tieši tā strādā īsti krāpnieki: viņi saliek kopā mazas detaļas."},
-    {type:"toggles", title:"Labo savu profilu", intro:"Iestati savu (izdomāto) profilu droši. Par nepareiziem iestatījumiem punkti netiek doti.", start:[true,true,false,true,false,false,true], items:[
-      {t:"Profils redzams visiem (publisks)", want:false, why:"Labāk tikai draugiem."},
-      {t:"Rādīt manu atrašanās vietu ierakstos", want:false, why:"Atklāj, kur tu esi un kur dzīvo."},
-      {t:"Divpakāpju autentifikācija (2FA)", want:true, why:"Pat ja parole nopludināta, kontu nevar viegli uzlauzt."},
-      {t:"Ļaut citiem mani atzīmēt bez apstiprinājuma", want:false, why:"Tu kontrolē, kur parādās tavs vārds."},
-      {t:"Rādīt tālruņa numuru profilā", want:false, why:"Svešiniekiem nevajag tavu numuru."},
-      {t:"Ziņas drīkst sūtīt tikai draugi", want:true, why:"Mazāk krāpnieku un svešinieku."},
-      {t:"Brīdināt par pieteikšanos no jaunas ierīces", want:true, why:"Uzzināsi, ja kāds mēģina ielauzties."}
-    ], pts:4},
+    {type:"toggles", title:"Palīdzi Rihardam iestatīt profilu", intro:"Rihards saprata, cik daudz par viņu var uzzināt. Viņš negrib slēgt profilu, bet grib to iestatīt gudri. Viņa vēlmes:",
+      wishes:["“Gribu, lai arī svešinieki redz manus <b>futbola video</b> un man būtu vairāk sekotāju.”",
+              "“Negribu, lai kāds uzzina, <b>kur es dzīvoju</b> vai <b>kad esam prom</b>.”",
+              "“Negribu, lai manu kontu <b>uzlauž</b>.”",
+              "“Gribu pats izlemt, <b>kur parādās mans vārds</b> un <b>kas man raksta</b>.”"],
+      start:[false,true,false,false,true,true,false,true], items:[
+      {t:"Profils redzams visiem (publisks)", want:true, why:"1. vēlme: video redz arī svešinieki. Publisks profils nav aizliegts, svarīgi ir, ko tajā rādi."},
+      {t:"Rādīt atrašanās vietu ierakstos", want:false, why:"2. vēlme: atrašanās vieta atklāj, kur dzīvo un kur esi tagad."},
+      {t:"Divpakāpju autentifikācija (2FA)", want:true, why:"3. vēlme: pat ja paroli uzmin, bez otrā koda kontā netiek."},
+      {t:"Ļaut citiem mani atzīmēt bez apstiprinājuma", want:false, why:"4. vēlme: tu pats apstiprini, kur parādās tavs vārds."},
+      {t:"Rādīt tālruņa numuru profilā", want:false, why:"2. un 4. vēlme: svešinieki var zvanīt un uzzināt vairāk."},
+      {t:"Privātas ziņas drīkst sūtīt tikai tie, kam sekoju", want:true, why:"4. vēlme: tu izlem, kas tev raksta. Sekotāji video var skatīties tāpat."},
+      {t:"Brīdināt par pieteikšanos no jaunas ierīces", want:true, why:"3. vēlme: uzzināsi, ja kāds mēģina ielauzties."},
+      {t:"Ceļojuma bildes publicēt uzreiz, kamēr esam prom", want:false, why:"2. vēlme: publicē pēc atgriešanās, citādi visi zina, ka māja ir tukša."}
+    ], pts:4, ex:"Drošs profils nenozīmē slēgtu profilu. Var būt populārs un publisks, ja nerādi adresi, atrašanās vietu, telefonu un to, kad esi prom, un ja konts ir aizsargāts ar 2FA."},
     {type:"mc", q:"Kura parole ir <b>visdrošākā</b>?", opts:["Bruno1405!","R1h@rds2012","Zils-Velosipēds-Lec-7-Mākoņos","Qwerty!2024#"], ok:[2], pts:10, ex:"Gara frāze no nesaistītiem vārdiem ir gan droša, gan viegli iegaumējama. Parole ar mājdzīvnieka vārdu vai datumu ir vāja, pat ja tai pievieno simbolu."}
   ]},
 

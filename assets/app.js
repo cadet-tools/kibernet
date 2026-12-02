@@ -403,14 +403,16 @@ function renderStep(st){
   }
   case "toggles": {
     if(!A.tg) A.tg = st.start.slice();
-    return `<div class="card"><span class="tag">${ic("sliders")} Privātuma iestatījumi</span><h3 style="margin:10px 0 4px">${st.title}</h3><p class="mut small">${st.intro}</p>
+    return `<div class="card"><span class="tag">${ic("sliders")} Privātuma iestatījumi</span><h3 style="margin:10px 0 4px">${st.title}</h3><div class="small mut">${st.intro}</div>
+      ${st.wishes?`<div class="wishes">${st.wishes.map((w,i)=>`<div class="wish"><span>${i+1}</span><div>${w}</div></div>`).join("")}</div><p class="small mut" style="margin:10px 0 0">Iestati katru slēdzi tā, lai izpildītos <b>visas</b> Riharda vēlmes.</p>`:""}
       ${st.items.map((it,i)=>`<div class="tog"><div class="sp"><div>${it.t}</div>${A.checked?`<div class="small" style="color:${A.tg[i]===it.want?"var(--li)":"var(--amb)"}">${A.tg[i]===it.want?"Pareizi:":(it.want?"Jāieslēdz:":"Jāizslēdz:")} ${it.why}</div>`:""}</div>
         <button class="sw ${A.tg[i]?"on":""}" onclick="if(!A.checked){A.tg[${i}]=!A.tg[${i}];SFX.toggleSw(A.tg[${i}]);rer()}" aria-label="pārslēgt"></button></div>`).join("")}
-      ${A.checked?fb(A.got>=A.max*0.99,"Labi iestatījumi ir tavs pirmais vairogs.",A.got,A.max):""}</div>`;
+      ${A.checked?fb(A.got>=A.max*0.99,st.ex||"Labi iestatījumi ir tavs pirmais vairogs.",A.got,A.max):""}</div>`;
   }
   case "bots": {
     A.b=A.b||{};
-    return `<div class="card"><span class="tag">${ic("bot")} Botu medības</span><h3 style="margin:10px 0 4px">${st.title}</h3><p class="mut small">${st.intro}</p></div>
+    return `<div class="card"><span class="tag">${ic("bot")} Botu medības</span><h3 style="margin:10px 0 4px">${st.title}</h3><div class="small mut">${st.intro}</div>
+      ${st.wishes?`<div class="wishes">${st.wishes.map((w,i)=>`<div class="wish"><span>${i+1}</span><div>${w}</div></div>`).join("")}</div><p class="small mut" style="margin:10px 0 0">Iestati katru slēdzi tā, lai izpildītos <b>visas</b> Riharda vēlmes.</p>`:""}</div>
       ${st.accs.map((a,i)=>{ let c=A.b[i]?"sel":""; if(A.checked){ c+= (!!A.b[i]===a.bot)?" good":" bad"; }
         return `<div class="acc ${c}" onclick="if(!A.checked){A.b[${i}]=!A.b[${i}];rer()}">
           ${pfp(a.pfp,a.n,46)}
@@ -434,7 +436,8 @@ function renderStep(st){
   case "build": {
     A.ch=A.ch||[];
     const txt = A.ch.map(i=>st.chips[i].t).join(" ");
-    return `<div class="card"><span class="tag">${ic("pen")} Komentārs</span><h3 style="margin:10px 0 4px">${st.title}</h3><p class="mut small">${st.intro}</p>
+    return `<div class="card"><span class="tag">${ic("pen")} Komentārs</span><h3 style="margin:10px 0 4px">${st.title}</h3><div class="small mut">${st.intro}</div>
+      ${st.wishes?`<div class="wishes">${st.wishes.map((w,i)=>`<div class="wish"><span>${i+1}</span><div>${w}</div></div>`).join("")}</div><p class="small mut" style="margin:10px 0 0">Iestati katru slēdzi tā, lai izpildītos <b>visas</b> Riharda vēlmes.</p>`:""}
       <div class="post" style="min-height:70px"><div class="row">${pfp("",S.player.name)}<div class="sp"><b class="small">${esc(S.player.name)}</b><div>${txt?esc(txt):'<span class="mut">tavs komentārs parādīsies šeit…</span>'}</div></div></div></div>
       <div class="chips">${st.chips.map((c,i)=>{ let k=A.ch.includes(i)?"sel":""; if(A.checked){ k = c.g?(A.ch.includes(i)?"good":""):(A.ch.includes(i)?"bad":""); }
         return `<button class="chip ${k}" onclick="pickChip(${i},${st.need})">${c.t}</button>`;}).join("")}</div>
@@ -491,7 +494,7 @@ function checkStep(){
     case "osint": {
       if(Object.keys(A.ans).length<st.qs.length){ toast("Atbildi uz visiem jautājumiem"); return false; }
       st.qs.forEach((q,i)=>{ if(A.ans[i]===q.ok) got+=st.pts; }); break; }
-    case "toggles": st.items.forEach((it,i)=>{ if(A.tg[i]===it.want) got+=st.pts; }); break;
+    case "toggles": st.items.forEach((it,i)=>{ got += A.tg[i]===it.want ? st.pts : -Math.ceil(st.pts/2); }); break;
     case "bots": st.accs.forEach((a,i)=>{ if(!!A.b[i]===a.bot) got+=st.pts; }); break;
     case "comments": {
       if(Object.keys(A.c).length<st.items.length){ toast("Izlem par visiem komentāriem"); return false; }
