@@ -340,6 +340,7 @@ video{width:100%;border-radius:14px;background:#000}
 /* izstrādātājs */
 .credit{display:inline-flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(16,26,46,.55);color:var(--mut);text-decoration:none;font:500 12px var(--m);letter-spacing:.06em;text-transform:none;transition:border-color .2s}
 .credit:hover{border-color:var(--cy);color:var(--tx)}
-.credit img{height:22px;width:auto;display:block}
+.clogo{display:inline-flex;align-items:center;background:#f6f3ef;border-radius:8px;padding:4px 8px;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.clogo img{height:20px;width:auto;display:block}
 .credit b{color:var(--tx)}
 .footer .credit{margin:4px 0 8px}

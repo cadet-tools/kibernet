@@ -81,7 +81,7 @@ Saturu (ziņas, profilus, jautājumus) maina `assets/content.js`. Visi avoti, pr
 
 ## Izstrādātājs
 
-**cadet.lv** (https://cadet.lv). Logo fails: `assets/cadet-logo.svg`. Lai nomainītu logo, aizstāj šo failu ar tādu pašu nosaukumu (vai nomaini ceļu funkcijā `credit()` failā `assets/app.js`).
+**cadet.lv** (https://cadet.lv). Logo fails: `assets/cadet-logo.png` (rāda uz gaiša žetona, lai tumši sarkanais logo labi redzams uz tumšā fona). Lai nomainītu logo, aizstāj šo failu ar tādu pašu nosaukumu.
 
 ---
 CADET.LV · cadet-tools

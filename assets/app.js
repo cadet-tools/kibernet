@@ -51,7 +51,7 @@ function ask(msg,yes,cb){
   document.body.appendChild(d);
 }
 function qrSvg(text,cell){ const q=qrcode(0,"L"); q.addData(text); q.make(); return q.createSvgTag({cellSize:cell||4,margin:2,scalable:true}); }
-function credit(cls){ return `<a class="credit ${cls||""}" href="https://cadet.lv" target="_blank" rel="noopener"><img src="assets/cadet-logo.svg?v=1" alt="CADET.LV"><span>Izstrādātājs: <b>cadet.lv</b></span></a>`; }
+function credit(cls){ return `<a class="credit ${cls||""}" href="https://cadet.lv" target="_blank" rel="noopener"><span class="clogo"><img src="assets/cadet-logo.png?v=2" alt="CADET.LV"></span><span>Izstrādātājs: <b>cadet.lv</b></span></a>`; }
 function logo(size){ return `<span style="font-weight:700;letter-spacing:-.01em${size?`;font-size:${size}px`:""}">KIBER<span style="color:var(--cy)">NET</span></span>`; }
 
 // ---------- STATE ----------
