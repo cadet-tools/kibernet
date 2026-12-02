@@ -238,7 +238,7 @@ function renderHub(){
     <div class="rank">${r.n}</div>
     <div class="small mut" style="margin-top:4px">${nx?`Līdz <b style="color:var(--tx)">${nx.n}</b>: ${nx.xp-x} XP · atbloķēs: ${nx.u}`:"Maksimālais līmenis sasniegts!"}</div>
   </div>
-  ${sigActive().map(g=>`<div class="card alarmcard" onclick="openSignal('${g.id}')"><div class="row"><span class="hdic red">${ic(g.i)}</span><div class="sp"><span class="tag red">${ic("siren")} Trauksme</span><div style="font-weight:700;margin-top:4px">${g.title}</div><div class="small mut">Komanda jāsapulcina! Pieskaries, lai atvērtu.</div></div>${ic("right")}</div></div>`).join("")}
+  ${sigActive().map(g=>`<div class="card alarmcard" onclick="openSignal('${g.id}')"><div class="row"><span class="hdic red">${ic(g.i)}</span><div class="sp"><span class="tag red">${ic("siren")} Trauksme</span><div style="font-weight:700;margin-top:4px">${g.title}</div><div class="small mut">Komanda jāsapulcina! Kods jāievada <b data-sigleft="${g.id}" style="color:var(--red)">${(l=>`${Math.floor(l/60)}:${String(l%60).padStart(2,"0")}`)(sigLeft(g))}</b> laikā.</div></div>${ic("right")}</div></div>`).join("")}
   ${Object.keys(S.frags).length?`<div class="card"><div class="row"><span class="tag">${ic("key")} Tava atslēga</span><span class="sp"></span><span class="small mut">pastāsti komandai!</span></div>
     ${Object.entries(S.frags).map(([k,v])=>`<div class="frag" style="margin-top:10px">#${roleOf(k).no} ${v}</div>`).join("")}</div>`:""}
   <h3 style="margin:20px 0 6px">Misijas</h3>
@@ -541,7 +541,26 @@ function renderSubmit(){
 // ---------- PĒKŠŅĀS TRAUKSMES ----------
 function sigCode(g,team,day){ return String(hash(CFG.salt+"|SIG|"+(day||today())+"|"+team+"|"+g.id)%10000).padStart(4,"0"); }
 function sigActive(){ if(!S||!S.player) return []; S.sigOn=S.sigOn||{}; S.sig=S.sig||{}; return SIGNALS.filter(g=>S.sigOn[g.id] && !S.sig[g.id]); }
-function sigLeft(g){ return Math.max(0, 5*60 - Math.floor((Date.now()-S.sigOn[g.id])/1000)); }
+const SIG_FULL=60, SIG_MAX=180; // pilni punkti 1 min, kodu var ievadīt līdz 3 min
+function sigEl(g){ return Math.floor((Date.now()-S.sigOn[g.id])/1000); }
+function sigLeft(g){ return Math.max(0, SIG_MAX - sigEl(g)); }
+function sigPts(g){ const e=sigEl(g); if(e<=SIG_FULL) return g.pts; if(e>SIG_MAX) return 0; return Math.round(g.pts*(1-0.7*(e-SIG_FULL)/(SIG_MAX-SIG_FULL))); }
+function sigTimerHtml(g){
+  const e=sigEl(g), l=Math.max(0,SIG_MAX-e), mm=`${Math.floor(l/60)}:${String(l%60).padStart(2,"0")}`, pct=Math.max(0,l/SIG_MAX*100);
+  const txt = e<=SIG_FULL ? `Pilni punkti vēl <b>0:${String(SIG_FULL-e).padStart(2,"0")}</b>, kods jāievada <b>${mm}</b> laikā`
+            : `Punkti samazinās! Kods jāievada vēl <b>${mm}</b> laikā`;
+  return `<div class="sigbar"><i style="width:${pct}%" class="${e>SIG_FULL?"late":""}"></i><span style="left:${(SIG_MAX-SIG_FULL)/SIG_MAX*100}%"></span></div><div style="text-align:center;line-height:1.5;${e>SIG_FULL?"color:var(--red)":""}">${ic("clock")} ${txt}<br><span style="color:var(--li)">Tagad: <b>+${sigPts(g)} XP</b></span></div>`;
+}
+function sigExpire(){
+  if(!S||!S.player) return;
+  sigActive().forEach(g=>{ if(sigEl(g)>SIG_MAX){
+    S.sig[g.id]={got:0,exp:1}; save();
+    document.querySelectorAll(".modal.alarm").forEach(x=>{ if(SG.id===g.id) x.remove(); });
+    SFX.wrong(); vib([200,100,200]); toast("Trauksmes laiks beidzies: uzbrukums izdevās");
+    refreshHud(); } });
+  document.querySelectorAll("[data-sigleft]").forEach(el=>{ const g=SIGNALS.find(x=>x.id===el.dataset.sigleft); if(g&&S.sigOn&&S.sigOn[g.id]){ const l=sigLeft(g); el.textContent=`${Math.floor(l/60)}:${String(l%60).padStart(2,"0")}`; } });
+}
+setInterval(sigExpire,1000);
 function fireSignal(id){
   const g=SIGNALS.find(x=>x.id===id); if(!g||!S||!S.player) return;
   S.sigOn=S.sigOn||{}; S.sig=S.sig||{};
@@ -587,17 +606,16 @@ function openSignal(id){
   d.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ SG.sel=+b.dataset.o; d.querySelectorAll("[data-o]").forEach(x=>x.classList.toggle("sel",x===b)); });
   d.querySelector("[data-later]").onclick=()=>{ d.remove(); };
   d.querySelector("[data-ok]").onclick=()=>submitSignal(g,d);
-  const tick=()=>{ const el=d.querySelector("#sigt"); if(!el||!document.body.contains(d)) return clearInterval(iv); const s=sigLeft(g);
-    el.innerHTML = s>0 ? `${ic("clock")} Pilni punkti vēl <b>${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</b>` : `${ic("clock")} Laiks beidzies: tagad par to puse punktu`; };
+  const tick=()=>{ const el=d.querySelector("#sigt"); if(!el||!document.body.contains(d)) return clearInterval(iv); el.innerHTML=sigTimerHtml(g); };
   const iv=setInterval(tick,1000); tick();
 }
 function submitSignal(g,d,force){
+  if(sigEl(g)>SIG_MAX){ sigExpire(); return false; }
   let ok;
   if(g.type==="digits"){ const v=force!==undefined?force:((d&&d.querySelector("#sigin").value)||"").trim(); ok = v===sigCode(g,S.player.team); }
   else { const v=force!==undefined?force:SG.sel; if(v===null||v===undefined){ toast("Izvēlies kontu"); return false; } ok = v===g.ok; }
   if(!ok){ SG.wrong=(SG.wrong||0)+1; vib([60,40,60]); SFX.wrong(); toast("Nepareizi. Sarunājieties vēlreiz!"); if(d){ const b=d.querySelector(".box"); b.classList.add("shake"); setTimeout(()=>b.classList.remove("shake"),300); } return false; }
-  let got = sigLeft(g)>0 ? g.pts : Math.round(g.pts/2);
-  got = Math.max(5, got - 5*(SG.wrong||0));
+  let got = Math.max(5, sigPts(g) - 5*(SG.wrong||0));
   const before=rankIdx(xp());
   S.sig[g.id]={got}; save(); SG={};
   if(d) d.remove();

@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=7">
+<link rel="stylesheet" href="assets/app.css?v=9">
 <style>
 html,body{height:100%;overflow:hidden}
 body{background:#05080f}
@@ -196,11 +196,11 @@ kbd{font:600 14px var(--m);padding:3px 7px;border-radius:6px;border:1px solid va
 <div id="notes"></div>
 
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=7"></script>
-<script src="assets/sound.js?v=7"></script>
-<script src="assets/content.js?v=7"></script>
-<script src="assets/icons.js?v=7"></script>
-<script src="assets/app.js?v=7"></script>
+<script src="assets/qrcode.min.js?v=9"></script>
+<script src="assets/sound.js?v=9"></script>
+<script src="assets/content.js?v=9"></script>
+<script src="assets/icons.js?v=9"></script>
+<script src="assets/app.js?v=9"></script>
 <script>
 "use strict";
 {
@@ -275,13 +275,13 @@ L.push({id:"task", note:"Paskaidro, kā izskatās uzdevums telefonā. Kļūda na
   ${kick("search","Kā darbojas uzdevums")}
   <div style="display:grid;grid-template-columns:auto 1fr;gap:80px;align-items:center;flex:1">
     <div class="phone-mock rv">
-      <div class="pm-top"><span class="pm-av"></span><b>zinas-tagad24.info</b><small>pirms 12 min</small></div>
-      <div class="pm-head">SENSĀCIJA!!! No rītdienas telefonus AIZLIEGS!!!</div>
-      <div class="pm-img">${ic("phoneoff")}</div>
+      <div class="pm-top"><span class="pm-av"></span><b>svaigas-zinas.co</b><small>pirms 7 min</small></div>
+      <div class="pm-head">STEIDZAMI!!! Rīt visās skolās brīvdiena, DALIES!!!</div>
+      <div class="pm-img">${ic("school")}</div>
       <div class="pm-tools"><span class="pm-hl">${ic("search")} Kas vēl ziņo?</span><span>${ic("badge")} Reputācija</span></div>
-      <div class="pm-rev">Neviens cits medijs par to neziņo.</div>
+      <div class="pm-rev">Skolas lapā un e-klasē nekas nav paziņots.</div>
       <div class="pm-v"><span>${ic("checkcircle")}Uzticama</span><span class="pm-sel">${ic("xcircle")}Viltus</span><span>${ic("help")}Jāpārbauda</span></div>
-      <div class="pm-ok">${ic("checkcircle")} Pareizi! <b>+17 XP</b></div>
+      <div class="pm-ok">${ic("checkcircle")} Pareizi! <b>+17 XP</b></div><div class="mono mut" style="font-size:12px;text-align:center;margin-top:8px">PIEMĒRS · spēlē būs citas ziņas</div>
     </div>
     <ol class="steps rv">
       <li><span><b>Izlasi</b> situāciju vai ziņu</span></li>
@@ -307,21 +307,23 @@ L.push({id:"codes", note:"Kodi ir tavs paraksts. Tos iedod tikai pēc tam, kad j
   </div>
   <div class="learn rv">${ic("key")}<p>Pastāstīt pieaugušajam ir spēks, ne vājums. Tāpat arī dzīvē.</p></div>`});
 
-L.push({id:"alarms", note:"Trauksmes uznirst automātiski noteiktā laikā. Katrs telefons rāda tikai savu daļu: bez sarunas komandā nevar atrisināt. Ātri atrisināts = pilni punkti.", html:`
+L.push({id:"alarms", note:"Trauksmes uznirst automātiski noteiktā laikā. Katrs telefons rāda tikai savu daļu: bez sarunas komandā nevar atrisināt. 1. minūtē pilni punkti, līdz 3. minūtei punkti samazinās, pēc 3 min trauksme beidzas ar 0 XP.", html:`
   ${kick("siren","Pēkšņās trauksmes")}
   <h2 class="rv">Telefons iesauksies. Komanda, sanāciet kopā!</h2>
-  <div class="alarmdemo rv">${ROLES.map((r,k)=>`<div class="aphone" style="animation-delay:${k*.15}s"><div class="mono mut" style="font-size:14px">#${r.no} ${r.n}</div><span class="hdic" style="margin:10px auto">${ic(r.i)}</span><b>${"7294"[k]}</b></div>`).join(`<span class="aplus">+</span>`)}<span class="aplus">=</span><div class="acode">7294</div></div>
+  <div class="alarmdemo rv">${ROLES.map((r,k)=>`<div class="aphone" style="animation-delay:${k*.15}s"><div class="mono mut" style="font-size:14px">#${r.no} ${r.n}</div><span class="hdic" style="margin:10px auto">${ic(r.i)}</span><b>${"5813"[k]}</b></div>`).join(`<span class="aplus">+</span>`)}<span class="aplus">=</span><div class="acode">5813</div></div>
+  <p class="rv mono mut" style="text-align:center;font-size:15px;margin-top:10px">PIEMĒRS · katrai komandai un trauksmei savs kods</p>
   <div class="cols" style="grid-template-columns:1fr 1fr;margin-top:26px;flex:none">
     <div class="box rv"><h3>${ic("lock")} Katram tikai viena daļa</h3><p style="margin:0">Cipars vai norāde. Pareizā secība ir pēc lomu numuriem #1 → #4.</p></div>
-    <div class="box rv"><h3>${ic("clock")} Ātrumam ir nozīme</h3><p style="margin:0">Atrisini 5 minūtēs un saņem pilnus punktus. Vēlāk saņemsi pusi.</p></div>
+    <div class="box rv"><h3>${ic("clock")} Jo ātrāk, jo labāk</h3><p style="margin:0">Pirmajā <b style="color:var(--li)">1 minūtē</b> pilni punkti, tad punkti samazinās. Pēc <b style="color:var(--red)">3 minūtēm</b> uzbrukums izdodas, un kodu vairs nevar ievadīt.</p></div>
   </div>`});
 
 L.push({id:"shield", note:"Fināla misija: katra loma savā specialitātes misijā iegūst atslēgas vārdu. Kopā tie aktivizē vairogu. Ja kādas lomas nav, vārds ir instruktora panelī.", html:`
   ${kick("key","Fināla operācija")}
   <h2 class="rv">Četras atslēgas, viens vairogs</h2>
-  <div class="keys rv">${ROLES.map((r,k)=>`<div class="kslot"><div class="mono mut" style="font-size:15px">#${r.no} ${r.n}</div><div class="kw2"><span class="q" style="animation-delay:${k*.35}s">??????</span><span class="w" style="animation-delay:${k*.35}s">${r.frag}</span></div></div>`).join("")}</div>
+  <div class="keys rv">${ROLES.map((r,k)=>`<div class="kslot"><div class="mono mut" style="font-size:15px">#${r.no} ${r.n}</div><div class="kw2"><span class="q" style="animation-delay:${k*.35}s">??????</span><span class="w" style="animation-delay:${k*.35}s">${["ALFA","BRAVO","DELTA","EHO"][k]}</span></div></div>`).join("")}</div>
   <div class="rv" style="display:flex;justify-content:center;margin-top:10px"><div class="bigic shieldpop">${ic("shieldcheck")}</div></div>
-  <p class="rv mut" style="text-align:center;margin-top:16px">Atslēgas vārdu iegūst katra loma <b style="color:var(--tx)">savā specialitātes misijā</b>. Bez sarunas komandā vairogu neaktivizēt!</p>`});
+  <p class="rv mono mut" style="text-align:center;font-size:15px;margin-top:6px">PIEMĒRS · īstos vārdus iegūsiet misijās</p>
+  <p class="rv mut" style="text-align:center;margin-top:10px">Atslēgas vārdu iegūst katra loma <b style="color:var(--tx)">savā specialitātes misijā</b>. Bez sarunas komandā vairogu neaktivizēt!</p>`});
 
 L.push({id:"submit", note:"Beigās jaunsargi spiež “Iesniegt rezultātus” un parāda QR. Tu skenē instruktora panelī (vislabāk datora kamera, tajā pašā pārlūkā), un reitings parādās nākamajā slaidā.", html:`
   ${kick("upload","Rezultāts")}
@@ -363,7 +365,7 @@ L.push({id:"end", note:"Noslēgums pēc plāna: novērotās kļūdas (instruktor
     <div>
       ${kick("shieldcheck","Operācija pabeigta")}
       <h1 class="rv">Vairogs ir tavās rokās</h1>
-      <div class="rv mono" style="font-size:33px;letter-spacing:.1em;color:var(--li);margin:26px 0;white-space:nowrap">PĀRBAUDI · SARGĀ · ATMASKO · CIENI</div>
+      <div class="rv mono" style="font-size:33px;letter-spacing:.1em;color:var(--li);margin:26px 0;white-space:nowrap">DOMĀ, PIRMS DALIES</div>
       <ul class="ticks rv"><li>Pirms tici vai dalies: pārbaudi avotu</li><li>Sargā savus datus: internets atceras visu</li><li>Botus un krāpniekus ziņo, ar tiem nestrīdies</li><li>Ja kaut kas nelabs notiek, pastāsti pieaugušajam</li></ul>
       <p class="rv mut" style="margin-top:30px">Jautājumi?</p>
     </div>

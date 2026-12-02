@@ -164,7 +164,8 @@ const MISSIONS = [
 /* ---------- PĒKŠŅĀS TRAUKSMES ----------
    Uznirst noteiktā minūtē no pievienošanās brīža. Katrs komandas dalībnieks
    redz tikai savu daļu (pēc lomas #1–#4). Atrisināt var tikai sarunājoties.
-   Pilni punkti, ja atrisina 5 min laikā; vēlāk puse. */
+   Pilni punkti pirmajā minūtē, līdz 3. minūtei punkti samazinās (līdz 30%),
+   pēc 3 minūtēm trauksme beidzas (0 XP) un kodu vairs nevar ievadīt. */
 const SIGNALS = [
   {id:"S1", at:20, type:"digits", i:"lock", title:"Konta uzlaušana!", pts:25,
    story:"Kāds mēģina ielauzties jūsu komandas kontā! Lai to bloķētu, vajag 4 ciparu <b>2FA kodu</b>. Katram no jums ir <b>viens cipars</b>."},
