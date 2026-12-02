@@ -233,3 +233,7 @@ video{width:100%;border-radius:14px;background:#000}
 .sizesel button span{font-size:11px;color:var(--mut);font-weight:500}
 .sizesel button.sel{border-color:var(--cy);background:rgba(62,240,255,.12);box-shadow:0 0 20px -8px var(--cy)}
 .rolesel button:disabled{opacity:1;cursor:default}
+
+.mtimer{display:inline-flex;align-items:center;gap:6px;font:700 15px var(--m);padding:7px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:var(--tx);flex:none}
+.mtimer.warn{color:var(--amb);border-color:rgba(255,193,61,.6)}
+.mtimer.over{color:#fff;background:var(--red);border-color:var(--red);animation:alarm 1s infinite;cursor:pointer}

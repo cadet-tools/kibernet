@@ -249,7 +249,7 @@ function renderHub(){
       <div class="ic">${ic(st==="lock"?"lock":st==="done"?"check":m.i)}</div>
       <div class="sp"><div class="t">${i+1}. ${m.n}</div><div class="s">${m.d}</div>
         <div class="row wrap" style="margin-top:6px;gap:6px">
-          <span class="badge">${m.at}.–${m.at+m.min}. min</span>
+          <span class="badge row" style="gap:4px">${ic("clock")} ${m.min} min</span>
           ${spec?`<span class="badge role">${ic(ro.i)} specialitāte +25%</span>`:""}
           ${m.team?`<span class="badge role">${ic("users")} komandas</span>`:""}
           ${cur?`<span class="badge">turpināt…</span>`:""}
@@ -263,13 +263,42 @@ function resetMe(){ ask("Dzēst visus šīs ierīces rezultātus un sākt no jau
 
 // ---------- MISSION ENGINE ----------
 let A = {};
-function startMission(id){ if(!S.cur || S.cur.mid!==id) S.cur={mid:id, idx:0, res:[]}; save(); A={}; go("mission"); }
+function startMission(id){ if(!S.cur || S.cur.mid!==id) S.cur={mid:id, idx:0, res:[], t0:Date.now(), ext:0}; if(!S.cur.t0) S.cur.t0=Date.now(); save(); A={}; go("mission"); }
+// ---------- misijas taimeris ----------
+function misLeft(){ if(!S||!S.cur) return 0; const m=curM(); return Math.round((S.cur.t0 + (m.min+(S.cur.ext||0))*60000 - Date.now())/1000); }
+function misTimerHtml(){ const l=misLeft(), a=Math.abs(l); return `${ic("clock")} ${l<0?"−":""}${Math.floor(a/60)}:${String(a%60).padStart(2,"0")}`; }
+function misTick(){
+  if(route.s!=="mission"||!S||!S.cur) return;
+  const el=$("#mt"); const l=misLeft();
+  if(el){ el.innerHTML=misTimerHtml(); el.className="mtimer"+(l<=0?" over":l<=60?" warn":""); }
+  if(l===60 && !S.cur.warned){ S.cur.warned=1; save(); SFX.partial(); vib(120); toast("Vēl 1 minūte šai misijai"); }
+  if(l<=0 && !S.cur.toShown && !TEST){ S.cur.toShown=1; save(); timeUp(); }
+}
+function timeUp(){
+  document.querySelectorAll(".modal.tu").forEach(x=>x.remove());
+  const m=curM(); SFX.alarm(); vib([200,100,200]);
+  const d=document.createElement("div"); d.className="modal tu";
+  d.innerHTML=`<div class="box card" style="border-color:rgba(255,193,61,.5)"><div class="bigic" style="background:rgba(255,193,61,.1);border-color:rgba(255,193,61,.5);color:var(--amb)">${ic("clock")}</div>
+    <h2 style="margin:14px 0 6px">Laiks beidzies!</h2>
+    <p>Misijas <b>“${m.n}”</b> laiks ir beidzies. Lai paspētu arī pārējās misijas un komandas operāciju, pabeidz to un ej tālāk.</p>
+    <p class="small mut">Nepabeigtie uzdevumi šajā misijā paliks bez punktiem.</p>
+    <div class="row" style="margin-top:14px;flex-wrap:wrap">${(S.cur.ext||0)<2?`<button class="ghost sp" data-more>+2 min</button>`:""}<button class="sp li" data-fin>Pabeigt misiju ${ic("right")}</button></div></div>`;
+  document.body.appendChild(d);
+  const more=d.querySelector("[data-more]"); if(more) more.onclick=()=>{ S.cur.ext=(S.cur.ext||0)+2; S.cur.toShown=0; S.cur.warned=0; save(); d.remove(); misTick(); };
+  d.querySelector("[data-fin]").onclick=()=>{ d.remove(); finishEarly(); };
+}
+function finishEarly(){
+  const m=curM(), sts=stepsFor(m), mul=specMul();
+  for(let i=S.cur.idx;i<sts.length;i++){ if(!S.cur.res[i]) S.cur.res[i]=[0, sts[i].type==="brief"?0:Math.round(stepMax(sts[i])*mul)]; }
+  A={}; finishMission();
+}
+setInterval(misTick,1000);
 function curM(){ return MISSIONS.find(m=>m.id===S.cur.mid); }
 function renderMission(){
   const m=curM(), st=stepsFor(m)[S.cur.idx];
   const dots = stepsFor(m).map((_,i)=>`<i class="${i<S.cur.idx?"done":i===S.cur.idx?"on":""}"></i>`).join("");
   app.innerHTML = hud() + `
-    <div class="row"><button class="ghost" style="padding:8px 12px" onclick="go('hub')" aria-label="Atpakaļ">${ic("left")}</button><span class="hdic">${ic(m.i)}</span><div class="sp"><div class="small mut mono">MISIJA ${MISSIONS.indexOf(m)+1}</div><b>${m.n}</b></div></div>
+    <div class="row"><button class="ghost" style="padding:8px 12px" onclick="go('hub')" aria-label="Atpakaļ">${ic("left")}</button><span class="hdic">${ic(m.i)}</span><div class="sp"><div class="small mut mono">MISIJA ${MISSIONS.indexOf(m)+1}</div><b>${m.n}</b></div><span id="mt" class="mtimer${misLeft()<=0?" over":misLeft()<=60?" warn":""}" onclick="if(misLeft()<=0)timeUp()">${misTimerHtml()}</span></div>
     <div class="step-dots">${dots}</div>
     <div id="step">${renderStep(st)}</div>
     <div class="bottom"><div class="in" id="bbar">${bottomBtn(st)}</div></div>`;
@@ -638,10 +667,10 @@ function renderInstr(){
       <div class="row" style="margin-top:12px"><button class="ghost" onclick="exportCsv()">${ic("download")} CSV</button><span class="sp"></span><button class="red" onclick="ask('Dzēst visus noskenētos rezultātus?',{t:'Dzēst',cls:'red'},()=>{iSave({players:{}});render()})">${ic("trash")} Notīrīt</button></div></div>`;
   } else if(I.tab==="plan"){
     const notes=["Uzrauga, palīdz","Pieņem K1 ziņojumus","Uzrauga, palīdz","Var apvienot ar pārtraukumu / komandas saliedēšanu","Uzrauga, palīdz","Pieņem K2 ziņojumus individuāli","Pieņem komandu K3 ziņojumus","Kontrole, atļauts lietot pierakstus"];
-    body=`<div class="card"><span class="tag">${ic("calendar")} 80 min plāns · H.4.1</span>
+    body=`<div class="card"><span class="tag">${ic("calendar")} 80 min plāns · H.4.1</span><p class="small mut" style="margin-top:8px">Misijas jaunsargi pilda savā tempā. Minūtes pie misijām ir telefona taimeris katrai misijai.</p>
       <table style="margin-top:10px"><tr><th>Laiks</th><th>Posms</th><th>Instruktors</th></tr>
       <tr><td class="mono">0–5</td><td>Ievads, pievienošanās (QR uz projektora), komandas un lomas</td><td class="small">Sadala komandas pa 4–5, pārliecinās, ka katrā ir visas lomas</td></tr>
-      ${MISSIONS.map((m,i)=>`<tr><td class="mono">${m.at}–${m.at+m.min}</td><td><span class="row" style="gap:8px">${ic(m.i)}<b>${m.n}</b></span><span class="small mut">${m.d}</span></td><td class="small">${notes[i]}</td></tr>`).join("")}
+      ${MISSIONS.map((m,i)=>`<tr><td class="mono">${ic("clock")} ${m.min} min</td><td><span class="row" style="gap:8px">${ic(m.i)}<b>${m.n}</b></span><span class="small mut">${m.d}</span></td><td class="small">${notes[i]}</td></tr>`).join("")}
       ${SIGNALS.map(g=>`<tr><td class="mono">${g.at}</td><td><span class="row" style="gap:8px;color:var(--red)">${ic("siren")}<b>Trauksme: ${g.title}</b></span><span class="small mut">Uznirst visiem telefonos, komandai jāsarunājas</span></td><td class="small">Ja komandā trūkst lomas, iedod trūkstošo daļu (cilne “Kodi”)</td></tr>`).join("")}
       <tr><td class="mono">78–80</td><td>QR skenēšana, komandu reitings uz projektora, kļūdu apskats</td><td class="small">Cilnes “Komandas” un “Rezultāti”</td></tr></table></div>`;
   }
