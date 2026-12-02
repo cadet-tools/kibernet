@@ -634,7 +634,34 @@ function addResult(str){
   if(!str.startsWith("KN1:")) throw new Error("Nav KIBERNET kods");
   const o=JSON.parse(decodeURIComponent(escape(atob(str.slice(4)))));
   const d=iData(); const prev=d.players[o.i];
-  if(!prev || prev.ts<=o.ts) d.players[o.i]=o; iSave(d); return o;
+  const sig=x=>JSON.stringify([x.n,x.t,x.r,x.e,x.x,x.m,x.k,x.q,x.s]);
+  if(!prev){ o._st="new"; }
+  else if(sig(prev)===sig(o)){ o._st="dup"; return o; }
+  else if(prev.ts>o.ts){ o._st="old"; return o; }
+  else { o._st="update"; o._dx=o.x-prev.x; }
+  d.players[o.i]=o; iSave(d); return o;
+}
+// kopīga apstrāde kamerai un manuālajai ievadei
+function handleScan(str){
+  let o; try{ o=addResult(str); }catch(e){ SFX.wrong(); scanShow("err",{n:e.message}); return null; }
+  const t=teamOf(o.t), who=`${esc(o.n)} · ${t.n}`;
+  if(o._st==="new"){ vib(120); SFX.beep(); scanShow("new",o); toast("Noskenēts: "+o.n+" · "+o.x+" XP"); }
+  else if(o._st==="update"){ vib(120); SFX.beep(); scanShow("update",o); toast("Atjaunots: "+o.n+" · "+o.x+" XP"); }
+  else if(o._st==="dup"){ vib([40,40,40]); scanShow("dup",o); toast("Jau noskenēts: "+o.n); }
+  else { scanShow("old",o); toast("Vecāks rezultāts, ignorēts"); }
+  const ls=$("#lastscans");
+  if(ls){ const lab={new:["check","var(--li)","noskenēts"],update:["refresh","var(--cy)","atjaunots"],dup:["alert","var(--amb)","jau bija"],old:["alert","var(--amb)","vecāks, ignorēts"]}[o._st];
+    ls.innerHTML=`<div class="small row" style="gap:6px;color:${lab[1]}">${ic(lab[0])} <b>${who}</b> · ${o.x} XP <span class="mut">(${lab[2]})</span></div>`+ls.innerHTML; }
+  const cnt=$("#scancnt"); if(cnt) cnt.textContent=Object.keys(iData().players).length;
+  return o;
+}
+function scanShow(st,o){
+  const el=$("#scanok"); if(!el) return;
+  const t=o.t?teamOf(o.t):null;
+  const m={new:["checkcircle","ok","Noskenēts!"],update:["refresh","up","Rezultāts atjaunots"],dup:["alert","dup","Jau noskenēts"],old:["alert","dup","Vecāks rezultāts"],err:["xcircle","err","Nav KIBERNET kods"]}[st];
+  el.className="scanok on "+m[1];
+  el.innerHTML=`${ic(m[0])}<b>${m[2]}</b>${o.n&&st!=="err"?`<div class="row" style="gap:8px;justify-content:center">${t?teamBadge(t,26):""}<span>${esc(o.n)}</span></div><div class="mono">${o.x} XP${st==="update"&&o._dx?` (${o._dx>0?"+":""}${o._dx})`:""}</div>`:""}${st==="dup"?`<small>Šis QR jau ir saglabāts, otrreiz neskaita</small>`:""}`;
+  clearTimeout(I.okT); I.okT=setTimeout(()=>{ el.className="scanok"; },2000);
 }
 function playerUrl(){ return location.href.split("#")[0].split("?")[0].replace(/[^/]*$/,""); }
 function renderInstr(){
@@ -660,10 +687,10 @@ function renderInstr(){
       </div>
       </div><div><div class="card" style="text-align:center"><span class="tag">${ic("link")} Pievienošanās saite</span><div style="margin:14px 0"><div class="qr">${qrSvg(url,5)}</div></div><p class="mono small" style="word-break:break-all">${esc(url)}</p></div></div></div>`;
   } else if(I.tab==="scan"){
-    body=`<div class="ins-grid"><div class="card"><span class="tag">${ic("camera")} Kamera</span><video id="vid" playsinline muted style="margin-top:10px;aspect-ratio:1/1;object-fit:cover"></video><canvas id="cv" hidden></canvas>
+    body=`<div class="ins-grid"><div class="card"><span class="tag">${ic("camera")} Kamera</span><div class="vwrap"><video id="vid" playsinline muted style="aspect-ratio:1/1;object-fit:cover"></video><div id="scanok" class="scanok"></div></div><canvas id="cv" hidden></canvas>
       <div class="row" style="margin-top:10px"><button class="sp" onclick="startScan()">${ic("play")} Sākt skenēt</button><button class="ghost" onclick="stopScan()">${ic("stop")} Apturēt</button></div>
-      <p id="scanmsg" class="small mut">Skenē jaunsargu QR kodus pēc kārtas. Atkārtota skenēšana atjauno rezultātu.</p></div>
-      <div class="card"><span class="tag">${ic("pen")} Manuāli</span><textarea id="manual" rows="5" placeholder="KN1:..." style="margin-top:10px"></textarea><button class="full" style="margin-top:8px" onclick="try{const o=addResult($('#manual').value);toast('Pievienots: '+o.n);$('#manual').value='';}catch(e){toast(e.message)}">Pievienot</button>
+      <p id="scanmsg" class="small mut">Skenē jaunsargu QR kodus pēc kārtas. Katrs QR tiek pieskaitīts tikai vienreiz; ja jaunsargs pēc tam turpina spēlēt, jauns QR atjauno rezultātu.</p><p class="small">Saglabāti dalībnieki: <b id="scancnt" class="pts">${Object.keys(iData().players).length}</b></p></div>
+      <div class="card"><span class="tag">${ic("pen")} Manuāli</span><textarea id="manual" rows="5" placeholder="KN1:..." style="margin-top:10px"></textarea><button class="full" style="margin-top:8px" onclick="if(handleScan($('#manual').value))$('#manual').value=''">Pievienot</button>
       <div id="lastscans" style="margin-top:10px"></div></div></div>`;
   } else if(I.tab==="board"){
     const P=Object.values(iData().players);
@@ -711,14 +738,18 @@ function exportCsv(){
   const d=document.createElement("div"); d.className="modal"; d.innerHTML=`<div class="box card" style="max-width:640px;text-align:left"><b>CSV rezultāti</b><p class="small mut">Ja lejupielāde nesākās, nokopē un ielīmē Excel/Sheets.</p><textarea rows="10" class="mono small">${esc(csv.slice(1))}</textarea><div class="row" style="margin-top:10px"><button class="ghost sp" onclick="this.closest('.modal').remove()">Aizvērt</button><button class="sp" onclick="navigator.clipboard.writeText(this.closest('.box').querySelector('textarea').value).then(()=>toast('Nokopēts'),()=>{this.closest('.box').querySelector('textarea').select()})">${ic("copy")} Kopēt</button></div></div>`; document.body.appendChild(d);
 }
 async function startScan(){
+  if(I.stream||I.starting) return;
   const v=$("#vid"), c=$("#cv"), msg=$("#scanmsg");
+  I.starting=true;
   try{ I.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}); }
-  catch(e){ msg.textContent="Kamera nav pieejama ("+e.name+"). Izmanto manuālo ievadi."; return; }
+  catch(e){ I.starting=false; msg.textContent="Kamera nav pieejama ("+e.name+"). Izmanto manuālo ievadi."; return; }
+  I.starting=false;
+
   v.srcObject=I.stream; await v.play(); const ctx=c.getContext("2d",{willReadFrequently:true}); let last="";
   const tick=()=>{ if(!I.stream) return;
     if(v.readyState===v.HAVE_ENOUGH_DATA){ c.width=v.videoWidth; c.height=v.videoHeight; ctx.drawImage(v,0,0); const img=ctx.getImageData(0,0,c.width,c.height);
       const r=jsQR(img.data,img.width,img.height,{inversionAttempts:"dontInvert"});
-      if(r && r.data && r.data!==last){ last=r.data; try{ const o=addResult(r.data); vib(120); SFX.beep(); toast(o.n+" · "+o.x+" XP"); const ls=$("#lastscans"); if(ls) ls.innerHTML=`<div class="small row" style="gap:6px">${ic("check")} ${esc(o.n)} (${teamOf(o.t).n}) · ${o.x} XP</div>`+ls.innerHTML; }catch(e){ msg.textContent=e.message; } } }
+      if(r && r.data && r.data!==last && Date.now()>(I.pause||0)){ last=r.data; I.pause=Date.now()+2000; handleScan(r.data); } }
     requestAnimationFrame(tick); };
   tick(); msg.textContent="Skenē…";
 }

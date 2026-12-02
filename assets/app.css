@@ -303,3 +303,19 @@ video{width:100%;border-radius:14px;background:#000}
   .qr svg{width:220px;height:220px}
   h1{font-size:26px}
 }
+
+.vwrap{position:relative;margin-top:10px;border-radius:14px;overflow:hidden}
+.vwrap video{display:block;margin:0}
+.scanok{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px;font-size:18px;backdrop-filter:blur(3px)}
+.scanok.on{display:flex;animation:pop .2s}
+.scanok .i{width:64px;height:64px}
+.scanok b{font-size:24px}
+.scanok .mono{font-size:20px;font-weight:700}
+.scanok small{font-size:13px;opacity:.85}
+.scanok.ok{background:rgba(20,40,8,.82);color:var(--li)}
+.scanok.up{background:rgba(6,30,40,.85);color:var(--cy)}
+.scanok.dup{background:rgba(45,30,4,.85);color:var(--amb)}
+.scanok.err{background:rgba(50,8,18,.85);color:var(--red)}
+.scanok span{color:#fff}
+
+.toast{max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
