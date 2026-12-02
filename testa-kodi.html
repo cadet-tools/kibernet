@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b14">
+<title>KIBERNET · Testa kodi</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=17">
+<style>
+#app{max-width:1200px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:16px}
+.tcard{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.tcard.upd{border-color:rgba(62,240,255,.5)}
+.tcard .qr{align-self:center;cursor:zoom-in}
+.tcard .qr svg{width:200px;height:200px}
+.tcard textarea{font-size:10px;height:58px}
+.big{position:fixed;inset:0;z-index:80;background:rgba(3,6,12,.95);display:grid;place-items:center;text-align:center;padding:20px}
+.big .qr svg{width:min(80vw,70vh);height:min(80vw,70vh)}
+.big b{display:block;font-size:22px;margin-top:14px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>window.KN_MODE="lib";</script>
+<script src="assets/qrcode.min.js?v=17"></script>
+<script src="assets/sound.js?v=17"></script>
+<script src="assets/content.js?v=17"></script>
+<script src="assets/icons.js?v=17"></script>
+<script src="assets/app.js?v=17"></script>
+<script>
+"use strict";
+{
+/* Testa rezultāti komandai Ērgļi: viens katrai lomai + viens atjaunots.
+   Atzīmēti kā TESTS (te:1), tos var izdzēst testa panelī ar “Dzēst testa rezultātus”. */
+const TEAM="ergli";
+const base=[
+  {i:"test-ergli-1", n:"Ērglis Analītiķis", r:"analitikis", m:[45,148,90,60,100,50,70,30], k:[1,1,1], q:[10,10,10], s:[25,16,30]},
+  {i:"test-ergli-2", n:"Ērglis Izlūks",     r:"izluks",     m:[45,95,120,60,90,50,70,25],  k:[1,1,1], q:[10,10,5],  s:[25,25,0]},
+  {i:"test-ergli-3", n:"Ērglis Mednieks",   r:"mednieks",   m:[35,100,80,88,90,40,70,20],  k:[1,0,1], q:[10,6,10],  s:[25,16,30]},
+  {i:"test-ergli-4", n:"Ērglis Moderators", r:"moderators", m:[45,105,85,60,125,50,70,30], k:[1,1,1], q:[10,10,10], s:[25,25,30]}
+];
+const enc=o=>"KN1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const mk=(b,ts,extra)=>{ const o={v:1,i:b.i,n:b.n,t:TEAM,r:b.r,e:[],m:b.m,k:b.k,q:b.q,s:b.s,ts,te:1,...(extra||{})}; o.x=o.m.reduce((a,v)=>a+Math.max(0,v),0)+o.s.reduce((a,v)=>a+Math.max(0,v),0); return o; };
+const T0=Date.UTC(2026,0,1);
+const items=base.map((b,k)=>({o:mk(b,T0+k), note:"Pirmā skenēšana: zaļš “Noskenēts!”. Otrreiz: dzeltens “Jau noskenēts”."}));
+const u=mk({...base[0], s:[25,25,30]}, T0+100); // tas pats dalībnieks, 2. trauksme atrisināta ātrāk
+items.push({o:u, upd:true, note:"Noskenē PĒC “Ērglis Analītiķis”: zils “Rezultāts atjaunots” (+"+(u.x-items[0].o.x)+" XP)."});
+
+const app=document.getElementById("app");
+app.innerHTML=`
+  <div class="row" style="flex-wrap:wrap;gap:10px"><div class="sp"><span class="tag">${ic("sliders")} Testa kodi</span><h2 style="margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">${logo()} · testa kodi <span class="row" style="gap:8px">${teamBadge(teamOf(TEAM),30)}Ērgļi</span></h2></div>
+    <a class="btn" style="text-decoration:none" href="instruktors.html" target="_blank">${ic("shieldcheck")} Instruktora panelis</a></div>
+  <div class="card"><p style="margin:0">Atver <b>instruktora paneli</b> (datorā vai telefonā) → <b>Skenēt</b> → <b>Sākt skenēt</b>, un noskenē šos kodus no ekrāna. Pieskaries QR, lai to palielinātu. Vai nokopē teksta kodu un ielīmē laukā “Ielīmē teksta kodu”.</p>
+  <p class="small mut" style="margin:8px 0 0">Rezultāti ir atzīmēti kā <b>TESTS</b>. Pēc testa: instruktora panelis → Rezultāti → Notīrīt, vai testa panelī “Dzēst testa rezultātus”.</p></div>
+  <div class="tgrid">${items.map((it,k)=>{ const o=it.o, r=roleOf(o.r); return `<div class="tcard ${it.upd?"upd":""}">
+    <div class="row" style="gap:8px"><span class="hdic">${ic(r.i)}</span><b class="sp">${esc(o.n)}</b>${it.upd?`<span class="badge role">${ic("refresh")} atjaunots</span>`:""}</div>
+    <div class="small mut">${r.n} · Ērgļi · <span class="pts">${o.x} XP</span></div>
+    <div class="qr" onclick="big(${k})">${qrSvg(enc(o),4)}</div>
+    <p class="small mut" style="margin:0">${it.note}</p>
+    <button class="ghost" onclick="cp(${k},this)">${ic("copy")} Kopēt teksta kodu</button>
+    <textarea readonly class="mono" id="c${k}" onclick="this.select()">${enc(o)}</textarea>
+  </div>`; }).join("")}</div>
+  <p class="footer">CADET.LV · KIBERNET · testa dati</p>`;
+window.big=k=>{ const o=items[k].o; const d=document.createElement("div"); d.className="big"; d.onclick=()=>d.remove();
+  d.innerHTML=`<div><div class="qr">${qrSvg(enc(o),8)}</div><b>${esc(o.n)} · ${o.x} XP</b><p class="mut">Pieskaries, lai aizvērtu</p></div>`; document.body.appendChild(d); };
+window.cp=(k,btn)=>{ const t=document.getElementById("c"+k); const ok=()=>{ btn.innerHTML=ic("check")+" Nokopēts"; setTimeout(()=>btn.innerHTML=ic("copy")+" Kopēt teksta kodu",1500); };
+  try{ navigator.clipboard.writeText(t.value).then(ok,()=>{ t.select(); document.execCommand("copy"); ok(); }); }catch(e){ t.select(); document.execCommand("copy"); ok(); } };
+}
+</script>
+</body>
+</html>

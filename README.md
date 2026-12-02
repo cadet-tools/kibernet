@@ -14,6 +14,7 @@ Jaunsargi savos telefonos iziet 8 misijas, iegūst XP un uzlabo savu tēlu “Sa
 | `instruktors.html` | Instruktors: kodi, pievienošanās QR, skeneris, komandu reitings, rezultāti, plāns | https://cadet-tools.github.io/kibernet/instruktors.html |
 | `prezentacija.html` | Projektoram: mērķis, pievienošanās QR, lomas, misiju karte, misijas ar taimeriem, kontrole, tiešsaistes reitings | https://cadet-tools.github.io/kibernet/prezentacija.html |
 | `instrukcija.html` | Instrukcija instruktoram (drukājama): kas jāsagatavo, gaita, kodi, problēmas | https://cadet-tools.github.io/kibernet/instrukcija.html |
+| `testa-kodi.html` | Gatavi testa rezultātu QR/teksta kodi komandai Ērgļi (katrai lomai + atjaunots), skenera pārbaudei | https://cadet-tools.github.io/kibernet/testa-kodi.html |
 | `tests.html` | Testēšana: visas lomas vienlaikus (4 vai 3 dalībnieku komanda), soļu/misiju automātiska izpilde, pāreja uz jebkuru misiju, trauksmju izsaukšana | https://cadet-tools.github.io/kibernet/tests.html |
 
 Instruktora PIN pēc noklusējuma ir **1918**. To maina failā `assets/content.js` (`CFG.instrPin`).
