@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b14">
+<title>KIBERNET · Instrukcija instruktoram</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=6">
+<style>
+#app{max-width:980px;padding:28px 22px 60px}
+h1{font-size:40px}
+h2{font-size:24px;margin:34px 0 12px;display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--cy);color:#04121a;font:700 18px var(--m);flex:none}
+p,li,td{font-size:16px}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.links a{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--tx);text-decoration:none}
+.links a:hover{border-color:var(--cy)}
+.links a .i{width:26px;height:26px;color:var(--cy)}
+.links a small{display:block;color:var(--mut);font-family:var(--m);font-size:12px;word-break:break-all}
+.chk{list-style:none;padding:0;margin:0}
+.chk li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.chk li:before{content:"";flex:none;width:20px;height:20px;border:2px solid var(--cy);border-radius:5px;margin-top:2px}
+.chk li.done:before{background:var(--li);border-color:var(--li)}
+table{font-size:15px}
+td{vertical-align:top}
+td.t{font-family:var(--m);white-space:nowrap;color:var(--cy)}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:14px;background:rgba(255,193,61,.07);border:1px solid rgba(255,193,61,.4);margin:12px 0}
+.callout .i{color:var(--amb);width:24px;height:24px;flex:none}
+.callout.red{background:rgba(255,77,109,.07);border-color:rgba(255,77,109,.45)}
+.callout.red .i{color:var(--red)}
+.callout.ok{background:rgba(182,255,59,.06);border-color:rgba(182,255,59,.4)}
+.callout.ok .i{color:var(--li)}
+.codes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.codes .card{margin:0}
+.faq dt{font-weight:700;margin-top:14px}
+.faq dd{margin:4px 0 0;color:var(--mut)}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+@media(max-width:700px){.links,.codes{grid-template-columns:1fr}h1{font-size:30px}}
+@media print{
+  body{background:#fff!important;color:#000}
+  body:before{display:none}
+  :root{--tx:#000;--mut:#444;--line:#ccc;--panel:#fff;--panel2:#f4f4f4;--bg2:#fff;--cy:#0a6a80;--li:#3a7a00;--amb:#9a6200;--red:#b0002a}
+  .card,.links a,.callout{box-shadow:none!important;background:#fff!important}
+  .noprint{display:none!important}
+  h2{break-after:avoid}
+  table,.callout,.card{break-inside:avoid}
+  #app{max-width:none;padding:0}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>window.KN_MODE="lib";</script>
+<script src="assets/qrcode.min.js?v=6"></script>
+<script src="assets/sound.js?v=6"></script>
+<script src="assets/content.js?v=6"></script>
+<script src="assets/icons.js?v=6"></script>
+<script src="assets/app.js?v=6"></script>
+<script>
+"use strict";
+{
+const base=location.href.split("#")[0].split("?")[0].replace(/[^/]*$/,"");
+const L=(f,i,t,d)=>`<a href="${f}" target="_blank">${ic(i)}<span><b>${t}</b><small>${esc((base+f).replace(/^https?:\/\//,""))}</small><span class="small mut">${d}</span></span></a>`;
+const sec=(n,t)=>`<h2><span class="n">${n}</span>${t}</h2>`;
+document.getElementById("app").innerHTML=`
+<div class="top"><div><span class="tag">${ic("book")} Instrukcija instruktoram</span><h1 style="margin-top:10px">${logo()} · Operācija “Signāls”</h1>
+<p class="mut">Jaunsardzes nodarbība H.4.1 · Medijpratība, n-etiķete, komentāri internetā · 80 min · ${MISSIONS.length} misijas · 3 trauksmes</p></div>
+<span class="sp"></span><button class="noprint ghost" onclick="print()">${ic("download")} Drukāt / PDF</button></div>
+
+<div class="callout ok">${ic("checkcircle")}<div><b>Īsumā:</b> jaunsargi telefonos komandās iziet misijas, tu uzraugi, pieņem ziņojumus un iedod kodus. Beigās noskenē viņu QR, un uz ekrāna parādās komandu reitings. Serveris nav vajadzīgs: viss glabājas ierīcēs.</div></div>
+
+${sec(1,"Saites")}
+<div class="links">
+  ${L("prezentacija.html","broadcast","Prezentācija (projektoram)","Rāda QR, misijas ar taimeriem, reitingu")}
+  ${L("instruktors.html","shieldcheck",`Instruktora panelis · PIN ${CFG.instrPin}`,"Kodi, skeneris, reitings, rezultāti")}
+  ${L("","users","Dalībniekiem (jaunsargiem)","Šo atver ar QR no prezentācijas")}
+  ${L("tests.html","sliders","Testa panelis","Izmēģini visas lomas vienlaikus")}
+</div>
+
+${sec(2,"Kam jābūt gatavam")}
+<ul class="chk" id="chk">
+  <li><span><b>Dators ar internetu un projektors.</b> Atver <b>prezentāciju</b> (spied <kbd>F</kbd> pilnekrānam) un citā cilnē <b>instruktora paneli</b>, <u>tajā pašā pārlūkā</u>. Tad reitinga slaids atjaunojas pats.</span></li>
+  <li><span><b>QR skenēšana:</b> vienkāršāk ar <b>datora kameru</b> instruktora panelī (jaunsargi pienes telefonu pie datora). Ja skenē ar savu telefonu, reitingu rādi telefona panelī (cilne “Komandas”).</span></li>
+  <li><span><b>Jaunsargu telefoni</b> ir uzlādēti, ar internetu (vajag tikai lapas ielādei). Ja kādam nav telefona: komanda spēlē uz viena telefona kā “1 cilvēks”.</span></li>
+  <li><span><b>Komandu plāns:</b> pa 3–4 jaunsargiem (der arī 1–2). Komandas: ${TEAMS.map(t=>t.n).join(", ")}.</span></li>
+  <li><span><b>Pārbaudi 5 min iepriekš</b> <a href="tests.html" target="_blank" style="color:var(--cy)">testa panelī</a>: spied “Misija pareizi” dažas reizes un “Sūtīt rezultātus instruktoram”. Pēc tam instruktora panelī → Rezultāti → <b>Notīrīt</b>.</span></li>
+  <li><span><b>Klade/pieraksti</b> jaunsargiem: kontrolē atļauts lietot pierakstus.</span></li>
+  <li><span>Prezentācijā spied <b style="color:var(--li)">Sākt nodarbību</b> tieši sākumā: pulkstenis rāda laiku un atgādina par trauksmēm.</span></li>
+</ul>
+
+${sec(3,"Nodarbības gaita")}
+<div class="card" style="overflow:auto"><table>
+<tr><th>Min</th><th>Prezentācijā</th><th>Tu dari</th><th>Jaunsargi dara</th></tr>
+<tr><td class="t">0–5</td><td>Titulslaids → Mērķis → <b>Pievienojies</b> (QR, taimeris 5 min)</td><td>Sadali komandas. Staigā pa klasi: vai katrā komandā ir visas 4 lomas (vai papildlomas)?</td><td>Noskenē QR, vārds, komanda, cik ir komandā, lomas</td></tr>
+<tr><td class="t">5</td><td>Lomas → Punkti → Misiju karte</td><td>2 min paskaidro: lomas, XP, kodi pie instruktora, trauksmes</td><td>Klausās</td></tr>
+${MISSIONS.map((m,i)=>`<tr><td class="t">${m.at}–${m.at+m.min}</td><td>Misija ${i+1}: <b>${m.n}</b> (taimeris sākas pats)</td><td>${{m1:"Uzrauga, palīdz",m2:"<b>Pieņem K1</b> (skat. 4. sadaļu)",m3:"Pēc misijas: kurš ieraksts bija bīstamākais?",m4:"Var apvienot ar pārtraukumu",m5:"Pēc misijas 1–2 komandas nolasa savu komentāru",m6:"<b>Pieņem K2</b> katram individuāli",m7:"<b>Pieņem K3</b> no visas komandas kopā",m8:"Atver paneli → <b>Skenēt</b>"}[m.id]}</td><td>${m.d}</td></tr>`).join("")}
+${SIGNALS.map(g=>`<tr><td class="t" style="color:var(--red)">~${g.at}</td><td style="color:var(--red)">${ic("siren")} Trauksme: ${g.title}</td><td>Uznirst telefonos pati. Prezentācijā parādās atgādinājums.</td><td>Sanāk komandā, saliek savas daļas</td></tr>`).join("")}
+<tr><td class="t">78–80</td><td>Kontrole (spied <kbd>A</kbd> atbildēm) → <b>Reitings</b> → Noslēgums</td><td>Skenē QR, parādi reitingu, pārrunā kļūdas (panelis → Rezultāti → vājās vietas)</td><td>Rāda QR (“Iesniegt rezultātus”)</td></tr>
+</table></div>
+<div class="callout">${ic("alert")}<div>Prezentācijā <kbd>←</kbd> <kbd>→</kbd> pārslēdz slaidus, <kbd>Atstarpe</kbd> aptur/turpina taimeri, <kbd>N</kbd> parāda tavas piezīmes katram slaidam. Misijas jaunsargiem atveras secīgi, tāpēc ātrākie var iet uz priekšu: taimeris ir orientieris, nevis aizliegums.</div></div>
+
+${sec(4,"Kodi: ko pārbaudīt pirms iedot")}
+<p class="mut">Kodi ir instruktora panelī → <b>Kodi</b>. Tie mainās katru dienu un ir vienādi visām komandām.</p>
+<div class="codes">
+  <div class="card"><span class="tag">K1</span><h3 style="margin:8px 0">Ziņo štābam</h3><p>Jaunsargs nosauc <b>vienu viltus ziņu</b> un <b>2 pazīmes</b>: kliedzošs virsraksts, nav avota/autora, kļūdas, aicina steidzami dalīties, neviens cits neziņo.</p></div>
+  <div class="card"><span class="tag">K2</span><h3 style="margin:8px 0">Pastāsti pieaugušajam</h3><p>Īsi izstāsta: <b>kas</b> notika, <b>kur</b> (čats/platforma), <b>ko jau izdarīja</b>. Uzslavē, ka atnāca: tā ir šīs misijas galvenā doma.</p></div>
+  <div class="card"><span class="tag">K3</span><h3 style="margin:8px 0">Komandas ziņojums</h3><p><b>Visa komanda kopā</b> nosauc devīzi “PĀRBAUDI · SARGĀ · ATMASKO · CIENI”, un <b>katrs</b> pasaka vienu lietu, ko iemācījās.</p></div>
+</div>
+
+${sec(5,"Lomas, komandas izmērs un trauksmes")}
+<ul class="chk">
+  <li><span>4 lomas: ${ROLES.map(r=>`#${r.no} <b>${r.n}</b>`).join(", ")}. Katra loma savā misijā iegūst <b>atslēgas vārdu</b>, kas vajadzīgs 7. misijā.</span></li>
+  <li><span><b>Komandas izmērs:</b> 4+ katram 1 loma · 3 vienam 2 lomas · 2 katram 2 lomas · 1 visas 4 lomas. Telefons pats pajautā. Lomu var pievienot arī vēlāk ar pogu “+” pie lomas.</span></li>
+  <li><span><b>Trauksmes</b> (~${SIGNALS.map(g=>g.at).join(", ")}. min): katrs telefons rāda tikai savu daļu, tāpēc komanda jāsapulcina. Ja komandā trūkst lomas, trūkstošo ciparu/atbildi atradīsi panelī → Kodi → “Pēkšņās trauksmes”.</span></li>
+</ul>
+
+${sec(6,"Ja kaut kas noiet greizi")}
+<dl class="faq">
+  <dt>Lapa ir tukša vai sarkans paziņojums apakšā</dt><dd>Pārlādē lapu: datorā Ctrl+Shift+R, telefonā velc lapu uz leju.</dd>
+  <dt>Jaunsargs aizvēra pārlūku vai pārlādēja lapu</dt><dd>Nekas nav zudis: progress saglabājas telefonā. Jāatver tā pati saite tajā pašā pārlūkā.</dd>
+  <dt>Jaunsargs nomainīja telefonu vai atvēra citā pārlūkā</dt><dd>Tur viņš sāk no jauna. Ja laika maz, var turpināt kopā ar komandas biedru.</dd>
+  <dt>Komandā trūkst lomas un tāpēc nav atslēgas vārda</dt><dd>Atslēgas vārdi ir panelī → Kodi. Iedod to komandai.</dd>
+  <dt>Kamera neskenē</dt><dd>Jaunsargs atver “QR nestrādā? Teksta kods”, nokopē un aizsūta; tu ielīmē panelī → Skenēt → Manuāli.</dd>
+  <dt>Jaunsargs iesniedza QR, bet vēl turpina spēlēt</dt><dd>Noskenē vēlreiz: vecais rezultāts tiek aizstāts ar jaunāko.</dd>
+  <dt>Skaņas traucē</dt><dd>Telefonā un panelī augšā ir skaņas poga.</dd>
+</dl>
+
+${sec(7,"Pēc nodarbības")}
+<ul class="chk">
+  <li><span>Panelis → <b>Rezultāti</b> → <b>CSV</b>: saglabā rezultātus (Excel/Sheets).</span></li>
+  <li><span>Apskati <b>vājās vietas</b> (misijas ar zemāko %) un kontroles J1–J3 rezultātus, lai pārrunātu noslēgumā.</span></li>
+  <li><span>Panelis → Rezultāti → <b>Notīrīt</b>, lai nākamajā nodarbībā sāktu no nulles.</span></li>
+  <li><span>Prezentācijā: “No jauna”, lai pulkstenis sāktu no 0.</span></li>
+</ul>
+<p class="footer">CADET.LV · KIBERNET</p>`;
+document.querySelectorAll("#chk li").forEach(li=>li.onclick=()=>li.classList.toggle("done"));
+}
+</script>
+</body>
+</html>

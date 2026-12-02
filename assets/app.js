@@ -60,25 +60,26 @@ function xp(){ let x=0; if(S){ for(const k in (S.done||{})) x+=S.done[k].score; 
 function rankIdx(x){ let i=0; RANKS.forEach((r,j)=>{ if(x>=r.xp) i=j; }); return i; }
 
 // ---------- AVATAR ----------
+let AVN=0;
 function avatarSVG(level, size){
-  const lv = "l"+(level+1);
+  const lv = "l"+(level+1), u="v"+(AVN++);
   return `<svg class="avatar ${lv}" viewBox="0 0 200 220" ${size?`style="width:${size}px;height:${Math.round(size*1.1)}px"`:""} aria-label="Sargs">
   <defs>
-    <radialGradient id="kn-aura" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="currentColor" stop-opacity=".42"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
-    <radialGradient id="kn-body" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#3a4f80"/><stop offset=".55" stop-color="#1c2a4a"/><stop offset="1" stop-color="#0e1730"/></radialGradient>
-    <linearGradient id="kn-face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1830"/><stop offset="1" stop-color="#060c1a"/></linearGradient>
-    <linearGradient id="kn-fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#b6ff3b"/><stop offset="1" stop-color="#b6ff3b" stop-opacity="0"/></linearGradient>
+    <radialGradient id="kn-aura-${u}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="currentColor" stop-opacity=".42"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+    <radialGradient id="kn-body-${u}" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#3a4f80"/><stop offset=".55" stop-color="#1c2a4a"/><stop offset="1" stop-color="#0e1730"/></radialGradient>
+    <linearGradient id="kn-face-${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1830"/><stop offset="1" stop-color="#060c1a"/></linearGradient>
+    <linearGradient id="kn-fl-${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#b6ff3b"/><stop offset="1" stop-color="#b6ff3b" stop-opacity="0"/></linearGradient>
   </defs>
   <!-- L5 aura -->
-  <g class="p v5"><circle class="aura" cx="100" cy="100" r="96" fill="url(#kn-aura)"/></g>
+  <g class="p v5"><circle class="aura" cx="100" cy="100" r="96" fill="url(#kn-aura-${u})"/></g>
   <ellipse class="shad" cx="100" cy="206" rx="38" ry="6" fill="#000"/>
   <g class="bob">
     <!-- L5 apmetnis -->
     <g class="p v5"><path class="cape" d="M62 104 C48 140 44 168 50 192 C70 184 84 196 100 188 C116 196 130 184 150 192 C156 168 152 140 138 104 Z" fill="currentColor" opacity=".32"/></g>
     <!-- dzinējs + liesma -->
     <ellipse cx="100" cy="174" rx="20" ry="7" fill="#0b1426" stroke="currentColor" stroke-width="2"/>
-    <path class="flame" d="M90 177 Q100 196 110 177 Z" fill="url(#kn-fl)" opacity=".8"/>
-    <g class="p v5"><path class="flame" d="M84 178 Q100 214 116 178 Z" fill="url(#kn-fl)"/></g>
+    <path class="flame" d="M90 177 Q100 196 110 177 Z" fill="url(#kn-fl-${u})" opacity=".8"/>
+    <g class="p v5"><path class="flame" d="M84 178 Q100 214 116 178 Z" fill="url(#kn-fl-${u})"/></g>
     <!-- kreisā roka (māj) -->
     <g class="wave"><path d="M46 112 C30 104 24 88 30 80" stroke="currentColor" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M46 112 C30 104 24 88 30 80" stroke="#1c2a4a" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="29" cy="77" r="8" fill="#22335a" stroke="currentColor" stroke-width="2.5"/></g>
     <!-- labā roka -->
@@ -89,7 +90,7 @@ function avatarSVG(level, size){
     <!-- L3 antena -->
     <g class="p v3"><g class="ant"><path d="M128 40 C132 28 140 20 148 17" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/><circle class="orb" cx="150" cy="16" r="6.5" fill="#b6ff3b"/><circle cx="150" cy="16" r="11" fill="#b6ff3b" opacity=".18" class="orb"/></g></g>
     <!-- ķermenis -->
-    <path d="M100 32 C146 32 162 64 160 100 C158 136 146 170 100 174 C54 170 42 136 40 100 C38 64 54 32 100 32 Z" fill="url(#kn-body)" stroke="currentColor" stroke-width="3"/>
+    <path d="M100 32 C146 32 162 64 160 100 C158 136 146 170 100 174 C54 170 42 136 40 100 C38 64 54 32 100 32 Z" fill="url(#kn-body-${u})" stroke="currentColor" stroke-width="3"/>
     <path d="M70 44 C80 37 92 35 102 35" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round" fill="none"/>
     <!-- L4 plecu bruņas -->
     <g class="p v4"><path d="M42 98 C42 82 52 72 64 70 C60 80 58 92 60 104 Z" fill="currentColor" opacity=".9"/><path d="M158 98 C158 82 148 72 136 70 C140 80 142 92 140 104 Z" fill="currentColor" opacity=".9"/></g>
@@ -98,7 +99,7 @@ function avatarSVG(level, size){
     <!-- L3 emblēma -->
     <g class="p v3"><path d="M100 128 L114 133 L113 147 Q100 157 100 157 Q100 157 87 147 L86 133 Z" fill="currentColor"/><path d="M94 142 l4 4 l8 -9" stroke="#071006" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
     <!-- seja -->
-    <path d="M60 74 Q100 56 140 74 Q148 100 134 116 Q100 128 66 116 Q52 100 60 74 Z" fill="url(#kn-face)" stroke="currentColor" stroke-opacity=".55" stroke-width="2"/>
+    <path d="M60 74 Q100 56 140 74 Q148 100 134 116 Q100 128 66 116 Q52 100 60 74 Z" fill="url(#kn-face-${u})" stroke="currentColor" stroke-opacity=".55" stroke-width="2"/>
     <g class="pupils">
       <g class="eye"><ellipse cx="83" cy="92" rx="9" ry="12" fill="currentColor"/><circle cx="86" cy="87" r="3.4" fill="#fff"/><circle cx="80" cy="97" r="1.6" fill="#fff" opacity=".7"/></g>
       <g class="eye"><ellipse cx="117" cy="92" rx="9" ry="12" fill="currentColor"/><circle cx="120" cy="87" r="3.4" fill="#fff"/><circle cx="114" cy="97" r="1.6" fill="#fff" opacity=".7"/></g>
@@ -129,7 +130,7 @@ function render(){
 }
 
 // ---------- JOIN ----------
-let J = {name:"", team:null, role:null, step:0};
+let J = {name:"", team:null, size:null, roles:[], step:0};
 function renderJoin(){
   document.documentElement.style.setProperty("--tc", J.team?teamOf(J.team).c:"#3ef0ff");
   if(J.step===0){
@@ -149,27 +150,48 @@ function renderJoin(){
     <div class="bottom"><div class="in"><button class="full" onclick="joinNext()">Turpināt ${ic("right")}</button></div></div>
     <p class="footer">CADET.LV · KIBERNET</p>`;
   } else if(J.step===1){
+    const sizes=[[1,"1","Viens pats"],[2,"2","Divatā"],[3,"3","Trijatā"],[4,"4+","4 un vairāk"]];
     app.innerHTML = `
     <span class="tag">Solis 2/3</span><h2 style="margin:10px 0">Izvēlies savu komandu</h2>
     <p class="mut small">Instruktors pateiks, kurā komandā tu esi.</p>
     <div class="teamsel">${TEAMS.map(t=>`<button style="--c:${t.c}" class="${J.team===t.id?"sel":""}" onclick="J.team='${t.id}';render()">${teamBadge(t,44)}${t.n}</button>`).join("")}</div>
-    <div class="bottom"><div class="in row"><button class="ghost" onclick="J.step=0;render()">${ic("left")}</button><button class="full sp" ${J.team?"":"disabled"} onclick="J.step=2;render()">Turpināt ${ic("right")}</button></div></div>`;
+    <h3 style="margin:22px 0 4px">Cik jūs esat komandā?</h3>
+    <p class="mut small">Spēlēt var arī viens vai divatā: tad katrs pilda vairākas lomas.</p>
+    <div class="sizesel">${sizes.map(([n,l,d])=>`<button class="${J.size===n?"sel":""}" onclick="setSize(${n})"><b>${l}</b><span>${d}</span></button>`).join("")}</div>
+    <div class="bottom"><div class="in row"><button class="ghost" onclick="J.step=0;render()">${ic("left")}</button><button class="full sp" ${J.team&&J.size?"":"disabled"} onclick="J.step=2;render()">Turpināt ${ic("right")}</button></div></div>`;
   } else {
+    const need = J.size===1?4:J.size===2?2:J.size===3?[1,2]:1;
+    const n = J.roles.length;
+    const ok = Array.isArray(need) ? n>=need[0]&&n<=need[1] : n===need;
+    const info = {
+      1:`<b>Tu spēlē viens</b>, tāpēc pildi <b>visas 4 lomas</b>: saņemsi visus lomu uzdevumus un visus atslēgas vārdus, trauksmēs redzēsi visas daļas.`,
+      2:`Jūs esat divi: <b>katrs izvēlas 2 lomas</b>. Sarunājieties, lai kopā būtu visas 4!`,
+      3:`Jūs esat trīs: katrs izvēlas savu lomu, bet <b>vienam no jums jāpaņem 2 lomas</b>, lai kopā būtu visas 4.`,
+      4:`Katrs izvēlas <b>vienu lomu</b>. Sadaliet tā, lai katra loma būtu vismaz vienam. Ja jūs esat vairāk par 4, lomas var atkārtoties.`}[J.size];
     app.innerHTML = `
-    <span class="tag">Solis 3/3</span><h2 style="margin:10px 0">Tava loma komandā</h2>
-    <p class="mut small">Sadaliet lomas komandā tā, lai katra būtu vismaz vienam. Katra loma iegūst <b>atslēgas vārdu</b>, kas vajadzīgs fināla operācijai, un +25% XP savā speciālajā misijā.</p>
-    <div class="rolesel">${ROLES.map(r=>`<button class="${J.role===r.id?"sel":""}" onclick="J.role='${r.id}';J.extra=(J.extra||[]).filter(x=>x!=='${r.id}');render()"><span class="e">${ic(r.i)}</span><span><b>${r.n}</b><br><span class="small mut">${r.d}</span></span></button>`).join("")}</div>
-    ${J.role?extraPicker(J.extra||[],"J"):""}
-    <div class="bottom"><div class="in row"><button class="ghost" onclick="J.step=1;render()">${ic("left")}</button><button class="full sp li" ${J.role?"":"disabled"} onclick="joinDone()">Sākt operāciju ${ic("rocket")}</button></div></div>`;
+    <span class="tag">Solis 3/3</span><h2 style="margin:10px 0">${J.size===1?"Tavas lomas":"Tava loma komandā"}</h2>
+    <div class="card" style="margin-top:6px"><div class="row" style="gap:10px;align-items:flex-start"><span class="hdic">${ic("users")}</span><p class="small" style="margin:0">${info}</p></div></div>
+    <p class="mut small">Katra loma iegūst <b>atslēgas vārdu</b> fināla operācijai un +25% XP savā speciālajā misijā.${J.size>1&&J.size<4?` Pirmā izvēlētā ir tava galvenā loma.`:""}</p>
+    <div class="rolesel">${ROLES.map(r=>{ const k=J.roles.indexOf(r.id); return `<button class="${k>=0?"sel":""}" ${J.size===1?"disabled":""} onclick="pickRole('${r.id}')"><span class="e">${ic(r.i)}</span><span class="sp"><b>${r.n}</b><br><span class="small mut">${r.d}</span></span>${k>=0&&J.size>1&&J.size<4?`<span class="badge role">${k===0?"galvenā":"papildloma"}</span>`:""}</button>`; }).join("")}</div>
+    <div class="bottom"><div class="in row"><button class="ghost" onclick="J.step=1;render()">${ic("left")}</button><button class="full sp li" ${ok?"":"disabled"} onclick="joinDone()">${ok?`Sākt operāciju ${ic("rocket")}`:(J.size===2?`Izvēlies 2 lomas (${n}/2)`:`Izvēlies lomu`)}</button></div></div>`;
   }
+}
+function setSize(n){ J.size=n; J.roles = n===1 ? ROLES.map(r=>r.id) : (J.roles||[]).slice(0, n===2?2:n===3?2:1); render(); }
+function pickRole(id){
+  const max = J.size===1?4:J.size===4?1:2;
+  if(J.roles.includes(id)) J.roles=J.roles.filter(x=>x!==id);
+  else if(max===1) J.roles=[id];
+  else if(J.roles.length<max) J.roles=[...J.roles,id];
+  else { toast(J.size===2?"Katrs var paņemt 2 lomas":"Var paņemt ne vairāk kā 2 lomas"); return; }
+  render();
 }
 function joinNext(){ const v=$("#nm").value.trim(); if(v.length<2){ $("#nm").classList.add("shake"); setTimeout(()=>$("#nm").classList.remove("shake"),300); return; } J.name=v; J.step=1; render(); }
 function sndBtn(){ return `<button class="ghost sndbtn" onclick="event.stopPropagation();SFX.toggle();this.innerHTML=ic(SFX.on?'volume':'volumeoff')" aria-label="Skaņa">${ic(SFX.on?"volume":"volumeoff")}</button>`; }
 document.addEventListener("pointerdown",e=>{ const b=e.target.closest("button,.acc,.mis.open"); if(b && !b.classList.contains("sndbtn") && !b.closest(".sw")) SFX.tap(); },true);
 function newPlayer(name,team,role,extra){ return {player:{id:Math.random().toString(36).slice(2,8), name, team, role, extra:extra||[]}, done:{}, frags:{}, codes:{}, cur:null, start:Date.now()}; }
-function joinDone(){ S=newPlayer(J.name,J.team,J.role,J.extra||[]); save(); SFX.join(); go("hub"); }
+function joinDone(){ S=newPlayer(J.name,J.team,J.roles[0],J.roles.slice(1)); S.player.size=J.size; save(); SFX.join(); go("hub"); }
 function extraPicker(extra,who){
-  const prim = who==="J" ? J.role : S.player.role;
+  const prim = who==="J" ? J.roles[0] : S.player.role;
   return `<div class="card" style="margin-top:14px"><div class="row" style="gap:8px"><span class="hdic">${ic("users")}</span><b>Komandā mazāk par 4 cilvēkiem?</b></div>
     <p class="small mut">Ja kādai lomai nav cilvēka, kāds paņem to kā <b>papildlomu</b>: saņem tās uzdevumus, atslēgas vārdu un trauksmju daļas.</p>
     <div class="chips">${ROLES.filter(r=>r.id!==prim).map(r=>`<button class="chip row ${extra.includes(r.id)?"sel":""}" style="gap:6px" onclick="toggleExtra('${who}','${r.id}')">${ic(extra.includes(r.id)?"checksquare":"square")} ${ic(r.i)} ${r.n}</button>`).join("")}</div></div>`;
@@ -237,7 +259,7 @@ function renderHub(){
   <div class="bottom"><div class="in"><button class="full ${allDone?"li":"ghost"}" onclick="go('submit')">${ic("upload")} ${allDone?"Iesniegt rezultātus instruktoram":"Parādīt starprezultātu (QR)"}</button></div></div>
   <p class="footer">CADET.LV · KIBERNET<br><span onclick="resetMe()" style="text-decoration:underline;cursor:pointer">sākt no jauna šajā ierīcē</span></p>`;
 }
-function resetMe(){ ask("Dzēst visus šīs ierīces rezultātus un sākt no jauna?",{t:"Dzēst",cls:"red"},()=>{ try{localStorage.removeItem(KEY)}catch(e){} S=null; J={name:"",team:null,role:null,step:0}; go("start"); }); }
+function resetMe(){ ask("Dzēst visus šīs ierīces rezultātus un sākt no jauna?",{t:"Dzēst",cls:"red"},()=>{ try{localStorage.removeItem(KEY)}catch(e){} S=null; J={name:"",team:null,size:null,roles:[],step:0}; go("start"); }); }
 
 // ---------- MISSION ENGINE ----------
 let A = {};
@@ -623,7 +645,7 @@ function renderInstr(){
       ${SIGNALS.map(g=>`<tr><td class="mono">${g.at}</td><td><span class="row" style="gap:8px;color:var(--red)">${ic("siren")}<b>Trauksme: ${g.title}</b></span><span class="small mut">Uznirst visiem telefonos, komandai jāsarunājas</span></td><td class="small">Ja komandā trūkst lomas, iedod trūkstošo daļu (cilne “Kodi”)</td></tr>`).join("")}
       <tr><td class="mono">78–80</td><td>QR skenēšana, komandu reitings uz projektora, kļūdu apskats</td><td class="small">Cilnes “Komandas” un “Rezultāti”</td></tr></table></div>`;
   }
-  app.innerHTML=`<div class="row"><div><span class="tag">Instruktora panelis</span><h2 style="margin-top:8px">${logo()} · štābs</h2></div><span class="sp"></span>${sndBtn()}<button class="ghost" onclick="stopScan();I.ok=false;render()">${ic("logout")} Iziet</button></div>
+  app.innerHTML=`<div class="row"><div><span class="tag">Instruktora panelis</span><h2 style="margin-top:8px">${logo()} · štābs</h2></div><span class="sp"></span><a class="btn ghost" style="text-decoration:none;color:var(--tx);border:1px solid var(--line);background:transparent;padding:10px 14px;font-size:14px" href="instrukcija.html" target="_blank">${ic("book")} Instrukcija</a><a class="btn" style="text-decoration:none;padding:10px 14px;font-size:14px" href="prezentacija.html" target="_blank">${ic("broadcast")} Prezentācija</a>${sndBtn()}<button class="ghost" onclick="stopScan();I.ok=false;render()">${ic("logout")} Iziet</button></div>
     <div class="ins-tabs">${tabs.map(([k,i,n])=>`<button class="${I.tab===k?"sel":""}" onclick="stopScan();I.tab='${k}';render()">${ic(i)} ${n}</button>`).join("")}</div>${body}`;
 }
 function pinGo(){ if($("#pin").value===CFG.instrPin){ I.ok=true; try{sessionStorage.setItem("kn.instr","1")}catch(e){} render(); } else { toast("Nepareizs PIN"); } }
@@ -705,7 +727,7 @@ const KN = {
     });
     save(); A={}; go("hub");
   },
-  reset(){ try{localStorage.removeItem(KEY)}catch(e){} S=null; J={name:"",team:null,role:null,step:0}; autoJoin(); render(); },
+  reset(){ try{localStorage.removeItem(KEY)}catch(e){} S=null; J={name:"",team:null,size:null,roles:[],step:0}; autoJoin(); render(); },
   payload(){ return S&&S.player ? payload() : null; },
   signal(id){ fireSignal(id); return "trauksme "+id; },
   solveSignal(id,correct=true){

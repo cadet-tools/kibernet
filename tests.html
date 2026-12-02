@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=4">
+<link rel="stylesheet" href="assets/app.css?v=6">
 <style>
 #app{max-width:none;padding:16px 20px 40px}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -40,11 +40,11 @@ button.red{background:var(--red);color:#fff}
 <script>window.addEventListener("error",function(e){if(document.getElementById("kn-err"))return;var d=document.createElement("div");d.id="kn-err";d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#ff4d6d;color:#fff;font:600 15px system-ui;padding:14px 16px;border-radius:12px";d.innerHTML="Lapa neielādējās pilnībā. Pārlādē to (Ctrl+Shift+R vai velc uz leju telefonā).<br><small style=\"opacity:.8\">"+(e.message||"")+"</small>";document.body.appendChild(d);});</script>
 
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=4"></script>
-<script src="assets/sound.js?v=4"></script>
-<script src="assets/content.js?v=4"></script>
-<script src="assets/icons.js?v=4"></script>
-<script src="assets/app.js?v=4"></script>
+<script src="assets/qrcode.min.js?v=6"></script>
+<script src="assets/sound.js?v=6"></script>
+<script src="assets/content.js?v=6"></script>
+<script src="assets/icons.js?v=6"></script>
+<script src="assets/app.js?v=6"></script>
 <script>
 "use strict";
 {
@@ -53,9 +53,10 @@ let team = (()=>{ try{ return localStorage.getItem("kibernet.test.team")||"vilki
 let size = (()=>{ try{ return +(localStorage.getItem("kibernet.test.size")||4); }catch(e){ return 4; } })();
 let log = [];
 const slot = r => "test-"+r.id;
-const roles = () => size===3 ? ROLES.filter(r=>r.id!=="moderators") : ROLES;
-const extraOf = r => size===3 && r.id==="analitikis" ? "moderators" : "";
-const label = r => r.n + (extraOf(r) ? " + "+roleOf(extraOf(r)).n : "");
+const PLAN = {4:{analitikis:"",izluks:"",mednieks:"",moderators:""}, 3:{analitikis:"moderators",izluks:"",mednieks:""}, 2:{analitikis:"izluks",mednieks:"moderators"}, 1:{analitikis:"izluks,mednieks,moderators"}};
+const roles = () => ROLES.filter(r=>r.id in PLAN[size]);
+const extraOf = r => PLAN[size][r.id]||"";
+const label = r => [r.n, ...extraOf(r).split(",").filter(Boolean).map(x=>roleOf(x).n)].join(" + ");
 const src = r => `index.html?slot=${slot(r)}&test=1&role=${r.id}&team=${team}&extra=${extraOf(r)}&name=${encodeURIComponent("Tests "+r.n)}`;
 const frames = () => roles().map(r=>({r, f:document.getElementById("f-"+r.id)}));
 const kn = f => { try{ return f.contentWindow.KN; }catch(e){ return null; } };
@@ -81,7 +82,7 @@ function shell(){
       <select id="jump">${MISSIONS.map((m,i)=>`<option value="${i}">Pāriet uz ${i+1}. ${m.n}</option>`).join("")}<option value="${MISSIONS.length}">Viss izpildīts</option></select>
       <button class="ghost" onclick="const n=+document.getElementById('jump').value;allDo(k=>k.jumpTo(n),'pāreja uz misiju '+(n+1))">${ic("right")} Pāriet</button>
       <span class="sep"></span>
-      <select onchange="setSize(+this.value)"><option value="4" ${size===4?"selected":""}>4 dalībnieki</option><option value="3" ${size===3?"selected":""}>3 dalībnieki (Analītiķis + Moderators)</option></select>
+      <select onchange="setSize(+this.value)"><option value="4" ${size===4?"selected":""}>4 dalībnieki</option><option value="3" ${size===3?"selected":""}>3 dalībnieki</option><option value="2" ${size===2?"selected":""}>2 dalībnieki</option><option value="1" ${size===1?"selected":""}>1 dalībnieks (solo)</option></select>
       <select id="team" onchange="setTeam(this.value)">${TEAMS.map(t=>`<option value="${t.id}" ${t.id===team?"selected":""}>Komanda: ${t.n}</option>`).join("")}</select>
       <button class="ghost" onclick="resetAll()">${ic("refresh")} Atiestatīt visus</button>
       <span class="sep"></span>

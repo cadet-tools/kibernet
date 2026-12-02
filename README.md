@@ -12,6 +12,8 @@ Jaunsargi savos telefonos iziet 8 misijas, iegūst XP un uzlabo savu tēlu “Sa
 |---|---|---|
 | `index.html` | Dalībnieks (jaunsargs) | https://cadet-tools.github.io/kibernet/ |
 | `instruktors.html` | Instruktors: kodi, pievienošanās QR, skeneris, komandu reitings, rezultāti, plāns | https://cadet-tools.github.io/kibernet/instruktors.html |
+| `prezentacija.html` | Projektoram: mērķis, pievienošanās QR, lomas, misiju karte, misijas ar taimeriem, kontrole, tiešsaistes reitings | https://cadet-tools.github.io/kibernet/prezentacija.html |
+| `instrukcija.html` | Instrukcija instruktoram (drukājama): kas jāsagatavo, gaita, kodi, problēmas | https://cadet-tools.github.io/kibernet/instrukcija.html |
 | `tests.html` | Testēšana: visas lomas vienlaikus (4 vai 3 dalībnieku komanda), soļu/misiju automātiska izpilde, pāreja uz jebkuru misiju, trauksmju izsaukšana | https://cadet-tools.github.io/kibernet/tests.html |
 
 Instruktora PIN pēc noklusējuma ir **1918**. To maina failā `assets/content.js` (`CFG.instrPin`).
@@ -27,7 +29,7 @@ Instruktora PIN pēc noklusējuma ir **1918**. To maina failā `assets/content.j
 
 Savā specialitātē loma saņem +25% XP, papildu **lomas uzdevumu**, ko redz tikai šī loma, un (ar ≥50%) atslēgas vārdu.
 
-**Komandā mazāk par 4?** Pievienojoties (vai vēlāk, ar pogu “+” pie lomas) dalībnieks var paņemt **papildlomu**. Tad viņš saņem arī tās uzdevumus, atslēgas vārdu un trauksmju daļas, un komanda var spēlēt pat 2–3 cilvēkos. Komandās ar 5+ dalībniekiem lomas var dublēt.
+**Komandas izmērs:** pievienojoties jaunsargs norāda, cik ir komandā: **4+** katram 1 loma (lomas var atkārtoties) · **3** vienam 2 lomas · **2** katram 2 lomas · **1** viens pilda visas 4 lomas. Papildlomas saņem arī to uzdevumus, atslēgas vārdus un trauksmju daļas. Lomu var pievienot arī vēlāk ar pogu “+”.
 
 ## Pēkšņās trauksmes
 
@@ -81,4 +83,4 @@ CADET.LV · cadet-tools
 
 ## Atjauninot
 
-Pēc izmaiņām `assets/` failos palielini versijas numuru `?v=` visos trīs HTML failos (piem. `?v=4` → `?v=5`). Tad telefoni noteikti ielādēs jaunos failus, nevis vecos no kešatmiņas.
+Pēc izmaiņām `assets/` failos palielini versijas numuru `?v=` visos HTML failos (piem. `?v=6` → `?v=7`). Tad telefoni noteikti ielādēs jaunos failus, nevis vecos no kešatmiņas.

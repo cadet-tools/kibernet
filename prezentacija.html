@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b14">
+<title>KIBERNET · Prezentācija</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=6">
+<style>
+html,body{height:100%;overflow:hidden}
+body{background:#05080f}
+body:before{animation:gridpan 40s linear infinite}
+@keyframes gridpan{to{background-position:36px 36px,36px 36px}}
+#app{display:none}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0}
+.slide{position:absolute;inset:0;padding:96px 90px 80px;display:none;flex-direction:column}
+.slide.on{display:flex;animation:sin .55s cubic-bezier(.2,.8,.2,1)}
+.slide.back.on{animation:sinb .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes sin{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+@keyframes sinb{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+.rv{opacity:0;animation:up .6s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.slide h1{font-size:78px;line-height:1.02;letter-spacing:-.02em}
+.slide h2{font-size:54px;line-height:1.05;letter-spacing:-.015em}
+.slide h3{font-size:28px}
+.slide p,.slide li{font-size:27px;line-height:1.4}
+.slide .mut{color:var(--mut)}
+.slide .tag{font-size:15px;padding:7px 13px}
+.kick{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.kick .hdic{width:54px;height:54px;border-radius:14px}
+.kick .hdic .i{width:28px;height:28px}
+.cols{display:grid;gap:28px;flex:1;min-height:0}
+.box{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:28px 30px;position:relative}
+.box.glow{box-shadow:0 0 0 1px rgba(62,240,255,.28),0 20px 60px -20px rgba(62,240,255,.35)}
+.box h3{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.box h3 .i{width:28px;height:28px;color:var(--cy)}
+ul.ticks{list-style:none;padding:0;margin:0}
+ul.ticks li{display:flex;gap:14px;align-items:flex-start;margin:12px 0}
+ul.ticks li:before{content:"";flex:none;width:12px;height:12px;margin-top:13px;border-radius:3px;background:var(--cy);box-shadow:0 0 12px var(--cy);transform:rotate(45deg)}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:flex;gap:18px;align-items:flex-start;margin:16px 0}
+ol.steps li:before{content:counter(s);flex:none;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font:700 22px var(--m);color:#04121a;background:var(--cy)}
+/* top bar */
+#bar{position:fixed;left:0;right:0;top:0;height:64px;z-index:20;display:flex;align-items:center;gap:14px;padding:0 22px;background:linear-gradient(180deg,rgba(5,8,15,.95),rgba(5,8,15,0))}
+#bar .clock{font:700 20px var(--m);color:var(--tx);display:flex;align-items:center;gap:8px}
+#bar .clock .i{color:var(--cy)}
+#bar button{padding:8px 12px;font-size:14px;border-radius:10px;background:rgba(16,26,46,.8);color:var(--tx);border:1px solid var(--line)}
+#bar button.go{background:var(--li);color:#071006;border:0}
+#cnt{font:500 14px var(--m);color:var(--mut)}
+#prog{position:fixed;left:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--cy),var(--li));z-index:20;transition:width .5s}
+#dots{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:20}
+#dots i{width:9px;height:9px;border-radius:50%;background:#1f2c4a;cursor:pointer;transition:.3s}
+#dots i.on{background:var(--cy);width:28px;border-radius:9px}
+.navbtn{position:fixed;top:50%;z-index:20;width:52px;height:52px;border-radius:50%;padding:0;background:rgba(16,26,46,.6);color:var(--tx);border:1px solid var(--line);opacity:.35;transition:opacity .2s}
+.navbtn:hover{opacity:1}
+#prev{left:14px}#next{right:14px}
+/* timer */
+.timer-w{display:flex;flex-direction:column;align-items:center;gap:14px}
+.ring{position:relative;width:330px;height:330px}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .t b{font:700 86px var(--m);letter-spacing:-.02em;display:block;line-height:1}
+.ring .t span{font:500 15px var(--m);color:var(--mut);letter-spacing:.15em;text-transform:uppercase}
+.ring.warn .t b{color:var(--amb)}
+.ring.end .t b{color:var(--red);animation:blinkT .6s infinite}
+.ring.paused .t b{opacity:.45}
+@keyframes blinkT{50%{opacity:.3}}
+.tctl{display:flex;gap:10px}
+.tctl button{padding:11px 16px;font-size:16px;border-radius:12px;background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+.tctl button.pp{background:var(--cy);color:#04121a;border:0}
+.flash{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(255,77,109,.18);backdrop-filter:blur(3px);animation:pop .3s}
+.flash div{font:700 160px var(--f);color:#fff;text-shadow:0 0 60px var(--red);letter-spacing:-.03em}
+.alarmbar{position:fixed;left:50%;top:80px;transform:translateX(-50%);z-index:35;display:flex;align-items:center;gap:18px;padding:18px 28px;border-radius:18px;background:var(--red);color:#fff;font:700 30px var(--f);box-shadow:0 20px 60px -10px rgba(255,77,109,.7);animation:pop .3s}
+.alarmbar .i{width:40px;height:40px;animation:orbglow .8s infinite}
+.alarmbar small{display:block;font:500 18px var(--f);opacity:.9}
+.alarmbar button{background:rgba(0,0,0,.25);color:#fff;font-size:15px;padding:8px 12px}
+/* notes */
+#notes{position:fixed;right:20px;bottom:34px;width:520px;max-height:60vh;overflow:auto;z-index:30;display:none;background:rgba(12,19,34,.97);border:1px solid var(--amb);border-radius:16px;padding:18px 20px;font-size:17px;box-shadow:0 20px 60px -10px #000}
+#notes.on{display:block;animation:pop .2s}
+#notes b.h{font:700 12px var(--m);letter-spacing:.15em;color:var(--amb);display:block;margin-bottom:6px}
+/* misc */
+.qrbig{background:#fff;padding:16px;border-radius:22px;box-shadow:0 0 0 6px rgba(62,240,255,.25),0 30px 80px -20px rgba(62,240,255,.5)}
+.qrbig svg{width:380px;height:380px;display:block}
+.url{font:700 24px var(--m);color:var(--cy);word-break:break-all}
+.rolecard{display:flex;flex-direction:column;gap:10px}
+.rolecard .rc-i{width:72px;height:72px;border-radius:20px;display:grid;place-items:center;background:rgba(62,240,255,.1);border:1px solid rgba(62,240,255,.35);color:var(--cy)}
+.rolecard .rc-i .i{width:38px;height:38px}
+.rolecard .no{position:absolute;right:22px;top:18px;font:700 44px var(--m);color:rgba(62,240,255,.18)}
+.rolecard .kw{font:700 22px var(--m);letter-spacing:.2em;color:var(--li);padding:8px 12px;border:2px dashed rgba(182,255,59,.45);border-radius:10px;align-self:flex-start}
+.sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.sizes div{border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(10,17,32,.7)}
+.sizes b{font:700 40px var(--m);color:var(--cy);display:block}
+.sizes span{font-size:19px;color:var(--mut)}
+.ranks{display:flex;align-items:flex-end;justify-content:space-between;gap:6px}
+.ranks .r{text-align:center;flex:1}
+.ranks .r small{display:block;font:500 14px var(--m);color:var(--mut);margin-top:4px}
+.ranks .r b{display:block;font-size:17px}
+.tl{position:relative;margin-top:40px;height:420px}
+.tl .axis{position:absolute;left:0;right:0;top:200px;height:6px;border-radius:9px;background:#16223b}
+.tl .now{position:absolute;top:150px;width:4px;height:106px;background:var(--li);box-shadow:0 0 20px var(--li);border-radius:4px;transition:left 1s}
+.tl .now:after{content:"TAGAD";position:absolute;top:-28px;left:50%;transform:translateX(-50%);font:700 13px var(--m);color:var(--li);letter-spacing:.15em}
+.tl .seg{position:absolute;top:186px;height:34px;border-radius:9px;background:rgba(62,240,255,.18);border:1px solid rgba(62,240,255,.5)}
+.tl .seg.done{background:rgba(182,255,59,.2);border-color:rgba(182,255,59,.55)}
+.tl .lab{position:absolute;width:170px;transform:translateX(-50%);text-align:center;font-size:17px}
+.tl .lab .i{width:30px;height:30px;color:var(--cy);display:block;margin:0 auto 6px}
+.tl .lab small{display:block;font:500 13px var(--m);color:var(--mut)}
+.tl .al{position:absolute;top:240px;transform:translateX(-50%);text-align:center;color:var(--red);font:700 14px var(--m)}
+.tl .al .i{width:26px;height:26px;display:block;margin:0 auto}
+.learn{margin-top:auto;display:flex;gap:16px;align-items:center;padding:20px 24px;border-radius:18px;background:rgba(182,255,59,.07);border:1px solid rgba(182,255,59,.35)}
+.learn .i{width:34px;height:34px;color:var(--li);flex:none}
+.learn p{margin:0;font-size:26px}
+.codepill{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:12px;background:rgba(255,193,61,.1);border:1px solid rgba(255,193,61,.5);color:var(--amb);font:600 21px var(--f)}
+.q{margin:16px 0}
+.q .a{display:none;margin-top:8px;color:var(--li);font-size:24px}
+.q.show .a{display:block;animation:up .4s}
+.lbp{display:grid;gap:14px}
+.lbp .lbrow{padding:18px 22px}
+.lbp .bigcode{font-size:48px}
+.float{animation:bob 3.2s ease-in-out infinite}
+.scan{position:absolute;left:0;right:0;height:120px;top:-120px;background:linear-gradient(180deg,transparent,rgba(62,240,255,.06),transparent);animation:scan 6s linear infinite;pointer-events:none}
+@keyframes scan{to{top:100%}}
+kbd{font:600 14px var(--m);padding:3px 7px;border-radius:6px;border:1px solid var(--line);background:#0a1120}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="bar">
+  <span style="font-size:22px">KIBER<span style="color:var(--cy)">NET</span></span>
+  <span class="clock" id="clock"></span>
+  <button class="go" id="startBtn" onclick="startLesson()"></button>
+  <span class="sp"></span>
+  <span id="cnt"></span>
+  <button onclick="toggleNotes()" title="Instruktora piezīmes (N)"></button>
+  <button onclick="SFX.toggle();bar()" id="sndB"></button>
+  <button onclick="fs()" title="Pilnekrāns (F)"></button>
+</div>
+<div id="stage"></div>
+<button class="navbtn" id="prev" onclick="go(cur-1)"></button>
+<button class="navbtn" id="next" onclick="go(cur+1)"></button>
+<div id="dots"></div>
+<div id="prog"></div>
+<div id="notes"></div>
+
+<script>window.KN_MODE="lib";</script>
+<script src="assets/qrcode.min.js?v=6"></script>
+<script src="assets/sound.js?v=6"></script>
+<script src="assets/content.js?v=6"></script>
+<script src="assets/icons.js?v=6"></script>
+<script src="assets/app.js?v=6"></script>
+<script>
+"use strict";
+{
+/* ---------- misiju slaidu teksti un instruktora piezīmes ---------- */
+const MX = {
+  m1:{todo:["Izlasi brīfingu: kas notiek Vējiņciemā","Atbildi uz 4 jautājumiem: medijpratība, ziņu avoti, boti, kāpēc rodas maldinošas ziņas"],
+      learn:"Medijpratība ir prasme lietot medijus, meklēt, analizēt un kritiski izvērtēt informāciju.",
+      note:"Pirms starta pajautā: “Kas ir jūsu galvenais ziņu avots?” Lielākajai daļai tie būs sociālie tīkli: tieši tāpēc šodien mācāmies pārbaudīt."},
+  m2:{todo:["8 ziņas plūsmā: Uzticama, Viltus vai Jāpārbauda","Lieto pārbaudes rīkus: kas vēl ziņo, avota reputācija, Google","Nosaki ziņas tipu: click-bait, propaganda, pseidozinātne…","Ziņo štābam un saņem kodu K1"], code:"K1",
+      learn:"Pirms tici: kas vēl par to ziņo? Kas ir avots? Vai ir pierādījumi?",
+      note:"K1 iedod tikai tad, ja jaunsargs nosauc VIENU viltus ziņu un 2 PAZĪMES (piem. kliedzošs virsraksts, nav avota, kļūdas, aicina steidzami dalīties). Plāna vingrinājums “viena viltus, viena patiesa ziņa” ir šajā misijā."},
+  m3:{todo:["Izpēti izdomāta jaunieša publisko profilu","Atrodi, ko par viņu var uzzināt svešinieks","Iestati savu profilu droši","Izvēlies drošāko paroli"],
+      learn:"Katrs ieraksts atklāj mazliet. Kopā tie atklāj visu: skolu, adresi un kad māja ir tukša.",
+      note:"Plāna vingrinājums “Cik daudz tu spēj uzzināt?” Pēc misijas pajautā: kurš ieraksts bija visbīstamākais un kāpēc?"},
+  m4:{todo:["Atrodi botus un viltus profilus starp 6 kontiem","Pazīmes: jauns konts, nereāla aktivitāte, cipari vārdā, nav bildes","Izlem, ko darīt ar botu"],
+      learn:"Botus ziņo un bloķē. Ar tiem nestrīdas: tas tikai palielina to redzamību.",
+      note:"Plānā šeit ir pārtraukums (40. min). Var ļaut pabeigt misiju un tad 5 min pārtraukums vai komandas saliedēšanas aktivitāte."},
+  m5:{todo:["Moderē 7 komentārus: Atstāt, Atbildēt, Ziņot vai Neiesaistīties","Izvēlies labāko atbildi uz baumām","Saliec pats savu pieklājīgu komentāru"],
+      learn:"Ja nevari pateikt sejā, nesaki arī internetā. Tur ir spēkā tie paši likumi.",
+      note:"Plāna vingrinājums “labs un slikts komentārs”: pēc misijas palūdz 1–2 komandām nolasīt savu komentāru."},
+  m6:{todo:["Klases čatā notiek ņirgāšanās par klasesbiedru","Izvēlies pareizās darbības","Ej pie instruktora, izstāsti situāciju un saņem kodu K2"], code:"K2",
+      learn:"Neatstāj kā ir: neizplati, saglabā pierādījumus, atbalsti cietušo, pastāsti pieaugušajam.",
+      note:"K2: jaunsargs īsi izstāsta KAS notika, KUR un KO jau izdarīja. Uzslavē, ka atnāca. Tā ir galvenā šīs misijas mācība."},
+  m7:{todo:["Visa komanda sanāk kopā","Salieciet 4 atslēgas vārdus secībā #1 → #4","Visa komanda pie instruktora: devīze vienā balsī + katrs viena atziņa → kods K3"], code:"K3",
+      learn:"PĀRBAUDI · SARGĀ · ATMASKO · CIENI",
+      note:"K3 tikai visai komandai kopā. Katrs pasaka vienu lietu, ko iemācījās. Ja komandā trūka lomas un nav vārda, atslēgas vārdi ir instruktora panelī."},
+  m8:{todo:["3 kontroljautājumi no nodarbības","Atļauts izmantot pierakstus","Pēc tam: “Iesniegt rezultātus” → parādi QR instruktoram"],
+      learn:"Iesniedz rezultātus: instruktors noskenē QR, un komandu reitings parādās uz ekrāna.",
+      note:"Kamēr jaunsargi atbild, atver instruktora paneli → Skenēt. Skenē QR pēc kārtas. Ja paneli atver ŠAJĀ pašā pārlūkā, reitinga slaids atjaunosies pats."}
+};
+
+/* ---------- slaidi ---------- */
+const PLAYER_URL = location.href.split("#")[0].split("?")[0].replace(/[^/]*$/,"");
+const L = []; // {html, dur(min), note, id}
+const icB = (i)=>`<span class="hdic">${ic(i)}</span>`;
+
+L.push({id:"title", note:"Sveic jaunsargus. Šodien nodarbība notiek kā komandu operācija telefonos. Telefoni drīkst būt rokās: tie ir darba rīks.", html:`
+  <div class="scan"></div>
+  <div style="display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:40px;flex:1">
+    <div>
+      <div class="rv"><span class="tag">Jaunsardze · H.4.1 · Sakari un kibervide</span></div>
+      <h1 class="rv" style="font-size:132px;margin:24px 0 10px">KIBER<span style="color:var(--cy)">NET</span></h1>
+      <div class="rv mono" style="font-size:24px;letter-spacing:.35em;color:var(--mut)">OPERĀCIJA “SIGNĀLS”</div>
+      <p class="rv" style="font-size:30px;margin-top:34px;max-width:780px">Medijpratība, n-etiķete un komentāri internetā: komandu operācija tavā telefonā.</p>
+    </div>
+    <div class="rv" style="display:grid;place-items:center;--tc:#3ef0ff;color:#3ef0ff">${avatarSVG(5,430)}</div>
+  </div>`});
+
+L.push({id:"goal", note:"Nolasi mērķi. Uzsver: nodarbības beigās katram būs jāatbild uz 3 jautājumiem, tie ir arī spēles pēdējā misijā.", html:`
+  <div class="kick rv">${icB("target")}<span class="tag">Nodarbības mērķis</span></div>
+  <h2 class="rv" style="max-width:1300px">Izprast mediju darbības principus un to, kā veidojas mūsu identitāte internetā</h2>
+  <div class="cols" style="grid-template-columns:1fr 1fr 1fr;margin-top:46px">
+    <div class="box rv"><h3>${ic("checkcircle")} Sasniedzamais rezultāts</h3><p>Saproti, kā darbojas mediji un kāds tēls par tevi veidojas internetā.</p></div>
+    <div class="box rv"><h3>${ic("activity")} Kāpēc tas svarīgi</h3><p>Apmēram <b style="color:var(--cy)">1 no 3</b> jauniešiem galvenais ziņu avots ir sociālie mediji. Tur katrs ir viedokļu veidotājs.</p></div>
+    <div class="box rv"><h3>${ic("help")} Kontrole</h3><p>Nodarbības beigās jāatbild uz <b style="color:var(--li)">3 jautājumiem</b>: kas ir medijpratība, kāpēc rodas maldinošas ziņas, kā komentēt.</p></div>
+  </div>`});
+
+L.push({id:"join", dur:5, note:"Rādi šo slaidu, kamēr visi pievienojas. Pastaigā pa klasi: komandas, komandas izmērs, lomas. Pārliecinies, ka katrā komandā ir visas 4 lomas (vai papildlomas). Taimeris: 5 min.", html:`
+  <div class="kick rv">${icB("phone")}<span class="tag">Pievienojies operācijai</span></div>
+  <div style="display:grid;grid-template-columns:auto 1fr auto;gap:60px;align-items:center;flex:1">
+    <div class="rv" style="text-align:center"><div class="qrbig">${qrSvg(PLAYER_URL,6)}</div><div class="url" style="margin-top:18px">${esc(PLAYER_URL.replace(/^https?:\/\//,""))}</div></div>
+    <ol class="steps rv">
+      <li><span>Noskenē QR ar telefona kameru</span></li>
+      <li><span>Ieraksti <b>vārdu</b> (bez pilna uzvārda)</span></li>
+      <li><span>Izvēlies <b>komandu</b> un <b>cik jūs esat</b></span></li>
+      <li><span>Sadaliet <b>lomas</b>, lai komandā būtu visas 4</span></li>
+      <li><span>Spied <b style="color:var(--li)">Sākt operāciju</b></span></li>
+    </ol>
+    <div class="rv" data-timer></div>
+  </div>`});
+
+L.push({id:"roles", note:"Izskaidro lomas. Komanda bez visām lomām nevarēs pabeigt fināla operāciju. Mazākās komandās kāds paņem 2 lomas (telefons pats pajautās).", html:`
+  <div class="kick rv">${icB("users")}<span class="tag">Komanda un lomas</span></div>
+  <h2 class="rv">Katram sava loma, mērķis kopīgs</h2>
+  <div class="cols" style="grid-template-columns:repeat(4,1fr);margin-top:30px;flex:none">
+    ${ROLES.map(r=>`<div class="box rolecard rv"><span class="no">#${r.no}</span><div class="rc-i">${ic(r.i)}</div><h3 style="margin:6px 0 0">${r.n}</h3><p style="font-size:21px;margin:0" class="mut">${r.d}</p><div class="kw">??????</div></div>`).join("")}
+  </div>
+  <div class="box rv" style="margin-top:26px"><h3>${ic("users")} Cik jūs esat komandā?</h3>
+    <div class="sizes">
+      <div><b>4+</b><span>katrs 1 loma, lomas var atkārtoties</span></div>
+      <div><b>3</b><span>vienam no jums 2 lomas</span></div>
+      <div><b>2</b><span>katram 2 lomas</span></div>
+      <div><b>1</b><span>tu pildi visas 4 lomas</span></div>
+    </div></div>`});
+
+L.push({id:"points", note:"Īsi par punktiem. Galvenais: XP par pareiziem lēmumiem, kodi tikai pie instruktora, trauksmes var uznākt jebkurā brīdī: tad visa komanda sanāk kopā.", html:`
+  <div class="kick rv">${icB("trophy")}<span class="tag">Kā gūt punktus</span></div>
+  <div class="cols" style="grid-template-columns:1.25fr 1fr">
+    <div class="box glow rv"><h3>${ic("sparkles")} Uzlabo savu Sargu</h3><p class="mut" style="margin:0 0 10px">Par katru pareizu lēmumu iegūsti XP. Sargs aug līmeņos:</p>
+      <div class="ranks" style="--tc:#3ef0ff;color:#3ef0ff">${RANKS.map((r,i)=>`<div class="r">${avatarSVG(i,118)}<b>${r.n}</b><small>${r.xp} XP</small></div>`).join("")}</div></div>
+    <div style="display:flex;flex-direction:column;gap:22px">
+      <div class="box rv"><h3>${ic("broadcast")} Ziņo pieaugušajam</h3><p style="margin:0">Dažās misijās jāiet pie instruktora un jāizstāsta situācija. Instruktora <b style="color:var(--amb)">kods</b> ir tavs paraksts.</p></div>
+      <div class="box rv" style="border-color:rgba(255,77,109,.5)"><h3 style="color:var(--red)">${ic("siren")} Pēkšņās trauksmes</h3><p style="margin:0">Telefons iesauksies! Katram ir tikai <b>viena daļa</b> no atbildes. Sanāciet komandā un risiniet kopā.</p></div>
+      <div class="box rv"><h3>${ic("users")} Komandas reitings</h3><p style="margin:0">Beigās instruktors noskenē jūsu QR un uz ekrāna parādās komandu reitings.</p></div>
+    </div>
+  </div>`});
+
+L.push({id:"map", note:"Misiju karte ar laiku. Zaļā līnija rāda, kur esam tagad (pēc nodarbības pulksteņa). Sarkanās sirēnas ir trauksmes.", html:`
+  <div class="kick rv">${icB("compass")}<span class="tag">Operācijas karte · 80 min</span></div>
+  <h2 class="rv">8 misijas, 3 trauksmes, 1 kopīgs vairogs</h2>
+  <div class="tl rv" id="tl"></div>`});
+
+MISSIONS.forEach((m,i)=>{
+  const x=MX[m.id]||{todo:[],learn:"",note:""};
+  const role=ROLES.find(r=>r.m===m.id);
+  L.push({id:m.id, dur:m.min, note:x.note, html:`
+    <div class="kick rv">${icB(m.i)}<span class="tag">Misija ${i+1} / ${MISSIONS.length}</span><span class="mono mut" style="font-size:18px">${m.at}.–${m.at+m.min}. min</span>
+      ${role?`<span class="badge role" style="font-size:15px;padding:6px 10px">${ic(role.i)} ${role.n} specialitāte</span>`:""}${m.team?`<span class="badge role" style="font-size:15px;padding:6px 10px">${ic("users")} visa komanda</span>`:""}</div>
+    <div style="display:grid;grid-template-columns:1fr auto;gap:60px;flex:1;min-height:0">
+      <div style="display:flex;flex-direction:column">
+        <h1 class="rv">${m.n}</h1>
+        <p class="rv mut" style="margin:14px 0 24px">${m.d}</p>
+        <ul class="ticks rv">${x.todo.map(t=>`<li><span>${t}</span></li>`).join("")}</ul>
+        ${x.code?`<div class="rv" style="margin-top:18px"><span class="codepill">${ic("broadcast")} Jāiet pie instruktora pēc koda ${x.code}</span></div>`:""}
+        ${x.learn?`<div class="learn rv">${ic("key")}<p>${x.learn}</p></div>`:""}
+      </div>
+      <div class="rv" data-timer></div>
+    </div>`});
+});
+
+L.push({id:"control", note:"Nolasi jautājumus pa vienam un ļauj atbildēt mutiski. Klikšķini uz jautājuma vai spied A, lai parādītu atbildi.", html:`
+  <div class="kick rv">${icB("help")}<span class="tag">Kontrole</span></div>
+  <h2 class="rv">3 jautājumi: kas paliek atmiņā?</h2>
+  <div style="margin-top:26px">
+    <div class="box q rv" onclick="this.classList.toggle('show')"><h3>J1 · Kas ir medijpratība?</h3><div class="a">${ic("check")} Cilvēka prasme lietot medijus, meklēt, analizēt un kritiski izvērtēt informāciju.</div></div>
+    <div class="box q rv" onclick="this.classList.toggle('show')"><h3>J2 · Galvenās motivācijas maldinošu ziņu veidošanā? (vismaz 2)</h3><div class="a">${ic("check")} Politiskās intereses · biznesa intereses · popularitāte un slava.</div></div>
+    <div class="box q rv" onclick="this.classList.toggle('show')"><h3>J3 · Komentēšanas pamatprincipi internetā? (vismaz 3)</h3><div class="a">${ic("check")} Esi pieklājīgs · ja nevari pateikt sejā, nesaki internetā · domā, tad dari · aizdomīgu ziņu ziņo · pastāsti, ja notiek kas nelabs · neveido viltus profilus.</div></div>
+  </div>`});
+
+L.push({id:"board", note:"Skenē jaunsargu QR instruktora panelī ŠAJĀ pašā pārlūkā (cita cilnē). Reitings šeit atjaunojas automātiski.", html:`
+  <div class="kick rv">${icB("trophy")}<span class="tag">Komandu reitings</span></div>
+  <h2 class="rv">Vairoga līderi</h2>
+  <div class="lbp rv" id="lb" style="margin-top:26px"></div>`});
+
+L.push({id:"end", note:"Noslēgums pēc plāna: novērotās kļūdas (skat. instruktora paneli → Rezultāti → vājās vietas), kur to pielietos, jautājumi, nākamā nodarbība.", html:`
+  <div style="display:grid;grid-template-columns:1fr auto;gap:50px;align-items:center;flex:1">
+    <div>
+      <div class="kick rv">${icB("shieldcheck")}<span class="tag">Operācija pabeigta</span></div>
+      <h1 class="rv">Vairogs ir tavās rokās</h1>
+      <div class="rv mono" style="font-size:33px;letter-spacing:.1em;color:var(--li);margin:26px 0;white-space:nowrap">PĀRBAUDI · SARGĀ · ATMASKO · CIENI</div>
+      <ul class="ticks rv"><li>Pirms tici vai dalies: pārbaudi avotu</li><li>Sargā savus datus: internets atceras visu</li><li>Botus un krāpniekus ziņo, ar tiem nestrīdies</li><li>Ja kaut kas nelabs notiek, pastāsti pieaugušajam</li></ul>
+      <p class="rv mut" style="margin-top:30px">Jautājumi?</p>
+    </div>
+    <div class="rv"><div class="float" style="--tc:#b6ff3b;color:#b6ff3b">${avatarSVG(5,400)}</div></div>
+  </div>`});
+
+/* ---------- render ---------- */
+const stage=document.getElementById("stage");
+stage.innerHTML = L.map((s,i)=>`<section class="slide" id="s${i}">${s.html}</section>`).join("");
+document.querySelectorAll(".slide").forEach(sl=>sl.querySelectorAll(".rv").forEach((e,k)=>e.style.animationDelay=(k*0.09+0.1)+"s"));
+document.querySelectorAll("[data-timer]").forEach(el=>{
+  const i=+el.closest(".slide").id.slice(1); el.innerHTML=timerHtml(i);
+});
+document.getElementById("dots").innerHTML = L.map((s,i)=>`<i onclick="go(${i})"></i>`).join("");
+document.getElementById("prev").innerHTML=ic("left"); document.getElementById("next").innerHTML=ic("right");
+const btns=document.querySelectorAll("#bar button"); btns[1].innerHTML=ic("pen")+" Piezīmes"; btns[3].innerHTML=ic("sliders")+" Pilnekrāns";
+
+function fit(){ const s=Math.min(innerWidth/1600, innerHeight/900); stage.style.transform=`scale(${s}) translate(-50%,-50%)`; }
+addEventListener("resize",fit); fit();
+
+/* ---------- nodarbības pulkstenis ---------- */
+const LK="kibernet.pres";
+let P=(()=>{ try{ return JSON.parse(localStorage.getItem(LK))||{}; }catch(e){ return {}; } })();
+function psave(){ try{ localStorage.setItem(LK,JSON.stringify(P)); }catch(e){} }
+window.startLesson=()=>{ if(P.t0){ ask("Sākt nodarbības pulksteni no jauna?",{t:"No jauna",cls:"red"},()=>{ P.t0=Date.now(); P.al={}; psave(); bar(); }); return; } P.t0=Date.now(); P.al={}; psave(); SFX.join(); bar(); };
+function lessonMin(){ return P.t0 ? (Date.now()-P.t0)/60000 : 0; }
+window.bar=function(){
+  const c=document.getElementById("clock");
+  if(P.t0){ const s=Math.floor((Date.now()-P.t0)/1000); c.innerHTML=`${ic("clock")} ${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")} <span class="mut" style="font-size:14px">/ ${CFG.lessonMin}:00</span>`; }
+  else c.innerHTML=`${ic("clock")} <span class="mut" style="font-size:16px">pulkstenis nav sākts</span>`;
+  document.getElementById("startBtn").innerHTML = P.t0 ? `${ic("refresh")} No jauna` : `${ic("play")} Sākt nodarbību`;
+  document.getElementById("startBtn").className = P.t0 ? "" : "go";
+  document.getElementById("sndB").innerHTML = ic(SFX.on?"volume":"volumeoff");
+  document.getElementById("cnt").textContent = (cur+1)+" / "+L.length;
+};
+
+/* ---------- taimeri ---------- */
+const T={}; // idx -> {left, run, total, ended}
+function timerHtml(i){ return `<div class="timer-w" id="tw${i}"><div class="ring" id="ring${i}"><svg viewBox="0 0 330 330"><circle cx="165" cy="165" r="150" fill="none" stroke="#16223b" stroke-width="14"/><circle id="arc${i}" cx="165" cy="165" r="150" fill="none" stroke="url(#tg${i})" stroke-width="14" stroke-linecap="round" stroke-dasharray="942.5" stroke-dashoffset="0"/><defs><linearGradient id="tg${i}"><stop offset="0" stop-color="#3ef0ff"/><stop offset="1" stop-color="#b6ff3b"/></linearGradient></defs></svg><div class="t"><div><b id="tt${i}">--:--</b><span id="ts${i}">taimeris</span></div></div></div>
+  <div class="tctl"><button class="pp" onclick="tToggle(${i})" id="tp${i}">${ic("play")}</button><button onclick="tAdd(${i},-60)">−1</button><button onclick="tAdd(${i},60)">+1</button><button onclick="tReset(${i})">${ic("refresh")}</button></div></div>`; }
+function tInit(i){ if(!T[i]&&L[i].dur){ T[i]={total:L[i].dur*60,left:L[i].dur*60,run:false,ended:false,last:0}; } }
+window.tToggle=i=>{ tInit(i); const t=T[i]; if(t.left<=0){ t.left=t.total; t.ended=false; } t.run=!t.run; t.last=Date.now(); SFX.select(); tDraw(i); };
+window.tAdd=(i,s)=>{ tInit(i); const t=T[i]; t.left=Math.max(0,t.left+s); if(s>0){ t.total=Math.max(t.total,t.left); t.ended=false; } tDraw(i); };
+window.tReset=i=>{ tInit(i); const t=T[i]; t.left=t.total=L[i].dur*60; t.run=false; t.ended=false; tDraw(i); };
+function tDraw(i){
+  const t=T[i]; if(!t) return; const l=Math.max(0,Math.ceil(t.left));
+  document.getElementById("tt"+i).textContent=`${Math.floor(l/60)}:${String(l%60).padStart(2,"0")}`;
+  document.getElementById("ts"+i).textContent= t.ended?"laiks!":t.run?"atlicis":"pauze";
+  document.getElementById("arc"+i).setAttribute("stroke-dashoffset", (942.5*(1-t.left/t.total)).toFixed(1));
+  const r=document.getElementById("ring"+i); r.classList.toggle("warn",t.left<=60&&t.left>10); r.classList.toggle("end",t.left<=10); r.classList.toggle("paused",!t.run&&!t.ended);
+  document.getElementById("tp"+i).innerHTML=ic(t.run?"stop":"play");
+}
+setInterval(()=>{
+  Object.keys(T).forEach(k=>{ const i=+k, t=T[i]; if(!t.run) return; const now=Date.now(); t.left-=(now-t.last)/1000; t.last=now;
+    if(t.left<=10 && t.left>0 && Math.ceil(t.left)!==t.tick){ t.tick=Math.ceil(t.left); if(i===cur) SFX.tap(); }
+    if(t.left<=0){ t.left=0; t.run=false; t.ended=true; if(i===cur){ SFX.mission(); flash("LAIKS!"); } }
+    tDraw(i); });
+  bar(); checkAlarms(); if(L[cur].id==="map") drawMap(true);
+},250);
+function flash(txt){ const d=document.createElement("div"); d.className="flash"; d.innerHTML=`<div>${txt}</div>`; d.onclick=()=>d.remove(); document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
+
+/* ---------- trauksmju atgādinājumi uz ekrāna ---------- */
+function checkAlarms(){
+  if(!P.t0) return; P.al=P.al||{}; const m=lessonMin();
+  SIGNALS.forEach(g=>{ if(m>=g.at+3 && !P.al[g.id]){ P.al[g.id]=1; psave(); showAlarm(g); } });
+}
+function showAlarm(g){
+  document.querySelectorAll(".alarmbar").forEach(x=>x.remove());
+  const d=document.createElement("div"); d.className="alarmbar";
+  d.innerHTML=`${ic("siren")}<div>TRAUKSME: ${g.title}<small>Telefonos tagad uznāk trauksme. Komandas, sanāciet kopā un risiniet!</small></div><button onclick="this.parentNode.remove()">${ic("x")}</button>`;
+  document.body.appendChild(d); SFX.alarm(); setTimeout(()=>d.remove(),20000);
+}
+
+/* ---------- karte ---------- */
+function drawMap(update){
+  const el=document.getElementById("tl"); if(!el) return; const W=1420, tot=CFG.lessonMin, px=m=>m/tot*W;
+  const m=lessonMin();
+  if(update && el.dataset.ok){ const n=el.querySelector(".now"); if(n) n.style.left=px(Math.min(m,tot))+"px"; return; }
+  el.dataset.ok=1;
+  el.innerHTML=`<div class="axis"></div>
+    ${MISSIONS.map((x,i)=>`<div class="seg ${m>=x.at+x.min?"done":""}" style="left:${px(x.at)+2}px;width:${px(x.min)-4}px"></div>
+      <div class="lab" style="left:${px(x.at+x.min/2)}px;${i%2?"top:262px":"top:40px"}">${ic(x.i)}<b>${x.n.replace(/:.*/,"")}</b><small>${x.at}–${x.at+x.min} min</small></div>`).join("")}
+    ${SIGNALS.map(g=>`<div class="al" style="left:${px(g.at)}px;${""}">${ic("siren")}${g.at}'</div>`).join("")}
+    <div class="lab" style="left:${px(2.5)}px;top:262px">${ic("phone")}<b>Pievienošanās</b><small>0–5 min</small></div>
+    <div class="lab" style="left:${px(79)}px;top:40px">${ic("trophy")}<b>Reitings</b><small>78–80</small></div>
+    ${P.t0?`<div class="now" style="left:${px(Math.min(m,tot))}px"></div>`:""}`;
+  el.style.width=W+"px";
+}
+
+/* ---------- reitings ---------- */
+function drawBoard(){
+  const el=document.getElementById("lb"); if(!el) return;
+  const P2=Object.values(iData().players);
+  const Tm=TEAMS.map(t=>{ const ps=P2.filter(p=>p.t===t.id); const sum=ps.reduce((a,p)=>a+p.x,0); return {t,ps,sum,avg:ps.length?Math.round(sum/ps.length):0,shield:ps.some(p=>p.k[2])}; }).filter(x=>x.ps.length).sort((a,b)=>b.avg-a.avg);
+  const top=Math.max(1,...Tm.map(x=>x.avg));
+  el.innerHTML = Tm.length ? Tm.map((x,i)=>`<div class="lbrow" style="--c:${x.t.c}"><div>${medal(i)}</div>
+    <div><div class="row" style="gap:12px">${teamBadge(x.t,40)}<b style="font-size:30px">${x.t.n}</b>${x.shield?`<span class="badge role" style="font-size:14px">${ic("shieldcheck")} vairogs aktīvs</span>`:""}</div>
+    <div class="bar" style="height:14px"><i style="width:${Math.round(x.avg/top*100)}%"></i></div><div class="mut" style="font-size:17px;margin-top:4px">${x.ps.length} dalībn. · kopā ${x.sum} XP</div></div>
+    <div class="bigcode" style="color:${x.t.c}">${x.avg}</div></div>`).join("")
+  : `<div class="box" style="text-align:center"><p>Rezultāti parādīsies šeit, kad instruktors noskenēs jaunsargu QR kodus.</p><p class="mut" style="font-size:21px">Atver <b>instruktors.html</b> šajā pašā pārlūkā citā cilnē → Skenēt. Šis slaids atjaunosies automātiski.</p></div>`;
+}
+addEventListener("storage",e=>{ if(e.key==="kibernet.instr.v1") drawBoard(); });
+setInterval(()=>{ if(L[cur].id==="board") drawBoard(); },3000);
+
+/* ---------- navigācija ---------- */
+let cur=0;
+window.go=function(i){
+  i=Math.max(0,Math.min(L.length-1,i)); const back=i<cur;
+  document.querySelectorAll(".slide").forEach(s=>s.classList.remove("on","back"));
+  const s=document.getElementById("s"+i); s.classList.add("on"); if(back) s.classList.add("back");
+  s.querySelectorAll(".rv").forEach(e=>{ e.style.animation="none"; e.offsetHeight; e.style.animation=""; });
+  if(i!==cur) SFX.select();
+  cur=i;
+  document.querySelectorAll("#dots i").forEach((d,k)=>d.classList.toggle("on",k===i));
+  document.getElementById("prog").style.width=((i+1)/L.length*100)+"%";
+  const n=document.getElementById("notes"); n.innerHTML=`<b class="h">INSTRUKTORAM · ${i+1}. slaids</b>${L[i].note||""}<div class="mut" style="font-size:13px;margin-top:10px"><kbd>←</kbd> <kbd>→</kbd> slaidi · <kbd>Atstarpe</kbd> taimeris · <kbd>N</kbd> piezīmes · <kbd>F</kbd> pilnekrāns · <kbd>A</kbd> atbildes</div>`;
+  if(L[i].dur){ tInit(i); if(!T[i].run && !T[i].ended && T[i].left===T[i].total){ T[i].run=true; T[i].last=Date.now(); } tDraw(i); }
+  if(L[i].id==="map"){ document.getElementById("tl").dataset.ok=""; drawMap(); }
+  if(L[i].id==="board") drawBoard();
+  try{ history.replaceState(null,"","#"+L[i].id); }catch(e){}
+  bar();
+};
+window.toggleNotes=()=>document.getElementById("notes").classList.toggle("on");
+window.fs=()=>{ try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(e){} };
+addEventListener("keydown",e=>{
+  if(e.target.closest("input,textarea")) return;
+  if(["ArrowRight","PageDown"].includes(e.key)){ go(cur+1); e.preventDefault(); }
+  else if(["ArrowLeft","PageUp"].includes(e.key)){ go(cur-1); e.preventDefault(); }
+  else if(e.key===" "){ if(L[cur].dur) tToggle(cur); else go(cur+1); e.preventDefault(); }
+  else if(e.key==="n"||e.key==="N") toggleNotes();
+  else if(e.key==="f"||e.key==="F") fs();
+  else if(e.key==="a"||e.key==="A") document.querySelectorAll("#s"+cur+" .q").forEach(q=>q.classList.toggle("show"));
+  else if(e.key==="Home") go(0); else if(e.key==="End") go(L.length-1);
+});
+let tx=null; addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});
+addEventListener("touchend",e=>{ if(tx===null) return; const d=e.changedTouches[0].clientX-tx; if(Math.abs(d)>60) go(cur+(d<0?1:-1)); tx=null; });
+
+const start=L.findIndex(s=>"#"+s.id===location.hash);
+go(start>=0?start:0); bar();
+}
+</script>
+</body>
+</html>
