@@ -52,6 +52,8 @@ Trauksmes notiek **pēc pasaules pulksteņa ik 16 minūtes** (5 reizes 80 minūt
 
 ## Kodi
 
+Spēles laikā telefons pareizās atbildes **nerāda** (tikai “Atbilde saglabāta”, punkti misijas beigās kā kopsumma). Pareizās atbildes un skaidrojumi ir **Atskatā**, kas atveras pēc visām misijām un nodarbības laika beigās vai ar instruktora PIN.
+
 Kodi K1–K3 tiek ģenerēti no datuma un `CFG.salt`, tāpēc mainās katru dienu. Instruktora panelī visi kodi (K1–K3, atslēgas vārdi, trauksmju kodi) ir **aizklāti**: katru atklāj ar PIN uz 20 sekundēm. Tā ir nodarbības mehānika, nevis drošības sistēma: kodi un PIN ir atrodami lapas pirmkodā.
 
 ## Faili

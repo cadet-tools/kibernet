@@ -47,6 +47,8 @@ label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px;font-famil
 .fb{border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px;animation:pop .25s}
 .fb.ok{background:rgba(182,255,59,.1);border:1px solid rgba(182,255,59,.4)}
 .fb.no{background:rgba(255,193,61,.08);border:1px solid rgba(255,193,61,.4)}
+.fb.neutral{background:rgba(120,180,255,.08);border:1px solid rgba(120,180,255,.35)}
+.revwrap .choice,.revwrap .chip,.revwrap .acts button,.revwrap .sw,.revwrap .acc{pointer-events:none}
 @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .shake{animation:shake .3s}

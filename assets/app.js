@@ -139,6 +139,7 @@ function render(){
   if(route.s==="mission") return renderMission();
   if(route.s==="result") return renderResult();
   if(route.s==="submit") return renderSubmit();
+  if(route.s==="review") return renderReview();
   return renderHub();
 }
 
@@ -270,7 +271,43 @@ function renderHub(){
       <div class="pts">${d?`${d.score}<span class="mut small">/${d.max}</span>`:""}</div>
     </div>`;}).join("")}
   <div class="bottom"><div class="in"><button class="full ${allDone?"li":"ghost"}" onclick="go('submit')">${ic("upload")} ${allDone?"Iesniegt rezultātus instruktoram":"Parādīt starprezultātu (QR)"}</button></div></div>
+  ${allDone?`<div class="card" style="margin-top:14px"><div class="row"><span class="hdic">${ic("search")}</span><div class="sp"><b>Atskats: pareizās atbildes</b><div class="small mut">${reviewOpen()?"Pieejams: apskati savas kļūdas un skaidrojumus.":"Atveras nodarbības beigās vai ar instruktora PIN."}</div></div><button class="ghost" onclick="openReview()">${ic(reviewOpen()?"right":"lock")}</button></div></div>`:""}
   <div class="footer">${credit()}<br><span onclick="resetMe()" style="text-decoration:underline;cursor:pointer">sākt no jauna šajā ierīcē</span></div>`;
+}
+// ---------- ATSKATS (pareizās atbildes pēc spēles) ----------
+function reviewOpen(){ return !!(S && (S.revOk || TEST || Date.now()-S.start >= CFG.lessonMin*60000)); }
+function openReview(){
+  if(!MISSIONS.every(m=>S.done[m.id])){ toast("Atskats atveras, kad visas misijas izpildītas"); return; }
+  if(reviewOpen()){ go("review",{mi:0}); return; }
+  const d=document.createElement("div"); d.className="modal";
+  d.innerHTML=`<div class="box card" style="max-width:340px;text-align:center"><div class="bigic">${ic("lock")}</div><h3 style="margin:12px 0 6px">Atskats vēl slēgts</h3><p class="small mut">Pareizās atbildes atveras nodarbības beigās, lai tās nevarētu pateikt komandas biedriem, kas vēl spēlē. Instruktors var atvērt agrāk ar PIN.</p>
+    <input class="codein" inputmode="numeric" maxlength="8" placeholder="····" id="rvpin2"><div class="row" style="margin-top:12px"><button class="ghost sp" data-n>Atcelt</button><button class="sp" data-y>Atvērt</button></div></div>`;
+  document.body.appendChild(d);
+  const inp=d.querySelector("#rvpin2"); setTimeout(()=>inp.focus(),50);
+  const ok=()=>{ if(inp.value===CFG.instrPin){ S.revOk=1; save(); d.remove(); go("review",{mi:0}); } else { toast("Nepareizs PIN"); inp.value=""; inp.classList.add("shake"); setTimeout(()=>inp.classList.remove("shake"),300); } };
+  d.querySelector("[data-y]").onclick=ok; inp.onkeydown=e=>{ if(e.key==="Enter") ok(); };
+  d.querySelector("[data-n]").onclick=()=>d.remove();
+}
+function renderReview(){
+  if(!reviewOpen()){ go("hub"); return; }
+  const mi=(route.a&&route.a.mi)||0, m=MISSIONS[mi], d=S.done[m.id]||{}, sts=stepsFor(m), ans=d.ans||[];
+  const tabs=MISSIONS.map((x,i)=>`<button class="chip ${i===mi?"sel":""}" onclick="go('review',{mi:${i}})">${i+1}</button>`).join("");
+  let body=""; const keep=A; REV=true;
+  try{
+    sts.forEach((st,i)=>{
+      if(st.type==="brief"||st.type==="code"||st.type==="final") return;
+      const a=ans[i];
+      if(!a){ body+=`<div class="card"><p class="small mut">${i+1}. uzdevums: atbilde nav saglabāta (izlaists vai beidzās laiks).</p></div>`; return; }
+      A=Object.assign({},a,{checked:true});
+      body+=`<div class="small mut mono" style="margin:18px 0 6px">UZDEVUMS ${i+1}</div>`+renderStep(st);
+    });
+  } finally { REV=false; A={checked:true}; }
+  if(!body) body=`<div class="card"><p class="mut">Šajā misijā nav uzdevumu ar atbilžu variantiem.</p></div>`;
+  app.innerHTML = hud() + `
+    <div class="row"><button class="ghost" style="padding:8px 12px" onclick="A={};go('hub')" aria-label="Atpakaļ">${ic("left")}</button><div class="sp"><div class="small mut mono">ATSKATS</div><b>${mi+1}. ${m.n}</b></div><span class="pts">${d.score!=null?`${sgn(d.score)}/${d.max}`:""}</span></div>
+    <div class="chips" style="margin:10px 0">${tabs}</div>
+    <div class="revwrap">${body}</div>
+    <div class="bottom"><div class="in row">${mi>0?`<button class="ghost sp" onclick="go('review',{mi:${mi-1}})">${ic("left")} Iepriekšējā</button>`:""}${mi<MISSIONS.length-1?`<button class="sp" onclick="go('review',{mi:${mi+1}})">Nākamā ${ic("right")}</button>`:`<button class="sp li" onclick="A={};go('hub')">Uz karti</button>`}</div></div>`;
 }
 function resetMe(){ ask("Dzēst visus šīs ierīces rezultātus un sākt no jauna?",{t:"Dzēst",cls:"red"},()=>{ try{localStorage.removeItem(KEY)}catch(e){} S=null; J={name:"",team:null,size:null,roles:[],step:0}; go("start"); }); }
 
@@ -327,6 +364,10 @@ function specMul(){ return 1; }
 function fb(ok, html, got, max){
   return `<div class="fb ${ok?"ok":"no"}"><div class="row"><b class="row" style="gap:6px">${ic(ok?"checkcircle":"alert")} ${ok?"Pareizi!":"Ne gluži"}</b><span class="sp"></span><span class="pts" style="${got<0?"color:var(--red)":""}">${sgn(got)}${max?` / ${max}`:""} XP</span></div><div style="margin-top:4px">${html}</div></div>`;
 }
+let REV=false; // pareizās atbildes rāda tikai atskatā
+function rv(){ return A.checked && REV; }
+function saved(){ return `<div class="fb neutral"><div class="row"><b class="row" style="gap:6px">${ic("check")} Atbilde saglabāta</b></div><div class="small" style="margin-top:4px">Pareizās atbildes un skaidrojumus redzēsi <b>atskatā spēles beigās</b>. Nestāsti savu atbildi citiem pirms viņi paši izlēmuši. Katram jādomā pašam!</div></div>`; }
+function fbx(ok,html,got,max){ return A.checked ? (REV ? fb(ok,html,got,max) : saved()) : ""; }
 function chatHtml(c){
   return `<div class="chat"><div class="small mut mono row" style="gap:6px">${ic("messages")} ${c.title}</div>
     ${c.msgs.map(([w,t])=>`<div class="row" style="align-items:flex-end;gap:8px">${pfp("",w,28)}<div class="bub"><b>${w}</b>${t}</div></div>`).join("")}</div>`;
@@ -344,30 +385,30 @@ function renderStep(st){
     else if(st.profile){ const p=st.profile; shared=`<div class="post"><div class="hd">${pfp("",p.n,50)}<div><div class="nm" style="font-size:18px">${p.n} <span class="mut small">${p.h}</span></div><div class="meta row" style="gap:4px">${ic("globe")} publisks profils</div><div class="small">${p.bio}</div></div></div></div>`; }
     else if(st.accounts){ shared=`<div class="acclist">${st.accounts.map((n,i)=>`<div class="accrow"><span class="mono">${"ABCDEF"[i]}</span>${pfp("",n,30)}<b>@${esc(n)}</b></div>`).join("")}</div>`; }
     const ev=ROLES.map(r=>{ const my=mine.includes(r.id);
-      if(my||A.checked) return `<div class="evcard ${my?"mine":"rev"}"><div class="evh">${ic(r.i)}<b>${r.ev}</b><span class="sp"></span><span class="small mut">#${r.no} ${r.n}${my?" · tava":""}</span></div><div class="evb">${st.ev[r.id]}</div></div>`;
+      if(my||rv()) return `<div class="evcard ${my?"mine":"rev"}"><div class="evh">${ic(r.i)}<b>${r.ev}</b><span class="sp"></span><span class="small mut">#${r.no} ${r.n}${my?" · tava":""}</span></div><div class="evb">${st.ev[r.id]}</div></div>`;
       return `<div class="evcard lock"><div class="evh">${ic("lock")}<b>${r.ev}</b><span class="sp"></span><span class="small mut">#${r.no} ${r.n}</span></div><div class="evb small">Šo pierādījumu redz <b>${r.n}</b>. Pajautā viņam!</div></div>`; }).join("");
     const qh=st.qs.map((q,qi)=>{ const sel=A.ans[qi]||[];
-      const cls=i=>{ if(!A.checked) return sel.includes(i)?"sel":""; if(q.ok.includes(i)) return sel.includes(i)?"good":(q.multi?"miss":"good"); return sel.includes(i)?"bad":""; };
+      const cls=i=>{ if(!rv()) return sel.includes(i)?"sel":""; if(q.ok.includes(i)) return sel.includes(i)?"good":(q.multi?"miss":"good"); return sel.includes(i)?"bad":""; };
       let body;
       if(q.kind==="verdict") body=`<div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))">${q.opts.map((o,i)=>`<button class="choice ${cls(i)}" style="margin:0;padding:12px 4px;font-size:14px" onclick="pickJ(${qi},${i},false)"><span class="verd">${ic(VERDICTS[i][1])}${o}</span></button>`).join("")}</div>`;
       else if(q.kind==="chips") body=`<div class="chips">${q.opts.map((o,i)=>`<button class="chip ${cls(i)}" onclick="pickJ(${qi},${i},false)">${o}</button>`).join("")}</div>`;
       else body=q.opts.map((o,i)=>`<button class="choice row ${cls(i)}" style="gap:10px" onclick="pickJ(${qi},${i},${!!q.multi})">${q.multi?ic(sel.includes(i)?"checksquare":"square"):""}<span class="sp">${o}</span></button>`).join("");
-      const g=A.checked?A.qgot[qi]:null;
+      const g=rv()&&A.qgot?A.qgot[qi]:null;
       return `<div class="card jq"><div class="row" style="gap:8px;align-items:flex-start"><b class="sp">${q.q}</b>${g!==null?`<span class="pts" style="${g<0?"color:var(--red)":""}">${sgn(g)}</span>`:`<span class="small mut mono">${q.pts} XP</span>`}</div>${body}</div>`; }).join("");
     return `${st.title?`<div class="card glow"><span class="tag">${ic("users")} ${st.kicker||"Komandas uzdevums"}</span><h3 style="margin:10px 0 0">${st.title}</h3></div>`:""}
       ${shared}
-      <div class="evgrid"><div class="small mut mono evlab">${A.checked?"VISI PIERĀDĪJUMI":"PIERĀDĪJUMI · SARUNĀJIETIES KOMANDĀ"}</div>${ev}</div>
+      <div class="evgrid"><div class="small mut mono evlab">${rv()?"VISI PIERĀDĪJUMI":"PIERĀDĪJUMI · SARUNĀJIETIES KOMANDĀ"}</div>${ev}</div>
       ${qh}
-      ${A.checked?fb(A.got>=A.max*0.99, st.ex||"", A.got, A.max):""}`;
+      ${fbx(A.got>=A.max*0.99, st.ex||"", A.got, A.max)}`;
   }
   case "mc": {
     A.sel = A.sel || [];
     return `${st.chat?chatHtml(st.chat):""}<div class="card"><h3 style="font-weight:600">${st.q}</h3>
       ${st.opts.map((o,i)=>{
         let c = A.sel.includes(i)?"sel":"";
-        if(A.checked){ c = st.ok.includes(i)?(A.sel.includes(i)||!st.multi?"good":"miss"):(A.sel.includes(i)?"bad":""); }
+        if(rv()){ c = st.ok.includes(i)?(A.sel.includes(i)||!st.multi?"good":"miss"):(A.sel.includes(i)?"bad":""); }
         return `<button class="choice row ${c}" style="gap:10px" onclick="pickMc(${i},${!!st.multi})">${st.multi?ic(A.sel.includes(i)?"checksquare":"square"):""}<span class="sp">${o}</span></button>`;}).join("")}
-      ${A.checked?fb(A.got>=A.max*0.99, st.ex||"", A.got, A.max):""}</div>`;
+      ${fbx(A.got>=A.max*0.99, st.ex||"", A.got, A.max)}</div>`;
   }
   case "news": {
     A.tools=A.tools||{};
@@ -383,12 +424,12 @@ function renderStep(st){
     </div>
     <div class="card"><label style="margin-top:0">Tavs vērtējums</label>
       <div class="grid2" style="grid-template-columns:1fr 1fr 1fr">${V.map(([k,i,n])=>{
-        let c=A.v===k?"sel":""; if(A.checked){c= st.v===k?"good":(A.v===k?"bad":"");}
+        let c=A.v===k?"sel":""; if(rv()){c= st.v===k?"good":(A.v===k?"bad":"");}
         return `<button class="choice ${c}" style="margin:0;padding:12px 4px;font-size:14px" onclick="if(!A.checked){A.v='${k}';rer()}"><span class="verd">${ic(i)}${n}</span></button>`;}).join("")}</div>
       <label>Ziņas tips</label>
-      <div class="chips">${KINDS.map((k,i)=>{ let c=A.k===i?"sel":""; if(A.checked){c= st.kind===i?"good":(A.k===i?"bad":"");}
+      <div class="chips">${KINDS.map((k,i)=>{ let c=A.k===i?"sel":""; if(rv()){c= st.kind===i?"good":(A.k===i?"bad":"");}
         return `<button class="chip ${c}" onclick="if(!A.checked){A.k=${i};rer()}">${k}</button>`;}).join("")}</div>
-      ${A.checked?fb(A.v===st.v && A.k===st.kind, st.ex, A.got, A.max):""}
+      ${fbx(A.v===st.v && A.k===st.kind, st.ex, A.got, A.max)}
     </div>`;
   }
   case "osint": {
@@ -397,29 +438,29 @@ function renderStep(st){
       ${st.feed.map(p=>`<div class="post"><div class="row">${pfp(p.i)}<div class="sp">${p.t}</div></div><div class="meta" style="text-align:right">${p.m} · publisks</div></div>`).join("")}
       <h3 style="margin:18px 0 4px" class="row">${ic("radar")} Izlūka ziņojums</h3>
       ${st.qs.map((q,qi)=>`<div class="card"><b>${qi+1}. ${q.q}</b>
-        ${q.opts.map((o,i)=>{ let c=A.ans[qi]===i?"sel":""; if(A.checked){c=q.ok===i?"good":(A.ans[qi]===i?"bad":"");}
+        ${q.opts.map((o,i)=>{ let c=A.ans[qi]===i?"sel":""; if(rv()){c=q.ok===i?"good":(A.ans[qi]===i?"bad":"");}
         return `<button class="choice ${c}" onclick="if(!A.checked){A.ans[${qi}]=${i};rer()}">${o}</button>`;}).join("")}</div>`).join("")}
-      ${A.checked?fb(A.got>=A.max*0.99,"Viens ieraksts šķiet nevainīgs, bet kopā tie atklāj skolu, adresi, paroles minējumu un laiku, kad māja ir tukša. <b>Pirms publicē, padomā, ko tas pasaka svešiniekam.</b>",A.got,A.max):""}`;
+      ${fbx(A.got>=A.max*0.99,"Viens ieraksts šķiet nevainīgs, bet kopā tie atklāj skolu, adresi, paroles minējumu un laiku, kad māja ir tukša. <b>Pirms publicē, padomā, ko tas pasaka svešiniekam.</b>",A.got,A.max)}`;
   }
   case "toggles": {
     if(!A.tg) A.tg = st.start.slice();
     return `<div class="card"><span class="tag">${ic("sliders")} Privātuma iestatījumi</span><h3 style="margin:10px 0 4px">${st.title}</h3><div class="small mut">${st.intro}</div>
       ${st.wishes?`<div class="wishes">${st.wishes.map((w,i)=>`<div class="wish"><span>${i+1}</span><div>${w}</div></div>`).join("")}</div><p class="small mut" style="margin:10px 0 0">Iestati katru slēdzi tā, lai izpildītos <b>visas</b> Riharda vēlmes.</p>`:""}
-      ${st.items.map((it,i)=>`<div class="tog"><div class="sp"><div>${it.t}</div>${A.checked?`<div class="small" style="color:${A.tg[i]===it.want?"var(--li)":"var(--amb)"}">${A.tg[i]===it.want?"Pareizi:":(it.want?"Jāieslēdz:":"Jāizslēdz:")} ${it.why}</div>`:""}</div>
+      ${st.items.map((it,i)=>`<div class="tog"><div class="sp"><div>${it.t}</div>${rv()?`<div class="small" style="color:${A.tg[i]===it.want?"var(--li)":"var(--amb)"}">${A.tg[i]===it.want?"Pareizi:":(it.want?"Jāieslēdz:":"Jāizslēdz:")} ${it.why}</div>`:""}</div>
         <button class="sw ${A.tg[i]?"on":""}" onclick="if(!A.checked){A.tg[${i}]=!A.tg[${i}];SFX.toggleSw(A.tg[${i}]);rer()}" aria-label="pārslēgt"></button></div>`).join("")}
-      ${A.checked?fb(A.got>=A.max*0.99,st.ex||"Labi iestatījumi ir tavs pirmais vairogs.",A.got,A.max):""}</div>`;
+      ${fbx(A.got>=A.max*0.99,st.ex||"Labi iestatījumi ir tavs pirmais vairogs.",A.got,A.max)}</div>`;
   }
   case "bots": {
     A.b=A.b||{};
     return `<div class="card"><span class="tag">${ic("bot")} Botu medības</span><h3 style="margin:10px 0 4px">${st.title}</h3><div class="small mut">${st.intro}</div>
       ${st.wishes?`<div class="wishes">${st.wishes.map((w,i)=>`<div class="wish"><span>${i+1}</span><div>${w}</div></div>`).join("")}</div><p class="small mut" style="margin:10px 0 0">Iestati katru slēdzi tā, lai izpildītos <b>visas</b> Riharda vēlmes.</p>`:""}</div>
-      ${st.accs.map((a,i)=>{ let c=A.b[i]?"sel":""; if(A.checked){ c+= (!!A.b[i]===a.bot)?" good":" bad"; }
+      ${st.accs.map((a,i)=>{ let c=A.b[i]?"sel":""; if(rv()){ c+= (!!A.b[i]===a.bot)?" good":" bad"; }
         return `<div class="acc ${c}" onclick="if(!A.checked){A.b[${i}]=!A.b[${i}];rer()}">
           ${pfp(a.pfp,a.n,46)}
           <div><div class="row"><b>${a.n}</b><span class="sp"></span>${A.b[i]?`<span class="badge row" style="gap:4px;color:var(--red);border-color:var(--red)">${ic("bot")} BOTS?</span>`:""}</div>
           <div class="kv">${a.c} · ${a.p}<br>${a.f}</div><div class="small" style="margin-top:4px">${a.s}</div>
-          ${A.checked?`<div class="small row" style="margin-top:6px;gap:6px;align-items:flex-start;color:${a.bot?"var(--red)":"var(--li)"}">${ic(a.bot?"bot":"user")}<span>${a.bot?"Bots/viltus:":"Īsts:"} ${a.why}</span></div>`:""}</div></div>`;}).join("")}
-      ${A.checked?fb(A.got>=A.max*0.99,"Botu pazīmes: jauns konts, nereāla aktivitāte, nav īstas bildes, cipari vārdā, viens un tas pats teksts, raksta svešiniekiem.",A.got,A.max):""}`;
+          ${rv()?`<div class="small row" style="margin-top:6px;gap:6px;align-items:flex-start;color:${a.bot?"var(--red)":"var(--li)"}">${ic(a.bot?"bot":"user")}<span>${a.bot?"Bots/viltus:":"Īsts:"} ${a.why}</span></div>`:""}</div></div>`;}).join("")}
+      ${fbx(A.got>=A.max*0.99,"Botu pazīmes: jauns konts, nereāla aktivitāte, nav īstas bildes, cipari vārdā, viens un tas pats teksts, raksta svešiniekiem.",A.got,A.max)}`;
   }
   case "comments": {
     A.c=A.c||{};
@@ -427,11 +468,11 @@ function renderStep(st){
       <p class="mut small">Tu esi moderators. Katram komentāram izvēlies, ko darīt.</p>
       ${st.items.map((it,i)=>`<div class="card" style="padding:12px">
         <div class="row" style="align-items:flex-start">${pfp("",it.who)}<div class="sp"><b class="small">${it.who}</b><div>${esc(it.t)}</div></div></div>
-        <div class="acts">${ACTS.map(a=>{ let c=A.c[i]===a.id?"sel":""; if(A.checked){ if(it.ok.includes(a.id)) c="good"; else if(A.c[i]===a.id) c="bad"; }
+        <div class="acts">${ACTS.map(a=>{ let c=A.c[i]===a.id?"sel":""; if(rv()){ if(it.ok.includes(a.id)) c="good"; else if(A.c[i]===a.id) c="bad"; }
           return `<button class="${c}" onclick="if(!A.checked){A.c[${i}]='${a.id}';rer()}">${ic(a.i)}${a.n}</button>`;}).join("")}</div>
-        ${A.checked?`<div class="small" style="margin-top:6px;color:${it.ok.includes(A.c[i])?"var(--li)":"var(--amb)"}">${it.ex}</div>`:""}
+        ${rv()?`<div class="small" style="margin-top:6px;color:${it.ok.includes(A.c[i])?"var(--li)":"var(--amb)"}">${it.ex}</div>`:""}
       </div>`).join("")}
-      ${A.checked?fb(A.got>=A.max*0.99,"Moderatora likums: pozitīvo atstāj, uz jautājumiem atbildi, krāpniecību un aizvainojumus ziņo, provokācijās neiesaisties.",A.got,A.max):""}`;
+      ${fbx(A.got>=A.max*0.99,"Moderatora likums: pozitīvo atstāj, uz jautājumiem atbildi, krāpniecību un aizvainojumus ziņo, provokācijās neiesaisties.",A.got,A.max)}`;
   }
   case "build": {
     A.ch=A.ch||[];
@@ -439,9 +480,9 @@ function renderStep(st){
     return `<div class="card"><span class="tag">${ic("pen")} Komentārs</span><h3 style="margin:10px 0 4px">${st.title}</h3><div class="small mut">${st.intro}</div>
       ${st.wishes?`<div class="wishes">${st.wishes.map((w,i)=>`<div class="wish"><span>${i+1}</span><div>${w}</div></div>`).join("")}</div><p class="small mut" style="margin:10px 0 0">Iestati katru slēdzi tā, lai izpildītos <b>visas</b> Riharda vēlmes.</p>`:""}
       <div class="post" style="min-height:70px"><div class="row">${pfp("",S.player.name)}<div class="sp"><b class="small">${esc(S.player.name)}</b><div>${txt?esc(txt):'<span class="mut">tavs komentārs parādīsies šeit…</span>'}</div></div></div></div>
-      <div class="chips">${st.chips.map((c,i)=>{ let k=A.ch.includes(i)?"sel":""; if(A.checked){ k = c.g?(A.ch.includes(i)?"good":""):(A.ch.includes(i)?"bad":""); }
+      <div class="chips">${st.chips.map((c,i)=>{ let k=A.ch.includes(i)?"sel":""; if(rv()){ k = c.g?(A.ch.includes(i)?"good":""):(A.ch.includes(i)?"bad":""); }
         return `<button class="chip ${k}" onclick="pickChip(${i},${st.need})">${c.t}</button>`;}).join("")}</div>
-      ${A.checked?fb(A.got>=A.max*0.99,"Labs komentārs ir pieklājīgs, konkrēts un neaizskar citus. Neatzīmē cilvēkus, lai par viņiem ņirgātos!",A.got,A.max):""}</div>`;
+      ${fbx(A.got>=A.max*0.99,"Labs komentārs ir pieklājīgs, konkrēts un neaizskar citus. Neatzīmē cilvēkus, lai par viņiem ņirgātos!",A.got,A.max)}</div>`;
   }
   case "code": {
     return `<div class="card glow"><span class="tag">${ic("broadcast")} Ziņojums pieaugušajam</span><h2 style="margin:10px 0">${st.title}</h2>
@@ -469,9 +510,9 @@ function renderStep(st){
   }
   return "";
 }
-function pickJ(qi,i,multi){ if(A.checked) return; const s=A.ans[qi]||[]; A.ans[qi] = multi ? (s.includes(i)?s.filter(x=>x!==i):[...s,i]) : [i]; rer(); }
-function pickMc(i,multi){ if(A.checked) return; A.sel=A.sel||[]; if(multi){ A.sel = A.sel.includes(i)?A.sel.filter(x=>x!==i):[...A.sel,i]; } else A.sel=[i]; rer(); }
-function pickChip(i,need){ if(A.checked) return; A.ch=A.ch||[]; if(A.ch.includes(i)) A.ch=A.ch.filter(x=>x!==i); else if(A.ch.length<need) A.ch=[...A.ch,i]; else { toast("Var izvēlēties tikai "+need); } rer(); }
+function pickJ(qi,i,multi){ if(A.checked||REV) return; const s=A.ans[qi]||[]; A.ans[qi] = multi ? (s.includes(i)?s.filter(x=>x!==i):[...s,i]) : [i]; rer(); }
+function pickMc(i,multi){ if(A.checked||REV) return; A.sel=A.sel||[]; if(multi){ A.sel = A.sel.includes(i)?A.sel.filter(x=>x!==i):[...A.sel,i]; } else A.sel=[i]; rer(); }
+function pickChip(i,need){ if(A.checked||REV) return; A.ch=A.ch||[]; if(A.ch.includes(i)) A.ch=A.ch.filter(x=>x!==i); else if(A.ch.length<need) A.ch=[...A.ch,i]; else { toast("Var izvēlēties tikai "+need); } rer(); }
 
 function checkStep(){
   const m=curM(), st=stepsFor(m)[S.cur.idx], mul=specMul();
@@ -514,10 +555,13 @@ function checkStep(){
   }
   got = Math.round(got*mul); max=Math.round(max*mul);
   A.checked=true; A.got=got; A.max=max;
-  S.cur.res[S.cur.idx]=[got,max]; save();
-  if(st.type==="code") SFX.code(); else if(st.type==="final") SFX.shield(); else if(got>=max*0.99) SFX.correct(); else if(got>0) SFX.partial(); else SFX.wrong();
+  S.cur.res[S.cur.idx]=[got,max];
+  S.cur.ans=S.cur.ans||[]; try{ S.cur.ans[S.cur.idx]=JSON.parse(JSON.stringify(A)); }catch(e){}
+  save();
+  const gate = st.type==="code"||st.type==="final";
+  if(st.type==="code") SFX.code(); else if(st.type==="final") SFX.shield(); else SFX.select();
   rer();
-  if(got!==0) toast(sgn(got)+" XP");
+  if(gate && got!==0) toast(sgn(got)+" XP"); else if(!gate) toast("Atbilde saglabāta");
   return true;
 }
 function skipCode(){ ask("Izlaist? Tu nesaņemsi XP par šo uzdevumu.",{t:"Izlaist"},doSkip); }
@@ -532,7 +576,7 @@ function nextStep(){
 function finishMission(){
   const m=curM(); const before=rankIdx(xp());
   const score=S.cur.res.reduce((a,r)=>a+(r?r[0]:0),0), max=S.cur.res.reduce((a,r)=>a+(r?r[1]:0),0);
-  S.done[m.id]={score,max,steps:S.cur.res.map(r=>r?r[0]:0)};
+  S.done[m.id]={score,max,steps:S.cur.res.map(r=>r?r[0]:0),ans:S.cur.ans||[]};
   let newFrags=[], missFrags=[];
   if(m.special){
     const sts=stepsFor(m);
