@@ -1,13 +1,24 @@
 /* =========================================================
-   KIBERNET · Operācija “Signāls” — saturs
+   KIBERNET · Operācija “Signāls” — saturs (2. versija)
    Jaunsardzes nodarbība H.4.1. Medijpratība, n-etiķete, komentāri internetā
-   Visi avoti, profili un ziņas ir izdomāti mācību vajadzībām.
+   Visi avoti, profili, konti un ziņas ir izdomāti mācību vajadzībām.
+
+   Spēles uzbūve:
+   - Kopīgās misijas (2–4): katra loma redz SAVU pierādījumu daļu.
+     Pareizi atbildēt var tikai, ja komanda sarunājas.
+   - Specialitātes misija (5): katrai lomai savi uzdevumi. Kam ir 2 lomas,
+     tas pilda abu lomu uzdevumus.
+   - Kļūda maksā punktus, atbilde jāpamato.
+   - Trauksmes pēc pasaules pulksteņa: 5 reizes 80 minūtēs, visiem vienlaikus.
    ========================================================= */
 "use strict";
 const CFG = {
-  instrPin: "1918",     // instruktora paneļa PIN (nomaini pirms nodarbības)
+  instrPin: "1918",     // instruktora PIN (panelim un katra koda atklāšanai)
   salt: "CADET-H41",    // sāls kodu ģenerēšanai (nomainot mainās visi kodi)
-  lessonMin: 80
+  lessonMin: 80,
+  alarmEvery: 16,       // trauksme ik pēc 16 min pēc pasaules pulksteņa (= 5 reizes 80 min)
+  alarmFull: 20,        // sekundes pilniem punktiem
+  alarmMax: 60          // sekundes, līdz kurām trauksmi var atvairīt
 };
 
 const TEAMS = [
@@ -18,21 +29,39 @@ const TEAMS = [
   {id:"lapsas", n:"Lapsas", l:"F", c:"#ff4fa3"},
   {id:"bebri",  n:"Bebri",  l:"B", c:"#7dff8a"}
 ];
+/* ev = kāda veida pierādījumus loma redz kopīgajās misijās */
 const ROLES = [
-  {id:"analitikis", n:"Analītiķis",    i:"search", d:"Pārbauda ziņas un avotus. Speciālists 2. misijā.", m:"m2", frag:"PĀRBAUDI", no:1},
-  {id:"izluks",     n:"Izlūks",        i:"radar",  d:"Atrod digitālās pēdas un sargā privātumu. Speciālists 3. misijā.", m:"m3", frag:"SARGĀ", no:2},
-  {id:"mednieks",   n:"Botu mednieks", i:"bot",    d:"Atmasko botus un viltus profilus. Speciālists 4. misijā.", m:"m4", frag:"ATMASKO", no:3},
-  {id:"moderators", n:"Moderators",    i:"shield", d:"Uztur kārtību komentāros. Speciālists 5. misijā.", m:"m5", frag:"CIENI", no:4}
+  {id:"analitikis", n:"Analītiķis",    i:"search", ev:"Avota pārbaude",       no:1, frag:"PĀRBAUDI",
+   d:"Pārbauda avotus: kas publicēja, vai ir autors un redakcija. Specialitāte: manipulāciju detektors."},
+  {id:"izluks",     n:"Izlūks",        i:"radar",  ev:"Izcelsmes pārbaude",   no:2, frag:"SARGĀ",
+   d:"Meklē izcelsmi: kas vēl ziņo, no kurienes attēls, kur tas uzņemts. Specialitāte: ģeolokācija."},
+  {id:"mednieks",   n:"Botu mednieks", i:"bot",    ev:"Kontu analīze",        no:3, frag:"ATMASKO",
+   d:"Analizē kontus: kas dala, cik bieži, vai tie nav boti. Specialitāte: botu tīkls."},
+  {id:"moderators", n:"Moderators",    i:"shield", ev:"Komentāri un reakcijas", no:4, frag:"CIENI",
+   d:"Lasa komentārus un reakcijas, zina kopienas noteikumus. Specialitāte: komentāru tiesa."}
 ];
 const RANKS = [
   {xp:0,   n:"Rekrūts",          u:"Pamata korpuss"},
   {xp:90,  n:"Novērotājs",       u:"Skenēšanas vizieris"},
-  {xp:220, n:"Sargs",            u:"Signāla antena un emblēma"},
-  {xp:370, n:"Kibersargs",       u:"Plecu bruņas un vairogs"},
-  {xp:520, n:"Tīkla meistars",   u:"Enerģijas aura un apmetnis"},
-  {xp:660, n:"Leģenda",          u:"Orbitālie satelīti un kronis"}
+  {xp:200, n:"Sargs",            u:"Signāla antena un emblēma"},
+  {xp:320, n:"Kibersargs",       u:"Plecu bruņas un vairogs"},
+  {xp:440, n:"Tīkla meistars",   u:"Enerģijas aura un apmetnis"},
+  {xp:560, n:"Leģenda",          u:"Orbitālie satelīti un kronis"}
 ];
-const KINDS = ["Patiesa ziņa","Click-bait","Propaganda","Sponsorēts saturs","Pseidozinātne","Konspirācijas teorija","Baumas"];
+const KINDS = ["Patiesa ziņa","Click-bait / pārspīlēts virsraksts","Propaganda","Sponsorēts saturs","Pseidozinātne","Konspirācijas teorija","Baumas","Satīra","Izrauts no konteksta"];
+const VERDICTS = [["u","checkcircle","Uzticama"],["m","alert","Maldinoša"],["v","xcircle","Viltus"]];
+/* Pamatojuma pazīmes ziņu vērtēšanai */
+const SIGNS = [
+  "Avots nav uzticams vai nav zināms",
+  "Avots ir zināms un atbildīgs (redakcija, autors)",
+  "Neviens cits uzticams avots to neapstiprina",
+  "To apstiprina vairāki neatkarīgi avoti",
+  "Attēls, video vai citāts izrauts no konteksta",
+  "Izplata jauni vai aizdomīgi konti (boti)",
+  "Komentāros cilvēki atmasko vai labo",
+  "Virsraksts pārspīlē vai neatbilst saturam",
+  "Tā ir reklāma vai satīra, nevis ziņa"
+];
 const ACTS = [
   {id:"ok",   n:"Atstāt",   i:"thumbsup"},
   {id:"re",   n:"Atbildēt", i:"reply"},
@@ -40,53 +69,101 @@ const ACTS = [
   {id:"skip", n:"Neiesaistīties", i:"eyeoff"}
 ];
 const CODES = [
-  {id:"K1", n:"Ziņo štābam",          d:"Jaunsargs nosauc vienu viltus ziņu un 2 pazīmes, pēc kurām to atpazina."},
+  {id:"K1", n:"Ziņo štābam",          d:"Jaunsargs nosauc vienu viltus vai maldinošu ziņu un 2 pierādījumus, ko komanda atrada."},
   {id:"K2", n:"Pastāsti pieaugušajam", d:"Jaunsargs izstāsta par ņirgāšanos čatā: kas notika, kur, ko jau izdarīja."},
   {id:"K3", n:"Komandas ziņojums",    d:"Visa komanda kopā nosauc devīzi, katrs pasaka vienu iemācīto lietu."}
 ];
 
+/* ---------- palīgs: ziņa ar pierādījumiem pa lomām ---------- */
+function NEWS(o){
+  return {type:"jig", kicker:"Ziņa plūsmā", news:o,
+    ev:o.ev, ex:o.ex,
+    qs:[
+      {q:"Tavs vērtējums", kind:"verdict", opts:VERDICTS.map(v=>v[2]), ok:[VERDICTS.findIndex(v=>v[0]===o.v)], pts:10},
+      {q:"Ziņas tips", kind:"chips", opts:KINDS, ok:[o.kind], pts:5},
+      {q:"Pamato: kuras pazīmes to pierāda? <span class='mut'>(visas, kas atbilst)</span>", multi:true, opts:SIGNS, ok:o.just, pts:3*o.just.length}
+    ]};
+}
+
+/* =========================================================
+   MISIJAS
+   ========================================================= */
 const MISSIONS = [
-{ id:"m1", i:"broadcast", n:"Brīfings: informācijas vide", min:8, at:5,
-  d:"Pamatjēdzieni: medijpratība, boti, kāpēc rodas maldinošas ziņas.",
+{ id:"m1", i:"broadcast", n:"Brīfings: informācijas vide", min:6,
+  d:"Pamatjēdzieni. Uzmanies: kļūda maksā punktus!",
   steps:[
-    {type:"brief", title:"Operācija SIGNĀLS", html:`<p>Vējiņciema informācijas telpā ir sācies uzbrukums: izplatās viltus ziņas, parādās boti, komentāros sākas naids.</p><p>Tava komanda ir <b>KIBERNET vienība</b>. Katrs pilda savu lomu, bet mērķis ir kopīgs: <b>aktivizēt komandas vairogu</b>.</p><p class="mut small">Par katru pareizu lēmumu tavs Sargs iegūst XP un uzlabojas. Komandas punktus instruktors saskaitīs beigās.</p>`},
-    {type:"mc", q:"Kas ir <b>medijpratība</b>?", opts:["Prasme ātri rakstīt komentārus","Prasme lietot medijus, meklēt, analizēt un kritiski izvērtēt informāciju","Zināšanas par to, kā uzbūvēts dators","Prasme iegūt daudz sekotāju"], ok:[1], pts:10, ex:"Medijpratība ir prasme lietot medijus un kritiski izvērtēt informāciju. Demokrātijai vajag labi informētus pilsoņus."},
-    {type:"mc", q:"Kas jauniešiem (18–29 g.) visbiežāk ir <b>galvenais</b> ziņu avots?", opts:["Televīzija","Avīzes","Sociālie mediji","Radio"], ok:[2], pts:10, ex:"Apmēram trešdaļai jauniešu galvenais avots ir sociālie mediji, tad ziņu portāli un lietotnes, un tikai tad TV. Tāpēc svarīgi prast pārbaudīt to, ko redzi plūsmā."},
-    {type:"mc", q:"Kas ir <b>bots</b>?", opts:["Viltus ziņu portāls","Automatizēta vai pusautomatizēta programma, kas internetā veic atkārtotas darbības","Hakeris, kurš uzlauž kontus","Jebkurš anonīms lietotājs"], ok:[1], pts:10, ex:"Boti ir robotprogrammas. Tās var masveidā izplatīt ziņas, likt “patīk” un rakstīt komentārus."},
-    {type:"mc", multi:true, q:"Kādas ir galvenās <b>motivācijas</b> maldinošu ziņu veidošanai? <span class='mut'>(izvēlies visas pareizās)</span>", opts:["Politiskās intereses","Biznesa intereses","Popularitāte un slava","Vēlme palīdzēt cilvēkiem","Nejauša kļūda tastatūrā"], ok:[0,1,2], pts:15, ex:"Politiskās intereses (piem., iegūt vēlētājus), biznesa intereses (iegūt klientus), popularitāte un slava (sekotāji)."}
+    {type:"brief", title:"Operācija SIGNĀLS", html:`<p>Vējiņciema informācijas telpā sācies uzbrukums: viltus ziņas, boti, naids komentāros.</p>
+      <p><b>Svarīgi:</b> kopīgajās misijās <b>katra loma redz tikai savu pierādījumu daļu</b>. Citu lomu kartītes ir slēgtas. Lai atbildētu pareizi, <b>jārunā ar komandu</b>.</p>
+      <p class="mut small">Kļūda atņem punktus. Pamatojums jāizvēlas pašam. Steigties nevajag, vajag sarunāties.</p>`},
+    {type:"mc", q:"Kas ir <b>medijpratība</b>?", opts:["Prasme ātri atrast jebkuru informāciju internetā","Prasme lietot medijus, meklēt, analizēt un kritiski izvērtēt informāciju","Zināšanas par mediju likumiem","Prasme veidot populāru saturu"], ok:[1], pts:10, ex:"Medijpratība ir prasme lietot medijus un kritiski izvērtēt informāciju. Ātri atrast vēl nenozīmē pārbaudīt."},
+    {type:"mc", multi:true, q:"Kāpēc viltus ziņas bieži izplatās <b>ātrāk</b> nekā patiesas? <span class='mut'>(visas pareizās)</span>", opts:["Tās izraisa spēcīgas emocijas (bailes, dusmas)","Cilvēki dalās, neizlasījuši rakstu līdz galam","Tās vienmēr publicē lieli mediji","Boti tās mākslīgi pastiprina","Tās ir īsākas, tāpēc patiesākas"], ok:[0,1,3], pts:15, ex:"Emocijas, dalīšanās bez lasīšanas un boti padara viltus ziņas “lipīgas”."},
+    {type:"mc", q:"Kas ir <b>propaganda</b>?", opts:["Jebkura reklāma","Mērķtiecīga informācijas izplatīšana, lai ietekmētu cilvēku uzskatus un rīcību, bieži vienpusēji","Kļūda ziņā","Satīrisks raksts"], ok:[1], pts:10, ex:"Propaganda apzināti ietekmē uzskatus, bieži izmantojot emocijas un daļēju patiesību."},
+    {type:"mc", multi:true, q:"Kādas ir galvenās <b>motivācijas</b> maldinošu ziņu veidošanai?", opts:["Politiskās intereses","Biznesa intereses","Popularitāte un slava","Vēlme izglītot","Nejauša kļūda tastatūrā"], ok:[0,1,2], pts:15, ex:"Politiskās intereses, biznesa intereses, popularitāte un slava."}
   ]},
-{ id:"m2", i:"newspaper", n:"Ziņu plūsma", min:15, at:13, role:"analitikis",
-  d:"Vērtē ziņas: uzticama, viltus vai jāpārbauda? Izmanto pārbaudes rīkus.",
+
+{ id:"m2", i:"newspaper", n:"Ziņu plūsma", min:16, team:true,
+  d:"6 ziņas. Katra loma redz savu pierādījumu. Vērtējiet un pamatojiet kopā!",
   steps:[
-    {type:"brief", title:"Ziņu plūsma", html:`<p>Tavā plūsmā parādās ziņas. Katrai:</p><ol><li>Izmanto <b>pārbaudes rīkus</b>: kas vēl ziņo, kāda ir avota reputācija, ko saka Google.</li><li>Izlem: <b>Uzticama</b>, <b>Viltus</b> vai <b>Jāpārbauda</b>.</li><li>Nosaki <b>ziņas tipu</b>.</li></ol><p class="mut small">+2 XP par pārbaudes rīku izmantošanu. Visi avoti un ziņas ir izdomāti mācību vajadzībām.</p>`},
-    {type:"news", pfp:"zap", src:"zinas-tagad24.info", author:"nav norādīts", time:"pirms 12 min", head:"SENSĀCIJA!!! No rītdienas skolās telefonus AIZLIEGS uz visiem laikiem!!!", body:"Avots valdībā apstiprinaja ka sodi būs 500 eiro katram skolēnam. Dalies kamēr nav izdzēsts!!!", img:"phoneoff", shares:"18 400 dalīšanas · 2 st.", tools:{o:"Neviens cits medijs par to neziņo. Ministrijas mājaslapā nekā nav.", r:"Domēns reģistrēts pirms 3 nedēļām. Nav redakcijas, nav kontaktu.", g:"Google: “zinas-tagad24 viltus” → vairāki brīdinājumi par šo vietni."}, v:"v", kind:1, ex:"Kliedzošs virsraksts, kļūdas, “avots valdībā” bez vārda, aicinājums steidzami dalīties. Tipisks click-bait."},
-    {type:"news", pfp:"newspaper", src:"Vējiņu Ziņas", author:"Ilze Bērziņa", time:"šodien 09:14", head:"Pilsētā atklāts jauns veloceliņš gar upi", body:"Pašvaldība informē, ka 3,2 km garais posms būs pieejams no pirmdienas. Būvdarbi izmaksāja 410 000 eiro.", img:"bike", shares:"240 dalīšanas", tools:{o:"Par to ziņo arī pašvaldības mājaslapa un divi citi reģionālie mediji.", r:"Reģionāls laikraksts kopš 1995. gada, norādīta redakcija un autore.", g:"Google: pašvaldības paziņojums ar tiem pašiem skaitļiem."}, v:"u", kind:0, ex:"Zināms avots, autors, konkrēti fakti, un tos apstiprina citi avoti."},
-    {type:"news", pfp:"heart", src:"VeselībaDabiski", author:"“Dr.” Ainārs", time:"vakar", head:"Ārsti SLĒPJ: citronu ūdens izārstē VISAS slimības", body:"Farmācijas kompānijas negrib, lai tu to zinātu. Pērc manu citronu detoks kursu tikai 49,99 €!", img:"flask", shares:"5 100 dalīšanas", tools:{o:"Neviens medicīnas avots to neapstiprina.", r:"Lapa pārdod savus produktus. “Dr.” nav reģistrēts ārstu reģistrā.", g:"Google: zinātnieki to atspēko kā mītu."}, v:"v", kind:4, ex:"Pseidozinātne, kas izliekas par zinātni, turklāt grib pārdot produktu (biznesa interese)."},
-    {type:"news", pfp:"", src:"@maks_vlogs (240k sekotāju)", author:"influenceris", time:"pirms 3 st.", head:"Šīs kedas mainīja manu dzīvi, ar kodu MAKS20 tev −20%", body:"Neviens man par šo nemaksāja, vienkārši mīlu tās!!", img:"tag", shares:"#ad paslēpts komentāros", tools:{o:"Tā pati reklāma ar tiem pašiem vārdiem ir vēl 6 influenceriem.", r:"Komentāros paslēpts #ad: tā ir apmaksāta sadarbība.", g:"Google: zīmola kampaņa ar influenceriem."}, v:"j", kind:3, ex:"Sponsorēts saturs, kas izliekas par personīgu viedokli. Nav viltus ziņa, bet jāsaprot, ka tā ir reklāma."},
-    {type:"news", pfp:"eye", src:"Patiesība_LV_8821", author:"anonīms", time:"pirms 40 min", head:"Viņi slepeni plāno izslēgt internetu brīvdienās. Mostieties!", body:"Es zinu no iekšējiem avotiem. Mediji klusē, jo viņi visi ir nopirkti. Sūti visiem draugiem!", img:"globe", shares:"9 900 dalīšanas · daudzi konti bez bildēm", tools:{o:"Neviens neziņo. Dalītāji pārsvarā ir jauni konti bez bildēm.", r:"Konts izveidots pirms 5 dienām, publicē 300 ierakstu dienā.", g:"Google: nav neviena pierādījuma."}, v:"v", kind:5, ex:"Konspirācijas teorija: “slepeni”, “mediji klusē”, nav pierādījumu. Izplata boti."},
-    {type:"news", pfp:"award", src:"Jaunsardzes centrs", verified:true, author:"oficiālais konts", time:"pirms 2 dienām", head:"Pieteikšanās pavasara sacensībām atvērta līdz 1. martam", body:"Nolikums un pieteikšanās forma pieejama oficiālajā mājaslapā.", img:"award", shares:"320 dalīšanas", tools:{o:"Tas pats publicēts oficiālajā mājaslapā.", r:"Verificēts oficiāls iestādes konts.", g:"Google: oficiālā lapa ar nolikumu."}, v:"u", kind:0, ex:"Oficiāls, verificēts avots, un informācija sakrīt ar oficiālo mājaslapu."},
-    {type:"news", pfp:"alert", src:"Militārās_Ziņas_NOW", author:"nav", time:"pirms 20 min", head:"ŠOKS! Ārvalstu karaspēks jau pie mūsu robežas, valdība bēg!", body:"Video pierāda visu. Paņem naudu no bankas, kamēr vēl var!", img:"video", shares:"31 000 dalīšanas", tools:{o:"Oficiālie avoti un lieli mediji to neapstiprina.", r:"Konts publicē tikai emocionālus, biedējošus video.", g:"Google attēlu meklēšana: video ir no citas valsts, filmēts pirms 10 gadiem."}, v:"v", kind:2, ex:"Propaganda: mērķis ir radīt paniku un neuzticību. Vecs video izrauts no konteksta."},
-    {type:"news", pfp:"message", src:"Draugs pārsūtīja WhatsApp", author:"“kāds teica”", time:"pirms 5 min", head:"Rīt skolā nebūs stundu, jo plīsušas caurules!", body:"Ekrānšāviņš bez datuma, nav zināms, kas to sākotnēji rakstīja.", img:"phone", shares:"pārsūtīts daudzas reizes", tools:{o:"E-klasē un skolas lapā nekas nav paziņots.", r:"Avots nezināms: “kāds teica”.", g:"Google: nekā."}, v:"j", kind:6, ex:"Baumas: nav avota, bet nav arī skaidrs, ka nepatiesi. Pareizi ir pārbaudīt oficiālajā kanālā (e-klasē) un nepārsūtīt tālāk."},
-    {type:"mc", only:"analitikis", q:"<span class='tag'>Analītiķa uzdevums</span><br>Militārās ziņas video ir aizdomīgs. Kā vislabāk pārbaudīt, <b>no kurienes nāk attēls vai video</b>?", opts:["Paskatīties, cik tam ir “patīk”","Reversā attēlu meklēšana (Google Lens, TinEye) un datuma salīdzināšana","Pajautāt komentāros","Ja video ir kvalitatīvs, tas ir īsts"], ok:[1], pts:15, ex:"Reversā attēlu meklēšana parāda, kur un kad attēls parādījās pirmo reizi. Bieži “jaunas” bildes ir vecas un no citas vietas."},
-    {type:"code", id:"K1", title:"Ziņo štābam", pts:25, todo:["Aizej pie instruktora (pieaugušā).","Nosauc <b>vienu viltus ziņu</b> no plūsmas.","Pastāsti <b>2 pazīmes</b>, pēc kurām to atpazini.","Saņem instruktora <b>parakstu-kodu</b>."]}
+    {type:"brief", title:"Ziņu plūsma: sadalītie pierādījumi", html:`<p>Katrai ziņai <b>katra loma redz citu pierādījumu</b>:</p>
+      <ul><li><b>Analītiķis:</b> avota pārbaude</li><li><b>Izlūks:</b> izcelsme, citi mediji, attēli</li><li><b>Botu mednieks:</b> kas un kā ziņu dala</li><li><b>Moderators:</b> komentāri un reakcijas</li></ul>
+      <p>Pastāstiet viens otram savus pierādījumus. Tad katrs izvēlas: <b>vērtējumu</b>, <b>tipu</b> un <b>pamatojumu</b>.</p>
+      <p class="mut small">Uzmanību: ne katra skaļa ziņa ir viltus, un ne katrs zināms medijs raksta precīzi.</p>`},
+    NEWS({pfp:"newspaper", src:"Ziņu Vārti", meta:"Dace Liepa · šodien 08:40", head:"Pētījums: datorspēles padara jauniešus agresīvus!", body:"Jauns pētījums atklāj saistību starp datorspēlēm un agresiju pusaudžiem.", img:"activity", stats:"2 300 dalīšanas",
+      ev:{analitikis:"“Ziņu Vārti” ir reģistrēts medijs ar redakciju. Raksta autore norādīta, saite uz pētījumu ir.",
+          izluks:"Oriģinālajā pētījumā piedalījās 40 jaunieši. Autori raksta: “cēloņsakarība NAV pierādīta, saistība ir vāja”.",
+          mednieks:"Ziņu dala parasti lietotāji ar sen veidotiem kontiem. Botu pazīmju nav.",
+          moderators:"Komentārā psiholoģe raksta: “Virsraksts pārspīlē, pētījums to nesaka.” Komentārs saņēmis 400 “patīk”."},
+      v:"m", kind:1, just:[1,7,6], ex:"Avots ir īsts, bet virsraksts pārspīlē pētījumu. Tāpēc ziņa ir <b>maldinoša</b>, nevis viltus."}),
+    NEWS({pfp:"sparkles", src:"Kartupeļu Avīze", meta:"redakcija · vakar", head:"Saeima nolemj pārcelt Ziemassvētkus uz jūliju, lai ietaupītu uz apkuri", body:"Deputāti uzskata, ka vasarā dāvanas būs lētākas un sniegavīri izturīgāki.", img:"gift", stats:"15 000 dalīšanas",
+      ev:{analitikis:"Lapas aprakstā rakstīts: “Satīrisks izdevums. Visas ziņas ir izdomātas.”",
+          izluks:"Neviens cits medijs to neziņo. Saeimas mājaslapā nav nekā par šo.",
+          mednieks:"Dala daudzi īsti lietotāji ar smejošām reakcijām. Botu tīkla pazīmju nav.",
+          moderators:"Komentāros: “Haha, Kartupeļu Avīze atkal 😂”. Bet daži raksta: “Šausmas, kā viņi var!”"},
+      v:"v", kind:7, just:[8,2], ex:"Satīra nav ziņa. Tā nav patiesa, bet tās mērķis ir joks, nevis maldināšana. Problēma rodas, kad cilvēki to dala kā īstu ziņu."}),
+    NEWS({pfp:"alert", src:"Rīga_Live_24", meta:"pirms 25 min", head:"TAGAD: plūdi Rīgas centrā, ūdens līdz ceļiem!", body:"Pilsēta slīkst, varas iestādes klusē! Dalies, lai visi zina!", img:"image", stats:"9 800 dalīšanas · 30 min",
+      ev:{analitikis:"Konts nav medijs: nav redakcijas, kontaktu vai autora. Izveidots pirms 2 mēnešiem.",
+          izluks:"Reversā attēlu meklēšana: foto uzņemts <b>Prāgā 2013. gadā</b>.",
+          mednieks:"Pirmajās 30 minūtēs ziņu dalīja 120 jauni konti ar vienādu tekstu.",
+          moderators:"Komentārā: “Esmu tagad centrā, viss ir sauss.” Kāds cits ielicis saiti uz 2013. gada rakstu."},
+      v:"v", kind:8, just:[0,4,5,6], ex:"Vecs foto no citas valsts, izplata boti, un komentāros tas jau atmaskots. Tā ir <b>viltus</b> ziņa, foto izrauts no konteksta."}),
+    NEWS({pfp:"award", src:"Vējiņu Ziņas", meta:"Ilze Bērziņa · šodien 10:15", head:"Neticami! Vējiņu skolēni pārspēj 40 valstu komandas robotikā", body:"Vējiņu 2. pamatskolas komanda ieguva 1. vietu starptautiskajā robotikas olimpiādē.", img:"award", stats:"640 dalīšanas",
+      ev:{analitikis:"Reģionāls laikraksts kopš 1995. gada ar redakciju. Autore norādīta.",
+          izluks:"To pašu ziņo ministrijas mājaslapa, olimpiādes oficiālā lapa un 3 citi mediji.",
+          mednieks:"Dala skolu, pašvaldības un vecāku konti. Botu pazīmju nav.",
+          moderators:"Komentāros apsveikumi, neviens neapstrīd faktus."},
+      v:"u", kind:0, just:[1,3], ex:"Virsraksts skan skaļi, bet ziņa ir <b>patiesa</b>: to apstiprina vairāki neatkarīgi avoti. Ne katra pārsteidzoša ziņa ir viltus!"}),
+    NEWS({pfp:"newspaper", src:"Info-Pulss", meta:"nav autora · pirms 2 st.", head:"Ministrs: “Skolotāji nav vajadzīgi”", body:"Skandalozs izteikums vakardienas diskusijā izraisījis sašutumu.", img:"video", stats:"7 400 dalīšanas",
+      ev:{analitikis:"Info-Pulss ir zināms portāls, bet šim rakstam nav autora un nav saites uz pilno ierakstu.",
+          izluks:"Pilnajā video ministrs saka: “…bez skolotājiem nekas nav iespējams, tāpēc doma, ka <b>skolotāji nav vajadzīgi</b>, ir absurda.”",
+          mednieks:"Ziņu dala daudzi konti, trešdaļa no tiem izveidoti šonedēļ un dala tikai šo vienu saiti.",
+          moderators:"Komentāros kāds ielicis saiti uz pilno video, bet augšā ir dusmīgi komentāri bez avotiem."},
+      v:"v", kind:8, just:[4,5,6], ex:"Citāts izrauts no konteksta, un nozīme ir apgriezta otrādi. Tāpēc ziņa ir <b>viltus</b>, kaut vārdi patiešām izskanēja."}),
+    NEWS({pfp:"heart", src:"VeselīgiDzīvo blogs", meta:"“Dr.” Kalns · vakar", head:"Ārsti iesaka: šis enerģijas dzēriens uzlabo atmiņu kontroldarbos", body:"Tikai viena bundža pirms stundas, un atzīmes uzlabosies! Atlaižu kods: SKOLA10.", img:"zap", stats:"Sponsorēts · 1 200 dalīšanas",
+      ev:{analitikis:"Raksta beigās sīkā drukā: “Sadarbībā ar zīmolu X”. “Dr.” Kalns nav atrodams ārstu reģistrā.",
+          izluks:"Nav minēts neviens pētījums. Uzticami veselības avoti šādu ieteikumu nesniedz.",
+          mednieks:"Ierakstu izplata apmaksāta reklāmas kampaņa (atzīme “Sponsorēts”).",
+          moderators:"Komentāros jautā, kur nopirkt. Neviens neapšauba apgalvojumu."},
+      v:"v", kind:3, just:[8,0,2], ex:"Reklāma, kas izliekas par ārsta padomu, ar nepatiesu apgalvojumu. Tas ir sponsorēts saturs un <b>viltus</b> veselības padoms."}),
+    {type:"code", id:"K1", title:"Ziņo štābam", pts:25, todo:["Aizej pie instruktora (pieaugušā).","Nosauc <b>vienu viltus vai maldinošu ziņu</b>.","Pastāsti <b>2 pierādījumus</b>, ko komanda atrada (no dažādām lomām!).","Saņem instruktora <b>parakstu-kodu</b>."]}
   ]},
-{ id:"m3", i:"fingerprint", n:"Digitālās pēdas", min:12, at:28, role:"izluks",
-  d:"Cik daudz var uzzināt par cilvēku no viņa profila? Un kā sevi pasargāt?",
+
+{ id:"m3", i:"fingerprint", n:"Digitālās pēdas", min:10, team:true,
+  d:"Viens profils, katram citi ieraksti. Kopā uzziniet, cik daudz var atklāt svešinieks.",
   steps:[
-    {type:"brief", title:"Izlūkošana: kas paliek internetā?", html:`<p>Šis ir izdomāts publisks profils. Izpēti ierakstus kā izlūks un atbildi, ko par šo cilvēku var uzzināt <b>svešinieks</b>.</p><p class="mut small">Mērķis nav kādu izspiegot, bet saprast, kādas pēdas atstājam paši.</p>`},
-    {type:"osint", prof:{n:"Rihards K.", h:"@rihha_2012", bio:"spēles · futbols · dzīvoju šeit un tagad"}, feed:[
-      {i:"school", t:"1. septembris! Vējiņu 2. pamatskola, 7.b klase", m:"1. sept."},
-      {i:"paw",    t:"Manam sunim Bruno šodien 3 gadi, labākais draugs!", m:"12. okt."},
-      {i:"bike",   t:"Jaunais ritenis pie mājas! (bildē redzama māja ar numuru <b>Lazdu iela 15</b>)", m:"3. nov."},
-      {i:"plane",  t:"Rīt visa ģimene lidojam uz 2 nedēļām uz Ēģipti! Māja tukša, haha", m:"vakar"},
-      {i:"gift",   t:"Atgādinu, ka dzimšanas diena 14. maijā, gaidu dāvanas", m:"maijs"}
-    ], qs:[
-      {q:"Kurā skolā un klasē mācās Rihards?", opts:["Nav iespējams uzzināt","Vējiņu 2. pamatskola, 7.b","Rīgas 1. ģimnāzija, 9.a"], ok:1},
-      {q:"Kā sauc viņa suni? Kāpēc tas var būt bīstami?", opts:["Bruno. Mājdzīvnieku vārdus bieži izmanto parolēs un drošības jautājumos","Bruno. Tas nav bīstami","Suņa nav"], ok:0},
-      {q:"Kur viņš dzīvo?", opts:["Nav zināms","Lazdu ielā 15 (no bildes)","Ēģiptē"], ok:1},
-      {q:"Kāpēc ieraksts par ceļojumu ir īpaši bīstams?", opts:["Nav bīstams, visi tā dara","Kopā ar adresi tas pasaka, kad māja ir tukša","Draugi kļūs greizsirdīgi"], ok:1}
-    ], pts:10},
-    {type:"toggles", title:"Labo savu profilu", intro:"Iestati savu (izdomāto) profilu droši. Pārslēdz katru iestatījumu pareizajā stāvoklī.", start:[true,true,false,true,false,false,true], items:[
+    {type:"jig", kicker:"Izlūkošana", title:"Ko par Rihardu var uzzināt svešinieks?",
+      profile:{n:"Rihards K.", h:"@rihha_2012", bio:"spēles · futbols · dzīvoju šeit un tagad"},
+      ev:{analitikis:`<b>1. sept.:</b> “Vējiņu 2. pamatskola, 7.b klase, sākam!”<br><b>Maijs:</b> “Dzimšanas diena 14. maijā, gaidu dāvanas!”`,
+          izluks:`<b>Foto:</b> “Jaunais ritenis pie mājas!” Bildē redzams mājas numurs <b>Lazdu iela 15</b>.<br><b>Foto dati:</b> atrašanās vieta Vējiņi (GPS ieslēgts).`,
+          mednieks:`<b>Okt.:</b> “Manam sunim Bruno šodien 3 gadi!”<br><b>Nov.:</b> “Mana parole ir super droša: suņa vārds + mana dzimšanas diena (DDMM). Neviens neuzminēs 😎”`,
+          moderators:`<b>Vakar:</b> “Rīt visa ģimene lidojam uz Ēģipti uz 2 nedēļām! Māja tukša, haha”<br><b>Svešinieka komentārs:</b> “Kurā datumā atgriezīsieties? 😉”`},
+      qs:[
+        {q:"Kāda visticamāk ir Riharda parole?", opts:["Bruno2012","Bruno1405","Rihards1405","Lazdu15"], ok:[1], pts:12},
+        {q:"Kur un kad zaglim būtu visvieglāk iekļūt mājā?", opts:["Lazdu ielā 15, nākamās 2 nedēļas","Vējiņu 2. pamatskolā 1. septembrī","Ēģiptē","Nav iespējams noteikt"], ok:[0], pts:12},
+        {q:"Kur svešinieks var viņu sagaidīt pēc stundām?", opts:["Pie Vējiņu 2. pamatskolas","Lazdu ielā 15 nākamnedēļ","Lidostā","Futbola laukumā"], ok:[0], pts:8},
+        {q:"Kuras lietas Rihardam būtu jāizdzēš vai jāpaslēpj? <span class='mut'>(visas)</span>", multi:true, opts:["Skola un klase","Mājas numurs bildē","GPS atrašanās vieta foto datos","Ceļojuma datumi, kad māja tukša","Stāsts par paroli","Dzimšanas datums","Viņa mīļākā futbola komanda"], ok:[0,1,2,3,4,5], pts:12}
+      ],
+      ex:"Atsevišķi ieraksti šķiet nevainīgi. Kopā tie atklāj paroli, adresi, skolu un laiku, kad māja ir tukša. Tieši tā strādā īsti krāpnieki: viņi saliek kopā mazas detaļas."},
+    {type:"toggles", title:"Labo savu profilu", intro:"Iestati savu (izdomāto) profilu droši. Par nepareiziem iestatījumiem punkti netiek doti.", start:[true,true,false,true,false,false,true], items:[
       {t:"Profils redzams visiem (publisks)", want:false, why:"Labāk tikai draugiem."},
       {t:"Rādīt manu atrašanās vietu ierakstos", want:false, why:"Atklāj, kur tu esi un kur dzīvo."},
       {t:"Divpakāpju autentifikācija (2FA)", want:true, why:"Pat ja parole nopludināta, kontu nevar viegli uzlauzt."},
@@ -94,47 +171,61 @@ const MISSIONS = [
       {t:"Rādīt tālruņa numuru profilā", want:false, why:"Svešiniekiem nevajag tavu numuru."},
       {t:"Ziņas drīkst sūtīt tikai draugi", want:true, why:"Mazāk krāpnieku un svešinieku."},
       {t:"Brīdināt par pieteikšanos no jaunas ierīces", want:true, why:"Uzzināsi, ja kāds mēģina ielauzties."}
+    ], pts:4},
+    {type:"mc", q:"Kura parole ir <b>visdrošākā</b>?", opts:["Bruno1405!","R1h@rds2012","Zils-Velosipēds-Lec-7-Mākoņos","Qwerty!2024#"], ok:[2], pts:10, ex:"Gara frāze no nesaistītiem vārdiem ir gan droša, gan viegli iegaumējama. Parole ar mājdzīvnieka vārdu vai datumu ir vāja, pat ja tai pievieno simbolu."}
+  ]},
+
+{ id:"m4", i:"bot", n:"Botu medības", min:8, team:true,
+  d:"6 konti. Katra loma redz citu kontu informāciju. Atrodiet botus kopā!",
+  steps:[
+    {type:"jig", kicker:"Botu medības", title:"Kuri konti ir boti vai viltus profili?",
+      accounts:["Ilze_Kalnina","news_lv_0927","Marta.Ozola","Laura_Liepa_real","Vējiņu_Basketbols","Patriots_2291"],
+      ev:{analitikis:`<b>Konta izveide:</b><br>A: 2016 · B: pirms 6 dienām · C: pirms 2 nedēļām · D: pirms 3 nedēļām · E: 2018 · F: pirms mēneša`,
+          izluks:`<b>Profila bilde (reversā meklēšana):</b><br>A: oriģināla, tā pati seja draugu bildēs · B: nav bildes · C: oriģināla, viņas skolas komandas foto · D: <b>atrasta modeļu aģentūras lapā</b> · E: kluba logo · F: stock foto ar karogu`,
+          mednieks:`<b>Aktivitāte:</b><br>A: 2 ieraksti/dienā · B: <b>380/dienā, arī 3:00 naktī</b> · C: 5/dienā · D: 150 komentāri/dienā svešiniekiem · E: 40/dienā tikai spēļu vakaros · F: 200 dalīšanas/dienā, 0 pašu ierakstu`,
+          moderators:`<b>Ko raksta:</b><br>A: ceļojumu bildes, sarunas ar draugiem · B: <b>viens un tas pats teksts ar saiti</b> · C: “Sveiki, esmu jauna šeit, mācos 9.b” · D: “Sveiks, smuks profils, uzraksti privāti” · E: spēļu rezultātu tiešraide · F: zem katra raksta “Patiesība!” un vienas lapas saite`},
+      qs:[
+        {q:"Kuri konti ir boti vai viltus profili? <span class='mut'>(visi)</span>", multi:true, opts:["A · Ilze_Kalnina","B · news_lv_0927","C · Marta.Ozola","D · Laura_Liepa_real","E · Vējiņu_Basketbols","F · Patriots_2291"], ok:[1,3,5], pts:24},
+        {q:"Kura pazīme <b>viena pati</b> NEpierāda, ka konts ir bots?", opts:["Konts ir jauns","Viens un tas pats teksts simtiem reižu","Nozagta profila bilde","Aktivitāte visu diennakti bez pārtraukuma"], ok:[0], pts:8}
+      ],
+      ex:"B, D un F katram ir 3–4 pazīmes no dažādām lomām. C ir jauns konts, bet īsts cilvēks. E ir ļoti aktīvs, bet tas ir klubs, kas raksta spēļu laikā. Tāpēc vajag VISU komandu: viena pazīme maldina."},
+    {type:"mc", multi:true, q:"Ko darīt, ja atrodi botu vai viltus profilu?", opts:["Ziņot platformai ar ziņošanas rīku","Nedalīt tā saturu","Strīdēties ar to komentāros","Bloķēt","Uzrakstīt tam privāti, lai pārbaudītu, vai ir īsts"], ok:[0,1,3], pts:10, ex:"Ziņo, bloķē, nedali. Strīds ar botu tikai palielina tā redzamību, un privāta sarakste ar viltus profilu var būt bīstama."}
+  ]},
+
+{ id:"m5", i:"target", n:"Specialitātes misija", min:9, perRole:6, special:true,
+  d:"Katrai lomai savs uzdevums. Kam ir 2 lomas, tas pilda abus. Iegūsti atslēgas vārdu!",
+  steps:[
+    /* ---- Analītiķis: manipulāciju detektors ---- */
+    {type:"brief", only:"analitikis", title:"Analītiķis: manipulāciju detektors", html:`<p>Tavā priekšā raksts no portāla “ŠokaZiņas”. Atrodi manipulācijas, lai nopelnītu atslēgas vārdu <b>#1</b>.</p>`},
+    {type:"mc", only:"analitikis", multi:true, q:`<div class="post"><div class="head">SKANDĀLS! Skolēnu brīvlaiks tiks saīsināts</div>
+        <ol class="small" style="padding-left:18px;margin:6px 0 0"><li>Visi vecāki ir šokā un dusmīgi!</li><li>Ministrija 3. marta paziņojumā norādīja, ka tiek apspriesti 3 varianti.</li><li>Eksperti uzskata, ka tas iznīcinās izglītību.</li><li>Lēmums vēl nav pieņemts, apspriešana ilgs līdz aprīlim.</li><li>Klīst baumas, ka skolotāji jau saņēmuši slepenu rīkojumu.</li><li>Dalies, pirms raksts tiek dzēsts!</li></ol></div>
+        Kuri teikumi ir <b>manipulatīvi</b>?`, opts:["1. Visi vecāki ir šokā","2. Ministrijas paziņojums par 3 variantiem","3. Eksperti uzskata…","4. Lēmums vēl nav pieņemts","5. Klīst baumas…","6. Dalies, pirms dzēsts!"], ok:[0,2,4,5], pts:16, ex:"Vispārinājums (“visi”), anonīmi “eksperti”, baumas un steidzamība ir manipulācijas. 2. un 4. teikums ir pārbaudāmi fakti."},
+    {type:"mc", only:"analitikis", q:"Kāds būtu <b>godīgs</b> virsraksts šim rakstam?", opts:["Brīvlaiks tiek saīsināts!","Ministrija apspriež 3 brīvlaika variantus, lēmums vēl nav pieņemts","Skolēniem atņem brīvlaiku","Skandāls izglītībā: eksperti brīdina"], ok:[1], pts:10, ex:"Godīgs virsraksts atspoguļo faktus, nevis emocijas."},
+    {type:"mc", only:"analitikis", q:"Ko pārbaudīsi <b>vispirms</b>?", opts:["Cik cilvēku rakstu dalījuši","Oriģinālo ministrijas paziņojumu","Vai raksts ir garš","Komentāru skaitu"], ok:[1], pts:8, ex:"Primārais avots (oriģinālais paziņojums) ir labākā pārbaude."},
+    /* ---- Izlūks: ģeolokācija ---- */
+    {type:"brief", only:"izluks", title:"Izlūks: ģeolokācija", html:`<p>Draugs publicēja foto ar parakstu “Kur es esmu? 😉”. Kā izlūks noskaidro, kur tas uzņemts, un saproti, kas viņu nodeva. Nopelni atslēgas vārdu <b>#2</b>.</p>`},
+    {type:"mc", only:"izluks", q:`<div class="post"><div class="small" style="padding:4px 2px">Foto apraksts: priekšplānā <b>tramvajs</b> ar numuru 11. Fonā sarkanu ķieģeļu ēka ar uzrakstu “Aptieka”. Tālumā <b>augsts televīzijas tornis ar trim balstiem</b> uz salas upē. Ceļa zīme: <b>“Zaķusala 1,5 km”</b>.</div></div>Kurā pilsētā uzņemts foto?`, opts:["Rīgā","Liepājā","Daugavpilī","Tallinā"], ok:[0], pts:10, ex:"Rīgas TV tornis Zaķusalā un ceļa zīme ir drošas pazīmes. Pietiek ar dažām detaļām!"},
+    {type:"mc", only:"izluks", multi:true, q:"Kuras detaļas <b>tieši</b> nodeva atrašanās vietu?", opts:["TV tornis ar trim balstiem","Ceļa zīme “Zaķusala”","Sarkanu ķieģeļu ēka","Uzraksti latviešu valodā","Mākoņi debesīs"], ok:[0,1,3], pts:12, ex:"Unikāli objekti, ceļa zīmes un valoda ir galvenās ģeolokācijas pazīmes. Ķieģeļu ēkas un mākoņi ir visur."},
+    {type:"mc", only:"izluks", multi:true, q:"Ko darīt, <b>pirms</b> publicē foto no ceļojuma vai mājām?", opts:["Izslēgt GPS atrašanās vietu foto datos","Publicēt pēc atgriešanās, nevis ceļojuma laikā","Aizklāt mājas numuru un auto numurzīmi","Pievienot precīzu adresi, lai draugi atrod","Uzrakstīt, ka māja ir tukša"], ok:[0,1,2], pts:12, ex:"Mazāk detaļu, vēlāk publicēts, GPS izslēgts: tā ir drošāk."},
+    /* ---- Botu mednieks: botu tīkls ---- */
+    {type:"brief", only:"mednieks", title:"Botu mednieks: koordinēts tīkls", html:`<p>Zem ziņas par skolu parādījušies komentāri. Atrodi koordinētu botu tīklu un nopelni atslēgas vārdu <b>#3</b>.</p>`},
+    {type:"mc", only:"mednieks", multi:true, q:`<div class="post small mono" style="line-height:1.7">12:01:05 @liga_balode: Paldies par info, interesanti!<br>12:03:11 @news_lv_2291: Mediji melo! Patiesība šeit: bit.ly/p8x<br>12:03:12 @info_patriots7: Mediji melo!! Patiesība te: bit.ly/p8x<br>12:03:14 @latvietis_8812: mediji melo, patiesība šeit bit.ly/p8x<br>12:03:15 @real_janis_0001: Mediji MELO. Patiesība šeit: bit.ly/p8x<br>12:05:40 @karlis.v: Kur var izlasīt oriģinālo pētījumu?<br>12:11:30 @martins_k: Mediji šoreiz kļūdījās virsrakstā, bet raksts ir ok</div>Kuri konti ir <b>vienā koordinētā tīklā</b>?`, opts:["@liga_balode","@news_lv_2291","@info_patriots7","@latvietis_8812","@real_janis_0001","@karlis.v","@martins_k"], ok:[1,2,3,4], pts:16, ex:"4 konti 4 sekunžu laikā ar gandrīz vienādu tekstu un vienu saiti. @martins_k arī kritizē medijus, bet savā tekstā un citā laikā: tas ir īsts viedoklis."},
+    {type:"mc", only:"mednieks", q:"Kas ir <b>spēcīgākā</b> koordinēta tīkla pazīme?", opts:["Gandrīz vienāds teksts un saite dažu sekunžu laikā","Kritizē medijus","Vārdā ir cipari","Komentē pusdienlaikā"], ok:[0], pts:10},
+    {type:"mc", only:"mednieks", multi:true, q:"Ko darīt ar šo tīklu?", opts:["Ziņot par visiem kontiem kā koordinētu spamu","Nespiest saiti","Atbildēt katram ar argumentiem","Dalīties, lai citi redz"], ok:[0,1], pts:8},
+    /* ---- Moderators: komentāru tiesa ---- */
+    {type:"brief", only:"moderators", title:"Moderators: komentāru tiesa", html:`<p>Skolas lapā ziņa: “Skolas padome lemj par jaunu telefonu kārtību”. Tu esi moderators. Kritika ir atļauta, apvainojumi un personas dati nav. Nopelni atslēgas vārdu <b>#4</b>.</p>`},
+    {type:"comments", only:"moderators", post:{pfp:"school", src:"Vējiņu 2. pamatskola", head:"Skolas padome lemj par jaunu mobilo telefonu kārtību"}, items:[
+      {who:"Elīza", t:"Manuprāt, aizliegums ir slikta ideja, jo telefonus izmantojam arī mācībām.", ok:["ok","re"], ex:"Pamatota kritika ir atļauta un vērtīga. Neizdzēs to!"},
+      {who:"anonīms_77", t:"Direktore ir idiote, visi to zina.", ok:["rep"], ex:"Personisks apvainojums: ziņo."},
+      {who:"Kristers_B", t:"Te ir Toma tālrunis 26•• ••41, zvaniet un pasakiet, ko domājat 😂", ok:["rep"], ex:"Citu personas datu publicēšana: ziņo nekavējoties un pastāsti pieaugušajam."},
+      {who:"Mamma_Inga", t:"Vai padome publicēs balsojuma rezultātus?", ok:["re"], ex:"Patiess jautājums: atbildi."},
+      {who:"Gamer_Max", t:"Tikai muļķi vēl mācās skolā, īstā izglītība ir manā kanālā, spied linku!", ok:["rep"], ex:"Spams ar apvainojumu: ziņo."},
+      {who:"Toms_K", t:"Nu beidzot kāds par to runā 🙄", ok:["ok","skip"], ex:"Mazliet ironisks, bet nekaitīgs komentārs."}
     ], pts:5},
-    {type:"mc", only:"izluks", multi:true, q:"<span class='tag'>Izlūka uzdevums</span><br>Kas <b>fotogrāfijā</b> var nodot tavu atrašanās vietu? <span class='mut'>(visas pareizās)</span>", opts:["Mājas numurs vai ielas nosaukums","Skolas logo uz formas vai somas","Automašīnas numurzīme","Mākoņi debesīs","Atrašanās vieta (GPS) bildes datos","Skats pa logu uz pazīstamu ēku"], ok:[0,1,2,4,5], pts:15, ex:"Izlūki skatās uz detaļām: numuri, logo, zīmes, skati un GPS dati bildē. Pirms publicē, apskati fonu!"},
-    {type:"mc", q:"Kura parole ir <b>visdrošākā</b>?", opts:["Bruno2012","rihards14maijs","Zils-Velosipēds-Lec-7-Mākoņos!","123456789"], ok:[2], pts:10, ex:"Gara frāze no nesaistītiem vārdiem, ar simboliem. Nekad neizmanto mājdzīvnieka vārdu, dzimšanas dienu vai vārdu, ko var atrast tavā profilā!"}
+    {type:"mc", only:"moderators", q:"Kāpēc <b>Elīzas</b> komentārs jāatstāj, kaut tas kritizē skolu?", opts:["Kritika, kas izteikta pieklājīgi un ar argumentiem, ir atļauta un noderīga","Jo Elīza ir skolniece","Jo komentārs ir īss","Nav jāatstāj, kritika jādzēš"], ok:[0], pts:10, ex:"Moderators sargā cieņu, nevis apklusina viedokļus."}
   ]},
-{ id:"m4", i:"bot", n:"Botu medības", min:7, at:40, role:"mednieks",
-  d:"Atrodi botus un viltus profilus starp īstiem kontiem.",
-  steps:[
-    {type:"bots", title:"Kuri konti ir boti vai viltus profili?", intro:"Pieskaries kontiem, kas, tavuprāt, ir <b>boti vai viltus identitātes</b>. Pazīmes: jauns konts, nereāli daudz ierakstu, nav bildes, cipari vārdā, viens un tas pats teksts.", accs:[
-      {pfp:"user", n:"user8847261", c:"Izveidots pirms 3 dienām", p:"410 ieraksti/dienā", f:"2 sekotāji · seko 4 900", s:"“Šī ir PATIESĪBA!!! bit.ly/x9k” (tas pats teksts 300×)", bot:true, why:"Cipari vārdā, nav bildes, nereāls ierakstu skaits, viens un tas pats teksts."},
-      {pfp:"book", n:"Vējiņu bibliotēka", c:"Izveidots 2014", p:"1 ieraksts/nedēļā", f:"1 200 sekotāju", s:"“Sestdien bērnu lasījumi plkst. 11:00!”", bot:false, why:"Ilgi pastāvošs iestādes konts ar normālu aktivitāti."},
-      {pfp:"", n:"Laura_Liepa_real_77", c:"Izveidots pirms 2 nedēļām", p:"200 komentāri/dienā", f:"0 kopīgu draugu", s:"“Sveiks, smuks profils, uzraksti man privāti”", bot:true, why:"Nozagta modeles bilde, “real” un cipari nosaukumā, raksta svešiniekiem. Klasiska viltus identitāte."},
-      {pfp:"", n:"Andris Treneris", c:"Izveidots 2019", p:"3 ieraksti/nedēļā", f:"340 sekotāju · 12 kopīgi draugi", s:"“Treniņš pārcelts uz 18:00, līdzi ūdeni!”", bot:false, why:"Pazīstams cilvēks, kopīgi draugi, normāla aktivitāte."},
-      {pfp:"repeat", n:"Patriots_LV_2291", c:"Izveidots pirms 5 dienām", p:"280 ieraksti/dienā", f:"15 sekotāju · seko 6 000", s:"Tikai dala vienas lapas ziņas, nekad nekomentē pats", bot:true, why:"Masveida dalīšana, jauns konts, nav personīga satura: koordinēta kampaņa."},
-      {pfp:"", n:"Kate Zīmē", c:"Izveidots 2021", p:"2 ieraksti/nedēļā", f:"860 sekotāju", s:"Savi zīmējumi, atbild uz komentāriem", bot:false, why:"Oriģināls saturs, dialogs ar sekotājiem."}
-    ], pts:10},
-    {type:"mc", only:"mednieks", q:"<span class='tag'>Botu mednieka uzdevums</span><br>40 dažādi konti 2 minūšu laikā publicēja <b>vārds vārdā vienādu</b> komentāru zem ziņas. Kas tas visticamāk ir?", opts:["Sakritība, cilvēki domā līdzīgi","Koordinēta botu kampaņa (botu tīkls)","Populārs mēms","Ziņu portāla kļūda"], ok:[1], pts:15, ex:"Vienāds teksts, daudz kontu un īss laiks ir botu tīkla pazīme. Mērķis ir radīt ilūziju, ka “visi tā domā”."},
-    {type:"mc", multi:true, q:"Ko darīt, ja atrodi botu vai viltus profilu?", opts:["Ziņot platformai ar ziņošanas rīku","Nedalīt tā saturu","Strīdēties ar to komentāros","Bloķēt","Nosūtīt tam savu tālruņa numuru"], ok:[0,1,3], pts:10, ex:"Izmanto ziņošanas rīkus, bloķē, nedali. Strīdi ar botu tikai palielina tā redzamību."}
-  ]},
-{ id:"m5", i:"messages", n:"Komentāru sargs", min:12, at:47, role:"moderators",
-  d:"Moderē komentārus, atbildi pieklājīgi un uzraksti labu komentāru.",
-  steps:[
-    {type:"brief", title:"N-etiķete: komentēšanas pamatprincipi", html:`<ul><li><b>Esi pieklājīgs</b>, ciena citus.</li><li><b>Ja nevari pateikt “sejā”, nesaki arī internetā.</b> Tur ir spēkā tie paši LR likumi.</li><li><b>Domā, tad dari.</b> Internets atceras visu.</li><li><b>Aizdomīga ziņa?</b> Nekomentē, ziņo!</li><li><b>Pastāsti</b>, ja kaut kas nelabs notiek ar tevi vai blakus esošo.</li><li><b>Neveido viltus profilus.</b></li></ul>`},
-    {type:"comments", post:{pfp:"compass", src:"Vējiņu Ziņas", head:"Vējiņu jaunsargi uzvarēja reģiona orientēšanās sacensībās!"}, items:[
-      {who:"Inese", t:"Apsveicu! Lieliski pastrādāts!", ok:["ok"], ex:"Pozitīvs, pieklājīgs komentārs."},
-      {who:"xXx_gamer", t:"tie jaunsargi visi lūzeri haha", ok:["skip","rep"], ex:"Provokācija. Neiesaisties strīdā vai ziņo, ja tas ir aizvainojoši."},
-      {who:"Jānis_V", t:"Sacensības bija sarunātas, uzvarētāji bija zināmi jau iepriekš, man draugs teica", ok:["re","skip"], ex:"Baumas bez avota. Var pieklājīgi pajautāt pēc avota vai neiesaistīties."},
-      {who:"Balvas_LV_99", t:"SPIED TE un laimē iPhone jaunsargiem!!! bit.ly/fr33", ok:["rep"], ex:"Krāpniecība vai bots. Ziņo un nespied saiti!"},
-      {who:"anonīms_123", t:"Markus no 7.b, tu esi resns, labāk paliec mājās", ok:["rep"], ex:"Personisks aizvainojums, ņirgāšanās. Ziņo platformai UN pastāsti pieaugušajam."},
-      {who:"Elza", t:"Kā var pieteikties jaunsargos?", ok:["re"], ex:"Patiess jautājums. Pieklājīga atbilde palīdz!"},
-      {who:"Linda M.", t:"Lepojos ar savu meitu, kura bija komandā!", ok:["ok"], ex:"Pozitīvs komentārs."}
-    ], pts:8},
-    {type:"mc", only:"moderators", multi:true, q:"<span class='tag'>Moderatora uzdevums</span><br>Kāds komentārā publicēja <b>cita jaunsarga tālruņa numuru un adresi</b>. Ko dari? <span class='mut'>(visas pareizās)</span>", opts:["Ziņoju platformai: personas datu publicēšana","Pastāstu pieaugušajam vai instruktoram","Brīdinu cietušo privāti","Pārsūtu draugiem, lai visi zina","Atbildu ar viņa adresi pretī"], ok:[0,1,2], pts:15, ex:"Citu personas datu publicēšana ir nopietns pārkāpums. Ziņo, pastāsti pieaugušajam un brīdini cietušo, bet neizplati tālāk."},
-    {type:"mc", q:"Kā vislabāk atbildēt uz komentāru <i>“Sacensības bija sarunātas, man draugs teica”</i>?", opts:["Tu esi melis un skaudīgs!!!","Vai ir kāds avots vai pierādījums? Rezultāti un tiesnešu protokoli ir publicēti sacensību lapā.","Ha ha ha, klauns","Pats tāds, ej prom no šejienes"], ok:[1], pts:10, ex:"Mierīgi, ar faktiem un avotu. Bez apvainojumiem."},
-    {type:"build", title:"Uzraksti labu komentāru", intro:"Izvēlies <b>3 frāzes</b>, no kurām sanāk pieklājīgs, noderīgs komentārs zem ziņas par sacensībām.", chips:[
-      {t:"Apsveicu komandu ar uzvaru!",g:true},{t:"Tie citi bija vienkārši vāji, haha",g:false},
-      {t:"Redzams, ka daudz trenējāties.",g:true},{t:"Nākamreiz noteikti būšu skatītājos!",g:true},
-      {t:"Tiesneši bija nopirkti, visi zina",g:false},{t:"Atzīmēju @Markus, lai viņš redz, ka nav komandā haha",g:false},
-      {t:"Paldies organizatoriem!",g:true}
-    ], need:3, pts:6}
-  ]},
-{ id:"m6", i:"siren", n:"Trauksmes signāls", min:7, at:59,
+
+{ id:"m6", i:"siren", n:"Trauksmes signāls", min:6,
   d:"Klases čatā notiek ņirgāšanās. Ko tu dari? Ziņo pieaugušajam.",
   steps:[
     {type:"mc", multi:true, chat:{title:"7.b klases čats · 28 dalībnieki", msgs:[
@@ -143,16 +234,18 @@ const MISSIONS = [
       ["Kristers","es uztaisīju profilu @markuss_resnais, sekojiet"],
       ["Markuss","lūdzu izdzēsiet..."],
       ["Toms","nē, tagad sūtīšu arī 8. klasei"]]},
-     q:"Ko tu dari? <span class='mut'>(izvēlies visas pareizās darbības)</span>", opts:["Nepārsūtu bildi tālāk un nesmejos līdzi","Saglabāju ekrānuzņēmumu kā pierādījumu","Uzrakstu Markusam privāti, ka esmu viņa pusē","Pastāstu pieaugušajam (vecākiem, skolotājam, instruktoram)","Ziņoju platformai par viltus profilu","Atbildu Tomam ar vēl rupjāku apvainojumu","Izdzēšu čatu un izliekos, ka neko neredzēju"], ok:[0,1,2,3,4], pts:20, ex:"Galvenais ir neatstāt kā ir. Neizplati, saglabā pierādījumus, atbalsti cietušo, pastāsti pieaugušajam un ziņo platformai. Viltus profila veidošana un ņirgāšanās var būt arī likumpārkāpums."},
+     q:"Ko tu dari? <span class='mut'>(visas pareizās, kļūdas atņem punktus)</span>", opts:["Nepārsūtu bildi tālāk un nesmejos līdzi","Saglabāju ekrānuzņēmumu kā pierādījumu","Uzrakstu Markusam privāti, ka esmu viņa pusē","Pastāstu pieaugušajam (vecākiem, skolotājam, instruktoram)","Ziņoju platformai par viltus profilu","Atbildu Tomam ar vēl rupjāku apvainojumu","Izdzēšu čatu un izliekos, ka neko neredzēju","Uzrakstu čatā “nu jau pietiek”, bet neko vairāk nedaru"], ok:[0,1,2,3,4], pts:20, ex:"Neizplati, saglabā pierādījumus, atbalsti cietušo, pastāsti pieaugušajam un ziņo platformai. Ar “pietiek” vien nepietiek. Viltus profila veidošana var būt arī likumpārkāpums."},
     {type:"code", id:"K2", title:"Pastāsti pieaugušajam", pts:30, todo:["Aizej pie instruktora kā pie <b>uzticama pieaugušā</b>.","Īsi izstāsti: <b>kas notika</b>, <b>kur</b> (kurā čatā/platformā) un <b>ko tu jau izdarīji</b>.","Instruktors iedos <b>parakstu-kodu</b>."]}
   ]},
-{ id:"m7", i:"key", n:"Komandas operācija: VAIROGS", min:7, at:66, team:true,
+
+{ id:"m7", i:"key", n:"Komandas operācija: VAIROGS", min:6, team:true,
   d:"Savāciet visu lomu atslēgas vārdus un aktivizējiet komandas vairogu.",
   steps:[
     {type:"final", pts:40},
     {type:"code", id:"K3", title:"Komandas ziņojums štābam", pts:30, todo:["<b>Visa komanda kopā</b> dodas pie instruktora.","Vienā balsī nosauciet vairoga devīzi (4 vārdi).","Katrs pasaka <b>vienu lietu</b>, ko šodien iemācījās.","Instruktors iedod fināla kodu."]}
   ]},
-{ id:"m8", i:"target", n:"Kontrole", min:5, at:73, ctrl:true,
+
+{ id:"m8", i:"checkcircle", n:"Kontrole", min:5, ctrl:true,
   d:"3 kontroljautājumi no nodarbības plāna.",
   steps:[
     {type:"mc", q:"<span class='tag'>J1</span><br>Kas ir medijpratība?", opts:["Cilvēka prasme lietot medijus, meklēt, analizēt un kritiski izvērtēt informāciju","Prasme veidot video sociālajiem tīkliem","Mediju likumu zināšanas"], ok:[0], pts:10, ex:"A1: Medijpratība ir cilvēka prasme lietot medijus, meklēt, analizēt un kritiski izvērtēt informāciju."},
@@ -161,22 +254,32 @@ const MISSIONS = [
   ]}
 ];
 
-/* ---------- PĒKŠŅĀS TRAUKSMES ----------
-   Uznirst noteiktā minūtē no pievienošanās brīža. Katrs komandas dalībnieks
-   redz tikai savu daļu (pēc lomas #1–#4). Atrisināt var tikai sarunājoties.
-   Pilni punkti pirmajās 20 sekundēs, līdz 1 minūtei punkti samazinās (līdz 30%),
-   pēc 1 minūtes uzbrukums izdodas (0 XP) un kodu vairs nevar ievadīt. */
-const SIGNALS = [
-  {id:"S1", at:20, type:"digits", i:"lock", title:"Konta uzlaušana!", pts:25,
+/* =========================================================
+   PĒKŠŅĀS TRAUKSMES
+   Laiks pēc pasaules pulksteņa: ik CFG.alarmEvery min (5 reizes 80 min).
+   Visi telefoni redz trauksmi vienā brīdī, neatkarīgi no pievienošanās laika.
+   Veidi mainās pa kārtai. Kods/vārdi ir atšķirīgi katrai komandai un reizei.
+   ========================================================= */
+const ALARMS = [
+  {k:"digits", i:"lock", title:"Konta uzlaušana!", pts:25,
    story:"Kāds mēģina ielauzties jūsu komandas kontā! Lai to bloķētu, vajag 4 ciparu <b>2FA kodu</b>. Katram no jums ir <b>viens cipars</b>."},
-  {id:"S2", at:44, type:"digits", i:"bot", title:"Botu uzbrukums!", pts:25,
-   story:"Botu tīkls appludina jūsu komandas ierakstu ar mēstulēm! Aktivizējiet <b>filtru</b>: katram ir viens filtra koda cipars."},
-  {id:"S3", at:62, type:"clues", i:"newspaper", title:"Viltus ziņa izplatās!", pts:30,
+  {k:"clues", i:"newspaper", title:"Viltus ziņa izplatās!", pts:30,
    story:"Pa skolu izplatās viltus ziņa. To sāka viens no trim kontiem. Katram no jums ir <b>viena norāde</b>. Salieciet tās kopā!",
-   q:"Kurš konts sāka izplatīt viltus ziņu?",
-   opts:["Ziņu_Kurjers","Info_Vējiņi_2291","Anna_B_88"], ok:1,
-   clues:["Viltus ziņu izplatītāja konts izveidots <b>šomēnes</b>. (Ziņu_Kurjers un Info_Vējiņi_2291 abi ir izveidoti šomēnes, Anna_B_88 ir no 2019.)",
+   q:"Kurš konts sāka izplatīt viltus ziņu?", opts:["Ziņu_Kurjers","Info_Vējiņi_2291","Anna_B_88"], ok:1,
+   clues:["Izplatītāja konts izveidots <b>šomēnes</b>. (Ziņu_Kurjers un Info_Vējiņi_2291 ir izveidoti šomēnes, Anna_B_88 ir no 2019.)",
           "Izplatītāja vārdā <b>ir cipari</b>.",
           "Izplatītājam <b>nav profila bildes</b>. (Ziņu_Kurjers un Info_Vējiņi_2291 nav bildes, Anna_B_88 ir.)",
-          "Izplatītājs <b>nav</b> konts ar nosaukumu “Ziņu_Kurjers”, tas ir zināms ziņu portāls."]}
+          "Izplatītājs <b>nav</b> “Ziņu_Kurjers”: tas ir zināms ziņu portāls."]},
+  {k:"digits", i:"bot", title:"Botu uzbrukums!", pts:25,
+   story:"Botu tīkls appludina jūsu komandas ierakstu ar mēstulēm! Aktivizējiet <b>filtru</b>: katram ir viens filtra koda cipars."},
+  {k:"clues", i:"message", title:"Pikšķerēšanas e-pasts!", pts:30,
+   story:"Skolēni saņēmuši 4 e-pastus. Viens ir krāpniecisks (pikšķerēšana). Katram no jums ir <b>viena norāde</b>.",
+   q:"Kurš e-pasts ir krāpniecisks?", opts:["info@e-klase.lv: “Atgādinājums: rīt vecāku sapulce”","atbalsts@e-k1ase.lv: “Konts tiks bloķēts! Apstiprini paroli”","admin@e-klase-lv.com: “Jauns ziņojums, atver pielikumu”","skola@vejini.edu.lv: “Konts tiks bloķēts, ja nenomainīsi paroli skolā”"], ok:1,
+   clues:["Krāpnieka vēstulē ir <b>steidzamība vai draudi</b> (bloķēt kontu).",
+          "Krāpnieka adrese izskatās <b>gandrīz kā īstā</b>, bet nav īstā “e-klase.lv”.",
+          "Krāpnieks <b>nesūta pielikumu</b>, viņš grib, lai ievadi datus.",
+          "Krāpnieks <b>prasa paroli tieši e-pastā</b>. Īsta sistēma to nekad nedara."]},
+  {k:"words", i:"key", title:"Šifrēts ziņojums!", pts:25,
+   story:"Štābs nosūtīja šifrētu ziņojumu. Katram no jums ir <b>viens vārds</b>. Ievadiet tos pareizā secībā #1 → #4."}
 ];
+const ALARM_WORDS = ["SARGS","SIGNĀLS","VAIROGS","KODS","TĪKLS","ŠTĀBS","RADARS","BĀKA","ZIBENS","KOMPASS","MĒNESS","ENKURS","BULTA","SPĀRNS","TORNIS","LUKTURIS"];

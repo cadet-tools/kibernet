@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=21">
+<link rel="stylesheet" href="assets/app.css?v=30">
 <style>
 #app{max-width:none;padding:16px 20px 40px}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -40,11 +40,11 @@ button.red{background:var(--red);color:#fff}
 <script>window.addEventListener("error",function(e){if(document.getElementById("kn-err"))return;var d=document.createElement("div");d.id="kn-err";d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#ff4d6d;color:#fff;font:600 15px system-ui;padding:14px 16px;border-radius:12px";d.innerHTML="Lapa neielādējās pilnībā. Pārlādē to (Ctrl+Shift+R vai velc uz leju telefonā).<br><small style=\"opacity:.8\">"+(e.message||"")+"</small>";document.body.appendChild(d);});</script>
 
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=21"></script>
-<script src="assets/sound.js?v=21"></script>
-<script src="assets/content.js?v=21"></script>
-<script src="assets/icons.js?v=21"></script>
-<script src="assets/app.js?v=21"></script>
+<script src="assets/qrcode.min.js?v=30"></script>
+<script src="assets/sound.js?v=30"></script>
+<script src="assets/content.js?v=30"></script>
+<script src="assets/icons.js?v=30"></script>
+<script src="assets/app.js?v=30"></script>
 <script>
 "use strict";
 {
@@ -87,8 +87,8 @@ function shell(){
       <select id="team" onchange="setTeam(this.value)">${TEAMS.map(t=>`<option value="${t.id}" ${t.id===team?"selected":""}>Komanda: ${t.n}</option>`).join("")}</select>
       <button class="ghost" onclick="resetAll()">${ic("refresh")} Atiestatīt visus</button>
       <span class="sep"></span>
-      ${SIGNALS.map(g=>`<button class="red" onclick="allDo(k=>k.signal('${g.id}'),'trauksme ${g.id}')">${ic("siren")} ${g.id}</button>`).join("")}
-      <button class="ghost" onclick="allDo(k=>SIGNALS.forEach(g=>{ const st=k.state(); const i=SIGNALS.indexOf(g); if(st&&st.sig[i]==='!') k.solveSignal(g.id,true); }),'trauksmes atrisinātas')">${ic("check")} Atrisināt trauksmes</button>
+      ${ALARMS.map((g,i)=>`<button class="red" title="${g.title}" onclick="fireAll(${i})">${ic(g.i)} ${g.title.replace("!","")}</button>`).join("")}
+      <button class="ghost" onclick="allDo(k=>k.solveSignal(null,true),'trauksmes atrisinātas')">${ic("check")} Atrisināt trauksmi</button>
       <span class="sep"></span>
       <button onclick="sendAll()">${ic("upload")} Sūtīt rezultātus instruktoram</button>
       <button class="ghost" onclick="clearTest()">${ic("trash")} Dzēst testa rezultātus</button>
@@ -102,7 +102,7 @@ function shell(){
       <div class="codes" style="margin-top:12px">${ROLES.map(r=>`<div class="small">#${r.no} ${r.n}<br><b style="font-size:15px">${r.frag}</b></div>`).join("")}</div>
     </div>
     <div class="card" style="overflow:auto"><span class="tag">${ic("activity")} Komandas virzība</span>
-      <table class="prog" style="margin-top:8px"><thead><tr><th>Loma</th><th>Tagad</th><th>XP</th><th>Līmenis</th>${MISSIONS.map((m,i)=>`<th>M${i+1}</th>`).join("")}${SIGNALS.map(g=>`<th>${g.id}</th>`).join("")}<th>Atslēgas</th><th>Kodi</th></tr></thead><tbody id="prog"></tbody></table>
+      <table class="prog" style="margin-top:8px"><thead><tr><th>Loma</th><th>Tagad</th><th>XP</th><th>Līmenis</th>${MISSIONS.map((m,i)=>`<th>M${i+1}</th>`).join("")}<th>Trauksmes</th><th>Atslēgas</th><th>Kodi</th></tr></thead><tbody id="prog"></tbody></table>
     </div>
   </div>
 
@@ -121,6 +121,7 @@ function shell(){
 }
 window.allDo = (fn,label)=>{ frames().forEach(({r,f})=>{ const k=kn(f); if(k){ try{ fn(k); }catch(e){ note(r.n+": kļūda "+e.message); } } }); note("Visi: "+label); setTimeout(progress,150); };
 window.one = (id,fn)=>{ const f=document.getElementById("f-"+id); const k=kn(f); if(!k){ note("Rāmis nav gatavs"); return; } const res=fn(k); note(roleOf(id).n+": "+(res||"ok")); setTimeout(progress,150); };
+window.fireAll = t=>{ const id="T"+Date.now(); allDo(k=>k.signal(t,id),"trauksme: "+ALARMS[t].title); };
 window.resetAll = ()=>{ ask("Atiestatīt visu lomu progresu?",{t:"Atiestatīt",cls:"red"},()=>{ allDo(k=>k.reset(),"atiestatīts"); }); };
 window.setSize = n=>{ size=n; try{ localStorage.setItem("kibernet.test.size",n); ROLES.forEach(r=>localStorage.removeItem("kibernet.v1."+slot(r))); }catch(e){} shell(); note("Komandas izmērs: "+n+", progress notīrīts"); };
 window.setTeam = id=>{ team=id; try{ localStorage.setItem("kibernet.test.team",id); }catch(e){}
@@ -133,12 +134,12 @@ function progress(){
   const tb=document.getElementById("prog"); if(!tb) return;
   tb.innerHTML = frames().map(({r,f})=>{
     const k=kn(f); const s=k&&k.state();
-    if(!s) return `<tr><td>${label(r)}</td><td colspan="${MISSIONS.length+SIGNALS.length+5}" class="mut small">ielādē…</td></tr>`;
+    if(!s) return `<tr><td>${label(r)}</td><td colspan="${MISSIONS.length+6}" class="mut small">ielādē…</td></tr>`;
     return `<tr><td><span class="row" style="gap:6px">${ic(r.i)} ${label(r)}</span></td>
       <td class="small">${s.cur?`${s.cur.n} · ${s.cur.idx+1}/${s.cur.len} <span class="mut">(${s.cur.type})</span>`:'<span class="mut">misiju karte</span>'}</td>
       <td class="pts">${s.xp}</td><td class="small">${s.rank}</td>
       ${s.done.map((v,i)=>`<td><span class="mini ${v!==null?"d":(s.cur&&s.cur.id===MISSIONS[i].id?"c":"")}">${v!==null?v:"·"}</span></td>`).join("")}
-      ${s.sig.map(v=>`<td><span class="mini ${v==="!"?"c":v!==null?"d":""}" ${v==="!"?'style="color:var(--red);border-color:var(--red)"':""}>${v===null?"·":v}</span></td>`).join("")}
+      <td><span class="mini ${s.sig.active?"c":s.sig.total?"d":""}" ${s.sig.active?'style="color:var(--red);border-color:var(--red)"':""}>${s.sig.active?"AKTĪVA":s.sig.total?s.sig.solved+"/"+s.sig.total:"·"}</span></td>
       <td class="mono small" style="color:var(--li)">${s.frags.join(" ")||"–"}</td><td class="mono small">${s.codes.join(" ")||"–"}</td></tr>`;
   }).join("");
 }

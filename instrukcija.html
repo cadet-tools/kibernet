@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=21">
+<link rel="stylesheet" href="assets/app.css?v=30">
 <style>
 #app{max-width:980px;padding:28px 22px 60px}
 h1{font-size:40px}
@@ -54,11 +54,11 @@ td.t{font-family:var(--m);white-space:nowrap;color:var(--cy)}
 <body>
 <div id="app"></div>
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=21"></script>
-<script src="assets/sound.js?v=21"></script>
-<script src="assets/content.js?v=21"></script>
-<script src="assets/icons.js?v=21"></script>
-<script src="assets/app.js?v=21"></script>
+<script src="assets/qrcode.min.js?v=30"></script>
+<script src="assets/sound.js?v=30"></script>
+<script src="assets/content.js?v=30"></script>
+<script src="assets/icons.js?v=30"></script>
+<script src="assets/app.js?v=30"></script>
 <script>
 "use strict";
 {
@@ -97,24 +97,27 @@ ${sec(3,"Nodarbības gaita")}
 <tr><td class="t">0–5</td><td>Titulslaids → Mērķis → Kā tas notiks → <b>Pievienojies</b> (QR)</td><td>Sadali komandas. Staigā pa klasi: vai katrā komandā ir visas 4 lomas (vai papildlomas)?</td><td>Noskenē QR, vārds, komanda, cik ir komandā, lomas</td></tr>
 <tr><td class="t">5</td><td>Lomas → Misijas → Uzdevums → Sargs → Kodi → Trauksmes → Vairogs → Rezultāts → <b>Aiziet!</b></td><td>Ap 5 min paskaidro, kā viss notiek. Tad atstāj uz ekrāna slaidu “Aiziet!”</td><td>Klausās, tad sāk misijas</td></tr>
 ${MISSIONS.map((m,i)=>`<tr><td class="t">${i===0?"5–75":""}</td><td>Misija ${i+1}: <b>${m.n}</b><br><span class="small mut">telefona taimeris ${m.min} min</span></td><td>${{m1:"Uzrauga, palīdz",m2:"<b>Pieņem K1</b> (skat. 4. sadaļu)",m3:"Pēc misijas: kurš ieraksts bija bīstamākais?",m4:"Var apvienot ar pārtraukumu",m5:"Pēc misijas 1–2 komandas nolasa savu komentāru",m6:"<b>Pieņem K2</b> katram individuāli",m7:"<b>Pieņem K3</b> no visas komandas kopā",m8:"Atver paneli → <b>Skenēt</b>"}[m.id]}</td><td>${m.d}</td></tr>`).join("")}
-${SIGNALS.map(g=>`<tr><td class="t" style="color:var(--red)">~${g.at}</td><td style="color:var(--red)">${ic("siren")} Trauksme: ${g.title}</td><td>Uznirst tikai jaunsargu telefonos. Tev nekas nav jādara, palīdzi, ja komandā trūkst lomas.</td><td>Sanāk komandā, saliek savas daļas</td></tr>`).join("")}
+<tr><td class="t" style="color:var(--red)">ik ${CFG.alarmEvery} min</td><td style="color:var(--red)">${ic("siren")} Trauksmes (5 reizes pēc pulksteņa)</td><td>Uznirst visiem telefoniem vienā brīdī. Nākamās laiku redzi panelī → Kodi. Iesaki komandām sēdēt kopā.</td><td>Sanāk komandā, saliek savas daļas 1 minūtes laikā</td></tr>
 <tr><td class="t">75–80</td><td><b>Reitings</b> → Kontrole (spied <kbd>A</kbd> atbildēm) → Noslēgums</td><td>Skenē QR, parādi reitingu, pārrunā kļūdas (panelis → Rezultāti → vājās vietas)</td><td>Rāda QR (“Iesniegt rezultātus”)</td></tr>
 </table></div>
 <div class="callout">${ic("alert")}<div>Prezentācijā <kbd>←</kbd> <kbd>→</kbd> pārslēdz slaidus, <kbd>Atstarpe</kbd> aptur/turpina taimeri, <kbd>N</kbd> parāda tavas piezīmes katram slaidam. Misijas jaunsargi pilda <b>savā tempā</b>. Katrai misijai telefonā ir savs taimeris: 1 min pirms beigām tas brīdina, un kad laiks beidzas, piedāvā pabeigt misiju (var vienreiz vai divreiz pagarināt par 2 min). Tev laiks nav jāmēra.</div></div>
 
 ${sec(4,"Kodi: ko pārbaudīt pirms iedot")}
-<p class="mut">Kodi ir instruktora panelī → <b>Kodi</b>. Tie mainās katru dienu un ir vienādi visām komandām.</p>
+<p class="mut">Kodi ir instruktora panelī → <b>Kodi</b>. Tie ir <b>aizklāti</b>: katru atklāj, nospiežot uz tā un ievadot PIN, un pēc ${20} sekundēm tas atkal paslēpjas. Tā neviens tos nenolasīs, garām ejot pie datora. K1–K3 mainās katru dienu un ir vienādi visām komandām.</p>
 <div class="codes">
-  <div class="card"><span class="tag">K1</span><h3 style="margin:8px 0">Ziņo štābam</h3><p>Jaunsargs nosauc <b>vienu viltus ziņu</b> un <b>2 pazīmes</b>: kliedzošs virsraksts, nav avota/autora, kļūdas, aicina steidzami dalīties, neviens cits neziņo.</p></div>
+  <div class="card"><span class="tag">K1</span><h3 style="margin:8px 0">Ziņo štābam</h3><p>Jaunsargs nosauc <b>vienu viltus vai maldinošu ziņu</b> un <b>2 pierādījumus no dažādām lomām</b> (piem. “avotam nav autora” un “foto ir no 2013. gada”). Tā pārbaudi, vai komanda tiešām sarunājās.</p></div>
   <div class="card"><span class="tag">K2</span><h3 style="margin:8px 0">Pastāsti pieaugušajam</h3><p>Īsi izstāsta: <b>kas</b> notika, <b>kur</b> (čats/platforma), <b>ko jau izdarīja</b>. Uzslavē, ka atnāca: tā ir šīs misijas galvenā doma.</p></div>
   <div class="card"><span class="tag">K3</span><h3 style="margin:8px 0">Komandas ziņojums</h3><p><b>Visa komanda kopā</b> nosauc devīzi “PĀRBAUDI · SARGĀ · ATMASKO · CIENI”, un <b>katrs</b> pasaka vienu lietu, ko iemācījās.</p></div>
 </div>
 
 ${sec(5,"Lomas, komandas izmērs un trauksmes")}
 <ul class="chk">
-  <li><span>4 lomas: ${ROLES.map(r=>`#${r.no} <b>${r.n}</b>`).join(", ")}. Katra loma savā misijā iegūst <b>atslēgas vārdu</b>, kas vajadzīgs 7. misijā.</span></li>
+  <li><span>4 lomas: ${ROLES.map(r=>`#${r.no} <b>${r.n}</b> (${r.ev.toLowerCase()})`).join(", ")}.</span></li>
+  <li><span><b>Kopīgās misijas (2.–4.):</b> katrs telefons rāda tikai savas lomas pierādījumu, citi ir slēgti. Pareizi atbildēt var tikai sarunājoties. <b>Staigā un klausies:</b> ja komanda klusē, atgādini, ka katram ir cita informācija.</span></li>
+  <li><span><b>Specialitātes misija (5.):</b> katrai lomai savi uzdevumi (manipulāciju detektors, ģeolokācija, botu tīkls, komentāru tiesa). Ar vismaz 50% loma iegūst <b>atslēgas vārdu</b> 7. misijai. Kam ir 2 lomas, tas pilda abus uzdevumus un var iegūt 2 vārdus.</span></li>
+  <li><span><b>Grūtība:</b> kļūda atņem punktus, ziņām jāizvēlas arī pamatojums. Ne katra skaļa ziņa ir viltus: ir arī satīra, maldinoši virsraksti un patiesas, bet pārsteidzošas ziņas.</span></li>
   <li><span><b>Komandas izmērs:</b> 4+ katram 1 loma · 3 vienam 2 lomas · 2 katram 2 lomas · 1 visas 4 lomas. Telefons pats pajautā. Lomu var pievienot arī vēlāk ar pogu “+” pie lomas.</span></li>
-  <li><span><b>Trauksmes</b> (~${SIGNALS.map(g=>g.at).join(", ")}. min): katrs telefons rāda tikai savu daļu, tāpēc komanda jāsapulcina. <b>20 sekundēs pilni punkti</b>, līdz 1 minūtei punkti samazinās, <b>pēc 1 min uzbrukums izdodas</b> (0 XP, kodu vairs nevar ievadīt). Tāpēc komandām jāsēž kopā! Ja komandā trūkst lomas, trūkstošo ciparu/atbildi atradīsi panelī → Kodi → “Pēkšņās trauksmes”.</span></li>
+  <li><span><b>Trauksmes</b> notiek <b>pēc pulksteņa ik ${CFG.alarmEvery} min</b> (5 reizes 80 min), visiem telefoniem vienā sekundē, neatkarīgi no tā, kad kurš pievienojās. Veidi mainās: ${ALARMS.map(a=>a.title.replace("!","")).join(", ")}. Katrs redz tikai savu daļu. <b>20 sekundēs pilni punkti</b>, līdz 1 minūtei mazāk, <b>pēc 1 min uzbrukums izdodas</b> (0 XP). Ja telefons tobrīd bija aizvērts, trauksme skaitās nokavēta. Nākamās trauksmes laiks un katras komandas kods ir panelī → Kodi (aizklāts ar PIN).</span></li>
 </ul>
 
 ${sec(6,"Ja kaut kas noiet greizi")}
