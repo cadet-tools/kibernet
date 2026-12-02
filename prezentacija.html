@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=17">
+<link rel="stylesheet" href="assets/app.css?v=18">
 <style>
 html,body{height:100%;overflow:hidden}
 body{background:#05080f}
@@ -158,13 +158,13 @@ ol.steps li:before{content:counter(s);flex:none;width:46px;height:46px;border-ra
 .acode{font:700 76px var(--m);letter-spacing:.12em;color:#04121a;background:var(--li);padding:16px 26px;border-radius:20px;box-shadow:0 0 50px -6px var(--li)}
 @keyframes ring{0%,70%,100%{transform:none}74%{transform:rotate(-4deg)}78%{transform:rotate(4deg)}82%{transform:rotate(-3deg)}86%{transform:rotate(2deg)}}
 .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:40px}
-.kslot{text-align:center;padding:22px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--bg2))}
-.kw2{position:relative;height:58px;margin-top:12px}
-.kw2 span{position:absolute;inset:0;display:grid;place-items:center;font:700 30px var(--m);letter-spacing:.15em;border-radius:12px;border:2px dashed rgba(182,255,59,.45)}
-.kw2 .q{color:var(--mut);animation:kq 6s infinite}
-.kw2 .w{color:var(--li);background:rgba(182,255,59,.08);opacity:0;animation:kw 6s infinite}
-@keyframes kq{0%,15%{opacity:1}22%,90%{opacity:0}100%{opacity:1}}
-@keyframes kw{0%,15%{opacity:0;transform:scale(.9)}22%,90%{opacity:1;transform:none}100%{opacity:0}}
+.kslot{text-align:center;padding:26px 22px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--bg2))}
+.kw2{position:relative;height:84px;margin-top:16px;border-radius:14px;border:2px dashed rgba(182,255,59,.45);background:rgba(10,17,32,.6);overflow:hidden}
+.kw2 .kq,.kw2 .kw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 34px/1 var(--m);letter-spacing:.14em;white-space:nowrap}
+.kw2 .kq{color:var(--mut);animation:kq 6s infinite}
+.kw2 .kw{color:var(--li);background:rgba(182,255,59,.08);opacity:0;animation:kw 6s infinite}
+@keyframes kq{0%,14%{opacity:1}18%,92%{opacity:0}100%{opacity:1}}
+@keyframes kw{0%,18%{opacity:0;transform:translateY(8px)}24%,90%{opacity:1;transform:none}94%,100%{opacity:0}}
 .shieldpop{width:120px;height:120px;border-radius:32px;animation:sp 6s infinite}
 .shieldpop .i{width:62px;height:62px}
 @keyframes sp{0%,55%{opacity:.25;transform:scale(.85);box-shadow:none}62%,90%{opacity:1;transform:scale(1);box-shadow:0 0 70px -5px var(--li)}100%{opacity:.25}}
@@ -192,11 +192,11 @@ kbd{font:600 14px var(--m);padding:3px 7px;border-radius:6px;border:1px solid va
 <div id="notes"></div>
 
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=17"></script>
-<script src="assets/sound.js?v=17"></script>
-<script src="assets/content.js?v=17"></script>
-<script src="assets/icons.js?v=17"></script>
-<script src="assets/app.js?v=17"></script>
+<script src="assets/qrcode.min.js?v=18"></script>
+<script src="assets/sound.js?v=18"></script>
+<script src="assets/content.js?v=18"></script>
+<script src="assets/icons.js?v=18"></script>
+<script src="assets/app.js?v=18"></script>
 <script>
 "use strict";
 {
@@ -316,9 +316,9 @@ L.push({id:"alarms", note:"Trauksmes uznirst automātiski noteiktā laikā. Katr
 L.push({id:"shield", note:"Fināla misija: katra loma savā specialitātes misijā iegūst atslēgas vārdu. Kopā tie aktivizē vairogu. Ja kādas lomas nav, vārds ir instruktora panelī.", html:`
   ${kick("key","Fināla operācija")}
   <h2 class="rv">Četras atslēgas, viens vairogs</h2>
-  <div class="keys rv">${ROLES.map((r,k)=>`<div class="kslot"><div class="mono mut" style="font-size:15px">#${r.no} ${r.n}</div><div class="kw2"><span class="q" style="animation-delay:${k*.35}s">??????</span><span class="w" style="animation-delay:${k*.35}s">${["ALFA","BRAVO","DELTA","EHO"][k]}</span></div></div>`).join("")}</div>
-  <div class="rv" style="display:flex;justify-content:center;margin-top:10px"><div class="bigic shieldpop">${ic("shieldcheck")}</div></div>
-  <p class="rv mono mut" style="text-align:center;font-size:15px;margin-top:6px">PIEMĒRS · īstos vārdus iegūsiet misijās</p>
+  <div class="keys rv">${ROLES.map((r,k)=>`<div class="kslot"><div class="mono mut" style="font-size:15px">#${r.no} ${r.n}</div><div class="kw2"><span class="kq" style="animation-delay:${k*.35}s">? ? ? ? ?</span><span class="kw" style="animation-delay:${k*.35}s">${["ALFA","BRAVO","DELTA","EHO"][k]}</span></div></div>`).join("")}</div>
+  <div class="rv" style="display:flex;justify-content:center;margin-top:56px"><div class="bigic shieldpop">${ic("shieldcheck")}</div></div>
+  <p class="rv mono mut" style="text-align:center;font-size:15px;margin-top:22px">PIEMĒRS · īstos vārdus iegūsiet misijās</p>
   <p class="rv mut" style="text-align:center;margin-top:10px">Atslēgas vārdu iegūst katra loma <b style="color:var(--tx)">savā specialitātes misijā</b>. Bez sarunas komandā vairogu neaktivizēt!</p>`});
 
 L.push({id:"submit", note:"Beigās jaunsargi spiež “Iesniegt rezultātus” un parāda QR. Tu skenē instruktora panelī (vislabāk datora kamera, tajā pašā pārlūkā), un reitings parādās nākamajā slaidā.", html:`
