@@ -319,3 +319,13 @@ video{width:100%;border-radius:14px;background:#000}
 .scanok span{color:#fff}
 
 .toast{max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+
+.rescard{text-align:left}
+.resgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.resgrid div{background:#0a1120;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.resgrid span{display:block;font:500 11px var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.resgrid b{display:block;font-size:17px;overflow-wrap:anywhere}
+.resgrid.sample{border:2px dashed rgba(62,240,255,.35);border-radius:14px;padding:8px;margin:0}
+.mform{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mform #mn{grid-column:1/-1}
+.mform select,.mform input{font-size:16px;padding:11px 12px}

@@ -524,6 +524,11 @@ function payload(){
     k:CODES.map(c=>S.codes&&S.codes[c.id]?1:0), q:(S.done.m8?S.done.m8.steps:[]), s:SIGNALS.map(g=>S.sig&&S.sig[g.id]?S.sig[g.id].got:-1), ts:Date.now(), te:TEST?1:0};
   return "KN1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 }
+function copyCode(btn){
+  const t=$("#plcode"); const v=t.value;
+  const ok=()=>{ btn.innerHTML=ic("check")+" Nokopēts! Tagad nosūti instruktoram"; SFX.correct(); };
+  try{ navigator.clipboard.writeText(v).then(ok,()=>{ t.select(); document.execCommand("copy"); ok(); }); }catch(e){ t.select(); try{ document.execCommand("copy"); ok(); }catch(_){ toast("Iezīmē tekstu un nokopē"); } }
+}
 function renderSubmit(){
   const pl=payload(); const x=xp(); const t=teamOf(S.player.team);
   const done=MISSIONS.filter(m=>S.done[m.id]).length;
@@ -532,8 +537,25 @@ function renderSubmit(){
       <span class="tag">${ic("upload")} ${done===MISSIONS.length?"Gala rezultāts":"Starprezultāts"}</span>
       <h2 style="margin:12px 0">Parādi šo QR instruktoram</h2>
       <div class="qr">${qrSvg(pl,4)}</div>
-      <p class="mono row" style="margin-top:12px;justify-content:center;gap:6px;flex-wrap:wrap"><b>${esc(S.player.name)}</b> · ${teamBadge(t,18)} ${t.n} · <span class="pts">${x} XP</span> · ${done}/${MISSIONS.length} misijas</p>
-      <details style="text-align:left;margin-top:10px" class="card"><summary class="small mut">QR nestrādā? Teksta kods</summary><textarea readonly rows="4" class="mono small" onclick="this.select()">${pl}</textarea></details>
+    </div>
+    <div class="card rescard">
+      <div class="small mut mono" style="letter-spacing:.1em">TAVS REZULTĀTS</div>
+      <div class="resgrid">
+        <div><span>Vārds</span><b>${esc(S.player.name)}</b></div>
+        <div><span>Komanda</span><b class="row" style="gap:6px">${teamBadge(t,20)}${t.n}</b></div>
+        <div><span>Loma</span><b>${myRoles().map(r=>roleOf(r).n).join(" + ")}</b></div>
+        <div><span>XP</span><b class="pts" style="font-size:26px">${x}</b></div>
+      </div>
+      <div class="small mut">${done}/${MISSIONS.length} misijas izpildītas</div>
+    </div>
+    <div class="card">
+      <b class="row" style="gap:8px">${ic("help")} QR neskenējas?</b>
+      <ol class="small" style="margin:8px 0 0;padding-left:20px">
+        <li style="margin:4px 0"><b>Parādi šo ekrānu instruktoram</b>: viņš pārrakstīs vārdu, komandu, lomu un XP.</li>
+        <li style="margin:4px 0">Vai nospied <b>“Kopēt kodu”</b> un nosūti to instruktoram (piem. WhatsApp vai e-pastā).</li>
+      </ol>
+      <button class="full ghost" style="margin-top:10px" onclick="copyCode(this)">${ic("copy")} Kopēt kodu</button>
+      <textarea id="plcode" readonly rows="2" class="mono small" style="margin-top:8px;font-size:11px" onclick="this.select()">${pl}</textarea>
     </div>
     <div class="bottom"><div class="in"><button class="full ghost" onclick="go('hub')">${ic("left")} Atpakaļ</button></div></div>`;
 }
@@ -655,6 +677,19 @@ function handleScan(str){
   const cnt=$("#scancnt"); if(cnt) cnt.textContent=Object.keys(iData().players).length;
   return o;
 }
+function manualAdd(){
+  const n=$("#mn").value.trim(), t=$("#mt").value, r=$("#mr").value, x=parseInt($("#mx").value,10);
+  if(n.length<2){ toast("Ieraksti vārdu"); $("#mn").focus(); return; }
+  if(!(x>=0)){ toast("Ieraksti XP"); $("#mx").focus(); return; }
+  const id="man-"+norm(n).toLowerCase()+"-"+t;
+  const o={v:1,i:id,n,t,r,e:[],x,m:MISSIONS.map(()=>-1),k:CODES.map(()=>0),q:[],s:SIGNALS.map(()=>-1),ts:Date.now(),man:1};
+  const d=iData(); const prev=d.players[id];
+  d.players[id]=o; iSave(d);
+  vib(120); SFX.beep(); toast((prev?"Atjaunots: ":"Saglabāts: ")+n+" · "+x+" XP");
+  const ls=$("#lastscans"); if(ls) ls.innerHTML=`<div class="small row" style="gap:6px;color:var(--li)">${ic("pen")} <b>${esc(n)} · ${teamOf(t).n}</b> · ${x} XP <span class="mut">(ar roku)</span></div>`+ls.innerHTML;
+  const cnt=$("#scancnt"); if(cnt) cnt.textContent=Object.keys(iData().players).length;
+  $("#mn").value=""; $("#mx").value=""; $("#mn").focus();
+}
 function scanShow(st,o){
   const el=$("#scanok"); if(!el) return;
   const t=o.t?teamOf(o.t):null;
@@ -687,11 +722,26 @@ function renderInstr(){
       </div>
       </div><div><div class="card" style="text-align:center"><span class="tag">${ic("link")} Pievienošanās saite</span><div style="margin:14px 0"><div class="qr">${qrSvg(url,5)}</div></div><p class="mono small" style="word-break:break-all">${esc(url)}</p></div></div></div>`;
   } else if(I.tab==="scan"){
-    body=`<div class="ins-grid"><div class="card"><span class="tag">${ic("camera")} Kamera</span><div class="vwrap"><video id="vid" playsinline muted style="aspect-ratio:1/1;object-fit:cover"></video><div id="scanok" class="scanok"></div></div><canvas id="cv" hidden></canvas>
+    body=`<div class="ins-grid"><div class="card"><span class="tag">${ic("camera")} Kamera</span><div class="vwrap" style="max-width:420px;margin-left:auto;margin-right:auto"><video id="vid" playsinline muted style="aspect-ratio:1/1;object-fit:cover"></video><div id="scanok" class="scanok"></div></div><canvas id="cv" hidden></canvas>
       <div class="row" style="margin-top:10px"><button class="sp" onclick="startScan()">${ic("play")} Sākt skenēt</button><button class="ghost" onclick="stopScan()">${ic("stop")} Apturēt</button></div>
-      <p id="scanmsg" class="small mut">Skenē jaunsargu QR kodus pēc kārtas. Katrs QR tiek pieskaitīts tikai vienreiz; ja jaunsargs pēc tam turpina spēlēt, jauns QR atjauno rezultātu.</p><p class="small">Saglabāti dalībnieki: <b id="scancnt" class="pts">${Object.keys(iData().players).length}</b></p></div>
-      <div class="card"><span class="tag">${ic("pen")} Manuāli</span><textarea id="manual" rows="5" placeholder="KN1:..." style="margin-top:10px"></textarea><button class="full" style="margin-top:8px" onclick="if(handleScan($('#manual').value))$('#manual').value=''">Pievienot</button>
-      <div id="lastscans" style="margin-top:10px"></div></div></div>`;
+      <p id="scanmsg" class="small mut">Skenē jaunsargu QR kodus pēc kārtas. Katrs QR tiek pieskaitīts tikai vienreiz; ja jaunsargs pēc tam turpina spēlēt, jauns QR atjauno rezultātu.</p><p class="small">Saglabāti dalībnieki: <b id="scancnt" class="pts">${Object.keys(iData().players).length}</b></p><div id="lastscans" style="margin-top:6px"></div></div>
+      <div class="card"><span class="tag">${ic("help")} Ja QR neskenējas</span>
+        <h3 style="margin:14px 0 4px;gap:8px" class="row"><span class="hdic" style="width:26px;height:26px;font:700 13px var(--m)">1</span> Ievadi ar roku <span class="badge role">vienkāršāk</span></h3>
+        <p class="small mut" style="margin:0 0 10px">Jaunsargs atver <b>“Iesniegt rezultātus”</b> un parāda telefonu. Zem QR ir bloks <b>“Tavs rezultāts”</b>, piemēram:</p>
+        <div class="resgrid sample"><div><span>Vārds</span><b>Anna K.</b></div><div><span>Komanda</span><b>Lūši</b></div><div><span>Loma</span><b>Analītiķis</b></div><div><span>XP</span><b class="pts">352</b></div></div>
+        <p class="small mut" style="margin:10px 0 6px">Pārraksti tos šeit:</p>
+        <div class="mform">
+          <input id="mn" placeholder="Vārds, piem. Anna K." maxlength="24">
+          <select id="mt">${TEAMS.map(t=>`<option value="${t.id}">${t.n}</option>`).join("")}</select>
+          <select id="mr">${ROLES.map(r=>`<option value="${r.id}">${r.n}</option>`).join("")}</select>
+          <input id="mx" type="number" inputmode="numeric" min="0" max="2000" placeholder="XP, piem. 352">
+        </div>
+        <button class="full" style="margin-top:8px" onclick="manualAdd()">${ic("check")} Saglabāt rezultātu</button>
+        <h3 style="margin:22px 0 4px;gap:8px" class="row"><span class="hdic" style="width:26px;height:26px;font:700 13px var(--m)">2</span> Ielīmē teksta kodu</h3>
+        <ol class="small" style="margin:0 0 8px;padding-left:20px"><li>Jaunsargs “Iesniegt rezultātus” ekrānā spiež <b>“Kopēt kodu”</b>.</li><li>Nosūta to tev (WhatsApp, e-pasts…).</li><li>Tu ielīmē to zemāk un spied <b>Pievienot</b>.</li></ol>
+        <p class="small mut" style="margin:0 0 6px">Kods vienmēr sākas ar <b class="mono" style="color:var(--cy)">KN1:</b> un ir gara burtu virkne, piem.:<br><code class="mono" style="font-size:12px;color:var(--mut);word-break:break-all">KN1:eyJ2IjoxLCJpIjoiazd4MnBxIiwibiI6IkFubmEgSy4iLC…</code></p>
+        <textarea id="manual" rows="3" placeholder="Ielīmē šeit: KN1:..." class="mono small"></textarea><button class="full" style="margin-top:8px" onclick="if(handleScan($('#manual').value))$('#manual').value=''">${ic("upload")} Pievienot</button>
+      </div></div>`;
   } else if(I.tab==="board"){
     const P=Object.values(iData().players);
     const T=TEAMS.map(t=>{ const ps=P.filter(p=>p.t===t.id); const sum=ps.reduce((a,p)=>a+p.x,0); return {t,ps,sum,avg:ps.length?Math.round(sum/ps.length):0, shield:ps.some(p=>p.k[2])}; }).filter(x=>x.ps.length);
@@ -708,12 +758,12 @@ function renderInstr(){
       ${MISSIONS.map((m,i)=>`<div class="wrow"><span class="small row wl" style="gap:6px">${ic(m.i)} ${m.n}</span><div class="pctbar"><i style="width:${avg[i]||0}%;${avg[i]!==null&&avg[i]<60?"background:var(--amb)":""}"></i></div><b class="mono">${avg[i]===null?"–":avg[i]+"%"}</b></div>`).join("")}
       <p class="small mut" style="margin-top:10px">Kontroles J1/J2/J3 pareizi: ${[0,1,2].map(j=>{const v=P.filter(p=>p.q&&p.q.length>j);return v.length?Math.round(v.filter(p=>p.q[j]>=10).length/v.length*100)+"%":"–"}).join(" / ")}</p></div>
       <div class="pcards only-m">${P.length?P.map(p=>`<div class="pcard">
-        <div class="row" style="gap:8px">${teamBadge(teamOf(p.t),26)}<b class="sp" style="font-size:17px">${esc(p.n)}${p.te?' <span class="badge">TESTS</span>':""}</b><span class="pts" style="font-size:20px">${p.x}<span class="small mut"> XP</span></span></div>
+        <div class="row" style="gap:8px">${teamBadge(teamOf(p.t),26)}<b class="sp" style="font-size:17px">${esc(p.n)}${p.te?' <span class="badge">TESTS</span>':""}${p.man?' <span class="badge">AR ROKU</span>':""}</b><span class="pts" style="font-size:20px">${p.x}<span class="small mut"> XP</span></span></div>
         <div class="small mut row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${[p.r,...(p.e||[])].map(r=>`<span class="row" style="gap:4px">${ic(roleOf(r).i)} ${roleOf(r).n}</span>`).join(" + ")}</div>
         <div class="mchips">${p.m.map((v,i)=>`<span class="${v<0?"":"d"}"><i>M${i+1}</i>${v<0?"·":v}</span>`).join("")}${SIGNALS.map((g,i)=>`<span class="${p.s&&p.s[i]>0?"s":p.s&&p.s[i]===0?"x":""}"><i>${g.id}</i>${p.s&&p.s[i]>=0?p.s[i]:"·"}</span>`).join("")}${CODES.map((c,i)=>`<span class="${p.k[i]?"d":""}"><i>${c.id}</i>${p.k[i]?"✓":"·"}</span>`).join("")}</div>
       </div>`).join(""):`<div class="card"><p class="mut" style="margin:0">Vēl nav noskenēts neviens rezultāts.</p></div>`}</div>
       <div class="card only-d" style="overflow:auto"><table><tr><th>Vārds</th><th>Komanda</th><th>Loma</th><th>XP</th>${MISSIONS.map((m,i)=>`<th>M${i+1}</th>`).join("")}${SIGNALS.map(g=>`<th>${g.id}</th>`).join("")}<th>Kodi</th></tr>
-      ${P.map(p=>`<tr><td><b>${esc(p.n)}</b>${p.te?' <span class="badge">TESTS</span>':""}</td><td><span class="row" style="gap:6px">${teamBadge(teamOf(p.t),20)}${teamOf(p.t).n}</span></td><td><span class="row" style="gap:6px">${ic(roleOf(p.r).i)} ${roleOf(p.r).n}${(p.e||[]).map(e=>` + ${ic(roleOf(e).i)}`).join("")}</span></td><td class="pts">${p.x}</td>${p.m.map(v=>`<td class="mono">${v<0?"·":v}</td>`).join("")}${SIGNALS.map((g,i)=>`<td class="mono">${p.s&&p.s[i]>=0?p.s[i]:"·"}</td>`).join("")}<td class="mono">${p.k.map(k=>k?"✓":"·").join("")}</td></tr>`).join("")}</table></div>
+      ${P.map(p=>`<tr><td><b>${esc(p.n)}</b>${p.te?' <span class="badge">TESTS</span>':""}${p.man?' <span class="badge">AR ROKU</span>':""}</td><td><span class="row" style="gap:6px">${teamBadge(teamOf(p.t),20)}${teamOf(p.t).n}</span></td><td><span class="row" style="gap:6px">${ic(roleOf(p.r).i)} ${roleOf(p.r).n}${(p.e||[]).map(e=>` + ${ic(roleOf(e).i)}`).join("")}</span></td><td class="pts">${p.x}</td>${p.m.map(v=>`<td class="mono">${v<0?"·":v}</td>`).join("")}${SIGNALS.map((g,i)=>`<td class="mono">${p.s&&p.s[i]>=0?p.s[i]:"·"}</td>`).join("")}<td class="mono">${p.k.map(k=>k?"✓":"·").join("")}</td></tr>`).join("")}</table></div>
       <div class="row" style="margin:12px 0"><button class="ghost" onclick="exportCsv()">${ic("download")} CSV</button><span class="sp"></span><button class="red" onclick="ask('Dzēst visus noskenētos rezultātus?',{t:'Dzēst',cls:'red'},()=>{iSave({players:{}});render()})">${ic("trash")} Notīrīt</button></div>`;
   } else if(I.tab==="plan"){
     const notes=["Uzrauga, palīdz","Pieņem K1 ziņojumus","Uzrauga, palīdz","Var apvienot ar pārtraukumu / komandas saliedēšanu","Uzrauga, palīdz","Pieņem K2 ziņojumus individuāli","Pieņem komandu K3 ziņojumus","Kontrole, atļauts lietot pierakstus"];
