@@ -243,3 +243,63 @@ video{width:100%;border-radius:14px;background:#000}
 .sigbar i.late{background:linear-gradient(90deg,var(--red),var(--amb))}
 .sigbar span{position:absolute;top:0;bottom:0;width:2px;background:#fff;opacity:.6}
 .sigtimer{flex-direction:column;align-items:stretch}
+
+/* ---------- instruktora panelis: galvene, cilnes, mobilais ---------- */
+.ihead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ititle{flex:1;min-width:0}
+.ititle h2{margin-top:8px}
+.iacts{display:flex;gap:8px;align-items:center}
+.ibtn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;font:600 14px var(--f);text-decoration:none;color:var(--tx);border:1px solid var(--line);background:transparent;cursor:pointer}
+.ibtn.pri{background:var(--cy);color:#04121a;border-color:var(--cy)}
+.ibtn .i{width:18px;height:18px}
+.ins-tabs button{display:inline-flex;align-items:center;gap:8px}
+.wrow{display:grid;grid-template-columns:230px 1fr 52px;gap:10px;align-items:center;margin-top:8px}
+.wrow b{text-align:right}
+.only-m{display:none}
+.kgrid .kcard{margin:12px 0}
+.lbnum{font-size:34px}
+.pcards{display:none}
+.pcard{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.mchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.mchips span{display:inline-flex;flex-direction:column;align-items:center;min-width:38px;padding:3px 5px;border-radius:8px;background:#0a1120;border:1px solid var(--line);font:700 13px var(--m);color:var(--mut)}
+.mchips span i{font-style:normal;font-size:9px;font-weight:500;letter-spacing:.05em;opacity:.8}
+.mchips span.d{color:var(--li);border-color:rgba(182,255,59,.4)}
+.mchips span.s{color:var(--cy);border-color:rgba(62,240,255,.45)}
+.mchips span.x{color:var(--amb);border-color:rgba(255,193,61,.45)}
+@media (max-width:700px){
+  #app.wide{padding:12px 12px calc(92px + env(safe-area-inset-bottom))}
+  .ihead{gap:8px}
+  .ititle .tag{font-size:10px;padding:3px 7px}
+  .ititle h2{font-size:20px;margin-top:6px}
+  .iacts{gap:6px}
+  .ibtn{width:40px;height:40px;padding:0;justify-content:center}
+  .ibtn .lbl,.lbl{display:none}
+  .iacts .sndbtn{width:40px;height:40px}
+  .ins-tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(7,11,20,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+  .ins-tabs button{flex-direction:column;gap:3px;padding:8px 2px;font-size:11px;font-weight:600;background:transparent!important;border:0;color:var(--mut);border-radius:10px}
+  .ins-tabs button .i{width:22px;height:22px}
+  .ins-tabs button.sel{color:var(--cy)!important;background:rgba(62,240,255,.1)!important}
+  .card{padding:14px;border-radius:14px}
+  .bigcode{font-size:38px}
+  .kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+  .kgrid .kcard{margin:0;padding:10px;text-align:center}
+  .kgrid .kcard .row{flex-direction:column;gap:4px}
+  .kgrid .kcard b{font-size:12px;line-height:1.2}
+  .kgrid .kcard .bigcode{font-size:26px;letter-spacing:.06em;margin:4px 0}
+  .kgrid .kcard p{display:none}
+  .wrow{grid-template-columns:1fr 46px;gap:4px 8px;margin-top:10px}
+  .wrow .wl{grid-column:1/-1}
+  .only-d{display:none}
+  .only-m,.pcards{display:block}
+  .lbrow{grid-template-columns:34px 1fr auto;gap:10px;padding:12px}
+  .lbrow svg[viewBox="0 0 40 40"]{width:32px!important;height:32px!important}
+  .lbnum{font-size:26px}
+  .lb h1{font-size:24px}
+  table.plan tr:first-child{display:none}
+  table.plan tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+  table.plan td{display:block;border:0;padding:2px 0}
+  table.plan td.small{color:var(--amb)}
+  table.sigt{font-size:14px}
+  .qr svg{width:220px;height:220px}
+  h1{font-size:26px}
+}
