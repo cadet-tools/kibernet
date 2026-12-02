@@ -41,7 +41,7 @@ Noteiktā minūtē (skaitot no pievienošanās) visiem telefonos uznirst trauksm
 | 44 | Botu uzbrukums! | Tas pats ar citu, komandai unikālu kodu |
 | 62 | Viltus ziņa izplatās! | Katrs redz vienu norādi, kopā jānosaka, kurš konts izplata viltus ziņu |
 
-Pilni punkti, ja atrisina 1 minūtes laikā; līdz 3. minūtei punkti samazinās (līdz 30%); pēc 3 minūtēm trauksme beidzas ar 0 XP un kodu vairs nevar ievadīt. Instruktora panelī (cilne “Kodi”) ir visu komandu trauksmju kodi, ja kādā komandā trūkst lomas. Testa panelī trauksmes var izsaukt ar pogām S1–S3.
+Pilni punkti, ja atrisina 20 sekundēs; līdz 1 minūtei punkti samazinās (līdz 30%); pēc 1 minūtes uzbrukums izdodas: 0 XP, un kodu vairs nevar ievadīt. Instruktora panelī (cilne “Kodi”) ir visu komandu trauksmju kodi, ja kādā komandā trūkst lomas. Testa panelī trauksmes var izsaukt ar pogām S1–S3.
 
 ## Misijas un laiks (80 min)
 

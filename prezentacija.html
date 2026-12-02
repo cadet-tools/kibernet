@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=10">
+<link rel="stylesheet" href="assets/app.css?v=11">
 <style>
 html,body{height:100%;overflow:hidden}
 body{background:#05080f}
@@ -196,11 +196,11 @@ kbd{font:600 14px var(--m);padding:3px 7px;border-radius:6px;border:1px solid va
 <div id="notes"></div>
 
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=10"></script>
-<script src="assets/sound.js?v=10"></script>
-<script src="assets/content.js?v=10"></script>
-<script src="assets/icons.js?v=10"></script>
-<script src="assets/app.js?v=10"></script>
+<script src="assets/qrcode.min.js?v=11"></script>
+<script src="assets/sound.js?v=11"></script>
+<script src="assets/content.js?v=11"></script>
+<script src="assets/icons.js?v=11"></script>
+<script src="assets/app.js?v=11"></script>
 <script>
 "use strict";
 {
@@ -307,14 +307,14 @@ L.push({id:"codes", note:"Kodi ir tavs paraksts. Tos iedod tikai pēc tam, kad j
   </div>
   <div class="learn rv">${ic("key")}<p>Pastāstīt pieaugušajam ir spēks, ne vājums. Tāpat arī dzīvē.</p></div>`});
 
-L.push({id:"alarms", note:"Trauksmes uznirst automātiski noteiktā laikā. Katrs telefons rāda tikai savu daļu: bez sarunas komandā nevar atrisināt. 1. minūtē pilni punkti, līdz 3. minūtei punkti samazinās, pēc 3 min trauksme beidzas ar 0 XP.", html:`
+L.push({id:"alarms", note:"Trauksmes uznirst automātiski noteiktā laikā. Katrs telefons rāda tikai savu daļu: bez sarunas komandā nevar atrisināt. 20 sekundēs pilni punkti, līdz 1 minūtei punkti samazinās, pēc 1 min uzbrukums izdodas (0 XP). Iesaki komandām sēdēt kopā.", html:`
   ${kick("siren","Pēkšņās trauksmes")}
   <h2 class="rv">Telefons iesauksies. Komanda, sanāciet kopā!</h2>
   <div class="alarmdemo rv">${ROLES.map((r,k)=>`<div class="aphone" style="animation-delay:${k*.15}s"><div class="mono mut" style="font-size:14px">#${r.no} ${r.n}</div><span class="hdic" style="margin:10px auto">${ic(r.i)}</span><b>${"5813"[k]}</b></div>`).join(`<span class="aplus">+</span>`)}<span class="aplus">=</span><div class="acode">5813</div></div>
   <p class="rv mono mut" style="text-align:center;font-size:15px;margin-top:10px">PIEMĒRS · katrai komandai un trauksmei savs kods</p>
   <div class="cols" style="grid-template-columns:1fr 1fr;margin-top:26px;flex:none">
     <div class="box rv"><h3>${ic("lock")} Katram tikai viena daļa</h3><p style="margin:0">Cipars vai norāde. Pareizā secība ir pēc lomu numuriem #1 → #4.</p></div>
-    <div class="box rv"><h3>${ic("clock")} Jo ātrāk, jo labāk</h3><p style="margin:0">Pirmajā <b style="color:var(--li)">1 minūtē</b> pilni punkti, tad punkti samazinās. Pēc <b style="color:var(--red)">3 minūtēm</b> uzbrukums izdodas, un kodu vairs nevar ievadīt.</p></div>
+    <div class="box rv"><h3>${ic("clock")} Jo ātrāk, jo labāk</h3><p style="margin:0">Pirmajās <b style="color:var(--li)">20 sekundēs</b> pilni punkti, tad punkti samazinās. Pēc <b style="color:var(--red)">1 minūtes</b> uzbrukums izdodas, un kodu vairs nevar ievadīt. Sēdiet kopā!</p></div>
   </div>`});
 
 L.push({id:"shield", note:"Fināla misija: katra loma savā specialitātes misijā iegūst atslēgas vārdu. Kopā tie aktivizē vairogu. Ja kādas lomas nav, vārds ir instruktora panelī.", html:`

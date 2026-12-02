@@ -541,7 +541,7 @@ function renderSubmit(){
 // ---------- PĒKŠŅĀS TRAUKSMES ----------
 function sigCode(g,team,day){ return String(hash(CFG.salt+"|SIG|"+(day||today())+"|"+team+"|"+g.id)%10000).padStart(4,"0"); }
 function sigActive(){ if(!S||!S.player) return []; S.sigOn=S.sigOn||{}; S.sig=S.sig||{}; return SIGNALS.filter(g=>S.sigOn[g.id] && !S.sig[g.id]); }
-const SIG_FULL=60, SIG_MAX=180; // pilni punkti 1 min, kodu var ievadīt līdz 3 min
+const SIG_FULL=20, SIG_MAX=60; // pilni punkti 20 s, atvairīt var līdz 1 min
 function sigEl(g){ return Math.floor((Date.now()-S.sigOn[g.id])/1000); }
 function sigLeft(g){ return Math.max(0, SIG_MAX - sigEl(g)); }
 function sigPts(g){ const e=sigEl(g); if(e<=SIG_FULL) return g.pts; if(e>SIG_MAX) return 0; return Math.round(g.pts*(1-0.7*(e-SIG_FULL)/(SIG_MAX-SIG_FULL))); }
