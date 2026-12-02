@@ -69,6 +69,7 @@ tests.html          testa panelis
 assets/content.js   viss saturs: misijas, lomas, komandas, PIN
 assets/app.js       dzinējs
 assets/icons.js     SVG ikonas
+assets/sound.js     skaņu efekti (Web Audio sintēze, bez failiem)
 assets/app.css      dizains
 assets/qrcode.min.js, assets/jsqr.min.js   QR ģenerēšana un skenēšana (MIT)
 ```
@@ -80,4 +81,4 @@ CADET.LV · cadet-tools
 
 ## Atjauninot
 
-Pēc izmaiņām `assets/` failos palielini versijas numuru `?v=` visos trīs HTML failos (piem. `?v=3` → `?v=4`). Tad telefoni noteikti ielādēs jaunos failus, nevis vecos no kešatmiņas.
+Pēc izmaiņām `assets/` failos palielini versijas numuru `?v=` visos trīs HTML failos (piem. `?v=4` → `?v=5`). Tad telefoni noteikti ielādēs jaunos failus, nevis vecos no kešatmiņas.

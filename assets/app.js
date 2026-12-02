@@ -164,8 +164,10 @@ function renderJoin(){
   }
 }
 function joinNext(){ const v=$("#nm").value.trim(); if(v.length<2){ $("#nm").classList.add("shake"); setTimeout(()=>$("#nm").classList.remove("shake"),300); return; } J.name=v; J.step=1; render(); }
+function sndBtn(){ return `<button class="ghost sndbtn" onclick="event.stopPropagation();SFX.toggle();this.innerHTML=ic(SFX.on?'volume':'volumeoff')" aria-label="Skaņa">${ic(SFX.on?"volume":"volumeoff")}</button>`; }
+document.addEventListener("pointerdown",e=>{ const b=e.target.closest("button,.acc,.mis.open"); if(b && !b.classList.contains("sndbtn") && !b.closest(".sw")) SFX.tap(); },true);
 function newPlayer(name,team,role,extra){ return {player:{id:Math.random().toString(36).slice(2,8), name, team, role, extra:extra||[]}, done:{}, frags:{}, codes:{}, cur:null, start:Date.now()}; }
-function joinDone(){ S=newPlayer(J.name,J.team,J.role,J.extra||[]); save(); go("hub"); }
+function joinDone(){ S=newPlayer(J.name,J.team,J.role,J.extra||[]); save(); SFX.join(); go("hub"); }
 function extraPicker(extra,who){
   const prim = who==="J" ? J.role : S.player.role;
   return `<div class="card" style="margin-top:14px"><div class="row" style="gap:8px"><span class="hdic">${ic("users")}</span><b>Komandā mazāk par 4 cilvēkiem?</b></div>
@@ -193,7 +195,7 @@ function hud(){
   const t=teamOf(S.player.team);
   return `<div class="hud"><div class="av">${avatarSVG(ri,36)}</div>
     <div class="sp"><div class="row small" style="gap:6px"><b>${esc(S.player.name)}</b>${teamBadge(t,18)}<span class="mut">${t.n}</span><span class="sp"></span><span class="pts">${x} XP</span></div>
-    <div class="xpbar" style="margin-top:5px"><i style="width:${pct}%"></i></div></div>${sigActive().map(g=>`<button class="alarmbtn" onclick="openSignal('${g.id}')" aria-label="Trauksme">${ic("siren")}</button>`).join("")}</div>`;
+    <div class="xpbar" style="margin-top:5px"><i style="width:${pct}%"></i></div></div>${sndBtn()}${sigActive().map(g=>`<button class="alarmbtn" onclick="openSignal('${g.id}')" aria-label="Trauksme">${ic("siren")}</button>`).join("")}</div>`;
 }
 function missionState(i){
   const m=MISSIONS[i];
@@ -287,7 +289,7 @@ function renderStep(st){
       <div class="head">${esc(st.head)}</div><div>${esc(st.body)}</div>
       <div class="img">${ic(st.img)}<small>attēls</small></div>
       <div class="stats row" style="gap:6px">${ic("repeat")} ${esc(st.shares)}</div>
-      <div class="tools">${Object.keys(tl).map(k=>`<button class="${A.tools[k]?"used":""}" onclick="A.tools.${k}=1;rer()">${ic(tl[k][0])} ${tl[k][1]}</button>`).join("")}</div>
+      <div class="tools">${Object.keys(tl).map(k=>`<button class="${A.tools[k]?"used":""}" onclick="A.tools.${k}=1;SFX.reveal();rer()">${ic(tl[k][0])} ${tl[k][1]}</button>`).join("")}</div>
       ${Object.keys(tl).filter(k=>A.tools[k]).map(k=>`<div class="reveal"><b>${tl[k][1]}</b> ${st.tools[k]}</div>`).join("")}
     </div>
     <div class="card"><label style="margin-top:0">Tavs vērtējums</label>
@@ -314,7 +316,7 @@ function renderStep(st){
     if(!A.tg) A.tg = st.start.slice();
     return `<div class="card"><span class="tag">${ic("sliders")} Privātuma iestatījumi</span><h3 style="margin:10px 0 4px">${st.title}</h3><p class="mut small">${st.intro}</p>
       ${st.items.map((it,i)=>`<div class="tog"><div class="sp"><div>${it.t}</div>${A.checked?`<div class="small" style="color:${A.tg[i]===it.want?"var(--li)":"var(--amb)"}">${A.tg[i]===it.want?"Pareizi:":(it.want?"Jāieslēdz:":"Jāizslēdz:")} ${it.why}</div>`:""}</div>
-        <button class="sw ${A.tg[i]?"on":""}" onclick="if(!A.checked){A.tg[${i}]=!A.tg[${i}];rer()}" aria-label="pārslēgt"></button></div>`).join("")}
+        <button class="sw ${A.tg[i]?"on":""}" onclick="if(!A.checked){A.tg[${i}]=!A.tg[${i}];SFX.toggleSw(A.tg[${i}]);rer()}" aria-label="pārslēgt"></button></div>`).join("")}
       ${A.checked?fb(A.got>=A.max*0.99,"Labi iestatījumi ir tavs pirmais vairogs.",A.got,A.max):""}</div>`;
   }
   case "bots": {
@@ -404,17 +406,18 @@ function checkStep(){
       let g=0; A.ch.forEach(i=>{ g+= st.chips[i].g?1:-1; }); got=Math.max(0,g)*st.pts; break; }
     case "code": {
       const v=(($("#code")||{}).value||A.code||"").trim(); A.code=v;
-      if(v!==codeFor(st.id)){ const el=$("#code"); if(el){ el.classList.add("shake"); setTimeout(()=>el.classList.remove("shake"),300); } vib([60,40,60]); toast("Nepareizs kods"); return false; }
+      if(v!==codeFor(st.id)){ const el=$("#code"); if(el){ el.classList.add("shake"); setTimeout(()=>el.classList.remove("shake"),300); } vib([60,40,60]); SFX.wrong(); toast("Nepareizs kods"); return false; }
       got=max; S.codes=S.codes||{}; S.codes[st.id]=1; vib(80); break; }
     case "final": {
       const target = ROLES.map(r=>norm(r.frag)).join("|");
       const entered = A.w.map(norm).join("|");
-      if(entered!==target){ toast("Atslēgas nesakrīt"); vib([60,40,60]); document.querySelectorAll("#step input").forEach(e=>{e.classList.add("shake");setTimeout(()=>e.classList.remove("shake"),300)}); return false; }
+      if(entered!==target){ toast("Atslēgas nesakrīt"); vib([60,40,60]); SFX.wrong(); document.querySelectorAll("#step input").forEach(e=>{e.classList.add("shake");setTimeout(()=>e.classList.remove("shake"),300)}); return false; }
       got=max; vib([80,50,160]); break; }
   }
   got = Math.round(got*mul); max=Math.round(max*mul);
   A.checked=true; A.got=got; A.max=max;
   S.cur.res[S.cur.idx]=[got,max]; save();
+  if(st.type==="code") SFX.code(); else if(st.type==="final") SFX.shield(); else if(got>=max*0.99) SFX.correct(); else if(got>0) SFX.partial(); else SFX.wrong();
   rer();
   if(got>0) toast("+"+got+" XP"+(mul>1?" · specialitāte":""));
   return true;
@@ -436,6 +439,7 @@ function finishMission(){
   if(m.role && hasRole(m.role) && score>=max*0.5){ const r=roleOf(m.role); S.frags[r.id]=r.frag; newFrag=r; }
   S.cur=null; save();
   const after=rankIdx(xp());
+  SFX.mission(); if(newFrag) setTimeout(()=>SFX.key(),650);
   go("result",{m, score, max, newFrag, lvUp: after>before ? after : null});
 }
 function renderResult(){
@@ -453,7 +457,7 @@ function renderResult(){
   if(lvUp!==null) setTimeout(()=>levelUp(lvUp),500);
 }
 function levelUp(i){
-  const r=RANKS[i]; vib([60,40,60,40,200]);
+  const r=RANKS[i]; vib([60,40,60,40,200]); SFX.levelUp();
   const d=document.createElement("div"); d.className="modal";
   d.innerHTML=`<div class="box"><div style="position:relative;display:inline-block"><div class="burst"></div>${avatarSVG(i,200)}</div>
     <div class="tag" style="margin-top:10px">${ic("sparkles")} Jauns līmenis</div><h1 style="margin:10px 0;font-size:34px">${r.n}</h1>
@@ -492,7 +496,7 @@ function fireSignal(id){
   S.sigOn=S.sigOn||{}; S.sig=S.sig||{};
   if(S.sig[id]) return;
   if(!S.sigOn[id]) S.sigOn[id]=Date.now();
-  save(); vib([300,120,300,120,300]); openSignal(id); refreshHud();
+  save(); vib([300,120,300,120,300]); SFX.alarm(); openSignal(id); refreshHud();
 }
 function checkSignals(){
   if(TEST||!S||!S.player) return;
@@ -540,13 +544,13 @@ function submitSignal(g,d,force){
   let ok;
   if(g.type==="digits"){ const v=force!==undefined?force:((d&&d.querySelector("#sigin").value)||"").trim(); ok = v===sigCode(g,S.player.team); }
   else { const v=force!==undefined?force:SG.sel; if(v===null||v===undefined){ toast("Izvēlies kontu"); return false; } ok = v===g.ok; }
-  if(!ok){ SG.wrong=(SG.wrong||0)+1; vib([60,40,60]); toast("Nepareizi. Sarunājieties vēlreiz!"); if(d){ const b=d.querySelector(".box"); b.classList.add("shake"); setTimeout(()=>b.classList.remove("shake"),300); } return false; }
+  if(!ok){ SG.wrong=(SG.wrong||0)+1; vib([60,40,60]); SFX.wrong(); toast("Nepareizi. Sarunājieties vēlreiz!"); if(d){ const b=d.querySelector(".box"); b.classList.add("shake"); setTimeout(()=>b.classList.remove("shake"),300); } return false; }
   let got = sigLeft(g)>0 ? g.pts : Math.round(g.pts/2);
   got = Math.max(5, got - 5*(SG.wrong||0));
   const before=rankIdx(xp());
   S.sig[g.id]={got}; save(); SG={};
   if(d) d.remove();
-  vib([80,50,160]); toast("Trauksme novērsta! +"+got+" XP");
+  vib([80,50,160]); SFX.shield(); toast("Trauksme novērsta! +"+got+" XP");
   refreshHud();
   const after=rankIdx(xp()); if(after>before) setTimeout(()=>levelUp(after),400);
   return true;
@@ -619,7 +623,7 @@ function renderInstr(){
       ${SIGNALS.map(g=>`<tr><td class="mono">${g.at}</td><td><span class="row" style="gap:8px;color:var(--red)">${ic("siren")}<b>Trauksme: ${g.title}</b></span><span class="small mut">Uznirst visiem telefonos, komandai jāsarunājas</span></td><td class="small">Ja komandā trūkst lomas, iedod trūkstošo daļu (cilne “Kodi”)</td></tr>`).join("")}
       <tr><td class="mono">78–80</td><td>QR skenēšana, komandu reitings uz projektora, kļūdu apskats</td><td class="small">Cilnes “Komandas” un “Rezultāti”</td></tr></table></div>`;
   }
-  app.innerHTML=`<div class="row"><div><span class="tag">Instruktora panelis</span><h2 style="margin-top:8px">${logo()} · štābs</h2></div><span class="sp"></span><button class="ghost" onclick="stopScan();I.ok=false;render()">${ic("logout")} Iziet</button></div>
+  app.innerHTML=`<div class="row"><div><span class="tag">Instruktora panelis</span><h2 style="margin-top:8px">${logo()} · štābs</h2></div><span class="sp"></span>${sndBtn()}<button class="ghost" onclick="stopScan();I.ok=false;render()">${ic("logout")} Iziet</button></div>
     <div class="ins-tabs">${tabs.map(([k,i,n])=>`<button class="${I.tab===k?"sel":""}" onclick="stopScan();I.tab='${k}';render()">${ic(i)} ${n}</button>`).join("")}</div>${body}`;
 }
 function pinGo(){ if($("#pin").value===CFG.instrPin){ I.ok=true; try{sessionStorage.setItem("kn.instr","1")}catch(e){} render(); } else { toast("Nepareizs PIN"); } }
@@ -639,7 +643,7 @@ async function startScan(){
   const tick=()=>{ if(!I.stream) return;
     if(v.readyState===v.HAVE_ENOUGH_DATA){ c.width=v.videoWidth; c.height=v.videoHeight; ctx.drawImage(v,0,0); const img=ctx.getImageData(0,0,c.width,c.height);
       const r=jsQR(img.data,img.width,img.height,{inversionAttempts:"dontInvert"});
-      if(r && r.data && r.data!==last){ last=r.data; try{ const o=addResult(r.data); vib(120); toast(o.n+" · "+o.x+" XP"); const ls=$("#lastscans"); if(ls) ls.innerHTML=`<div class="small row" style="gap:6px">${ic("check")} ${esc(o.n)} (${teamOf(o.t).n}) · ${o.x} XP</div>`+ls.innerHTML; }catch(e){ msg.textContent=e.message; } } }
+      if(r && r.data && r.data!==last){ last=r.data; try{ const o=addResult(r.data); vib(120); SFX.beep(); toast(o.n+" · "+o.x+" XP"); const ls=$("#lastscans"); if(ls) ls.innerHTML=`<div class="small row" style="gap:6px">${ic("check")} ${esc(o.n)} (${teamOf(o.t).n}) · ${o.x} XP</div>`+ls.innerHTML; }catch(e){ msg.textContent=e.message; } } }
     requestAnimationFrame(tick); };
   tick(); msg.textContent="Skenē…";
 }
