@@ -329,3 +329,10 @@ video{width:100%;border-radius:14px;background:#000}
 .mform{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mform #mn{grid-column:1/-1}
 .mform select,.mform input{font-size:16px;padding:11px 12px}
+
+.scanok .cd{margin-top:10px;width:80%;font-size:15px;color:#fff}
+.scanok .cd b{font:700 22px var(--m)}
+.cdbar{height:6px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:6px}
+.cdbar i{display:block;height:100%;width:100%;background:currentColor;opacity:.85;border-radius:9px}
+.scanok.ok .cdbar i{background:var(--li)}.scanok.up .cdbar i{background:var(--cy)}.scanok.dup .cdbar i{background:var(--amb)}.scanok.err .cdbar i{background:var(--red)}
+.scanok.ready{background:rgba(6,30,40,.6);color:var(--cy)}

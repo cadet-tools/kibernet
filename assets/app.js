@@ -664,6 +664,7 @@ function addResult(str){
   d.players[o.i]=o; iSave(d); return o;
 }
 // kopīga apstrāde kamerai un manuālajai ievadei
+const SCAN_PAUSE=3000; // ms starp skenēšanām
 function handleScan(str){
   let o; try{ o=addResult(str); }catch(e){ SFX.wrong(); scanShow("err",{n:e.message}); return null; }
   const t=teamOf(o.t), who=`${esc(o.n)} · ${t.n}`;
@@ -695,8 +696,15 @@ function scanShow(st,o){
   const t=o.t?teamOf(o.t):null;
   const m={new:["checkcircle","ok","Noskenēts!"],update:["refresh","up","Rezultāts atjaunots"],dup:["alert","dup","Jau noskenēts"],old:["alert","dup","Vecāks rezultāts"],err:["xcircle","err","Nav KIBERNET kods"]}[st];
   el.className="scanok on "+m[1];
-  el.innerHTML=`${ic(m[0])}<b>${m[2]}</b>${o.n&&st!=="err"?`<div class="row" style="gap:8px;justify-content:center">${t?teamBadge(t,26):""}<span>${esc(o.n)}</span></div><div class="mono">${o.x} XP${st==="update"&&o._dx?` (${o._dx>0?"+":""}${o._dx})`:""}</div>`:""}${st==="dup"?`<small>Šis QR jau ir saglabāts, otrreiz neskaita</small>`:""}`;
-  clearTimeout(I.okT); I.okT=setTimeout(()=>{ el.className="scanok"; },2000);
+  el.innerHTML=`${ic(m[0])}<b>${m[2]}</b>${o.n&&st!=="err"?`<div class="row" style="gap:8px;justify-content:center">${t?teamBadge(t,26):""}<span>${esc(o.n)}</span></div><div class="mono">${o.x} XP${st==="update"&&o._dx?` (${o._dx>0?"+":""}${o._dx})`:""}</div>`:""}${st==="dup"?`<small>Šis QR jau ir saglabāts, otrreiz neskaita</small>`:""}
+    <div class="cd"><div>Nākamo varēs skenēt pēc <b id="cdn">${Math.ceil(SCAN_PAUSE/1000)}</b> s</div><div class="cdbar"><i id="cdb"></i></div></div>`;
+  const end=Date.now()+SCAN_PAUSE; I.pause=end;
+  clearInterval(I.cdT); clearTimeout(I.okT);
+  I.cdT=setInterval(()=>{ const left=end-Date.now(); const n=$("#cdn"), b=$("#cdb");
+    if(left<=0){ clearInterval(I.cdT);
+      el.className="scanok on ready"; el.innerHTML=`${ic("scan")}<b>Gatavs!</b><small>Rādi nākamo QR</small>`;
+      I.okT=setTimeout(()=>{ el.className="scanok"; },900); return; }
+    if(n) n.textContent=Math.ceil(left/1000); if(b) b.style.width=(left/SCAN_PAUSE*100)+"%"; },100);
 }
 function playerUrl(){ return location.href.split("#")[0].split("?")[0].replace(/[^/]*$/,""); }
 function renderInstr(){
@@ -799,7 +807,8 @@ async function startScan(){
   const tick=()=>{ if(!I.stream) return;
     if(v.readyState===v.HAVE_ENOUGH_DATA){ c.width=v.videoWidth; c.height=v.videoHeight; ctx.drawImage(v,0,0); const img=ctx.getImageData(0,0,c.width,c.height);
       const r=jsQR(img.data,img.width,img.height,{inversionAttempts:"dontInvert"});
-      if(r && r.data && r.data!==last && Date.now()>(I.pause||0)){ last=r.data; I.pause=Date.now()+2000; handleScan(r.data); } }
+      if(!r && Date.now()>(I.pause||0)+1500) last="";
+      if(r && r.data && r.data!==last && Date.now()>(I.pause||0)){ last=r.data; I.pause=Date.now()+SCAN_PAUSE; handleScan(r.data); } }
     requestAnimationFrame(tick); };
   tick(); msg.textContent="Skenē…";
 }
