@@ -12,7 +12,7 @@ Jaunsargi savos telefonos iziet 8 misijas, iegūst XP un uzlabo savu tēlu “Sa
 |---|---|---|
 | `index.html` | Dalībnieks (jaunsargs) | https://cadet-tools.github.io/kibernet/ |
 | `instruktors.html` | Instruktors: kodi, pievienošanās QR, skeneris, komandu reitings, rezultāti, plāns | https://cadet-tools.github.io/kibernet/instruktors.html |
-| `tests.html` | Testēšana: visas 4 lomas vienlaikus, soļu/misiju automātiska izpilde, pāreja uz jebkuru misiju | https://cadet-tools.github.io/kibernet/tests.html |
+| `tests.html` | Testēšana: visas lomas vienlaikus (4 vai 3 dalībnieku komanda), soļu/misiju automātiska izpilde, pāreja uz jebkuru misiju, trauksmju izsaukšana | https://cadet-tools.github.io/kibernet/tests.html |
 
 Instruktora PIN pēc noklusējuma ir **1918**. To maina failā `assets/content.js` (`CFG.instrPin`).
 
@@ -25,7 +25,21 @@ Instruktora PIN pēc noklusējuma ir **1918**. To maina failā `assets/content.j
 | 3 | Botu mednieks | 4. Botu medības | ATMASKO |
 | 4 | Moderators | 5. Komentāru sargs | CIENI |
 
-Savā specialitātē loma saņem +25% XP un (ar ≥50%) atslēgas vārdu.
+Savā specialitātē loma saņem +25% XP, papildu **lomas uzdevumu**, ko redz tikai šī loma, un (ar ≥50%) atslēgas vārdu.
+
+**Komandā mazāk par 4?** Pievienojoties (vai vēlāk, ar pogu “+” pie lomas) dalībnieks var paņemt **papildlomu**. Tad viņš saņem arī tās uzdevumus, atslēgas vārdu un trauksmju daļas, un komanda var spēlēt pat 2–3 cilvēkos. Komandās ar 5+ dalībniekiem lomas var dublēt.
+
+## Pēkšņās trauksmes
+
+Noteiktā minūtē (skaitot no pievienošanās) visiem telefonos uznirst trauksme. Katrs redz **tikai savu daļu** atbilstoši lomai, tāpēc atrisināt var tikai komandā sarunājoties:
+
+| Min | Trauksme | Kas jādara |
+|---|---|---|
+| 20 | Konta uzlaušana! | Katrs redz vienu 2FA koda ciparu, jāsaliek 4 cipari pēc lomu secības #1–#4 |
+| 44 | Botu uzbrukums! | Tas pats ar citu, komandai unikālu kodu |
+| 62 | Viltus ziņa izplatās! | Katrs redz vienu norādi, kopā jānosaka, kurš konts izplata viltus ziņu |
+
+Pilni punkti, ja atrisina 5 min laikā, vēlāk puse. Instruktora panelī (cilne “Kodi”) ir visu komandu trauksmju kodi, ja kādā komandā trūkst lomas. Testa panelī trauksmes var izsaukt ar pogām S1–S3.
 
 ## Misijas un laiks (80 min)
 

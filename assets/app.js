@@ -37,7 +37,10 @@ function stepMax(st){
     default: return 0;
   }
 }
-function missionMax(m){ return m.steps.reduce((a,s)=>a+stepMax(s),0); }
+function missionMax(m){ return m.steps.filter(s=>!s.only).reduce((a,s)=>a+stepMax(s),0); }
+function myRoles(){ return S&&S.player ? [S.player.role, ...(S.player.extra||[])] : []; }
+function hasRole(id){ return myRoles().includes(id); }
+function stepsFor(m){ const rs=myRoles(); return m.steps.filter(s=>!s.only||rs.includes(s.only)); }
 function toast(t){ document.querySelectorAll(".toast").forEach(x=>x.remove()); const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),1600); }
 function vib(p){ try{ navigator.vibrate&&navigator.vibrate(p) }catch(e){} }
 function ask(msg,yes,cb){
@@ -53,7 +56,7 @@ function logo(size){ return `<span style="font-weight:700;letter-spacing:-.01em$
 // ---------- STATE ----------
 let S = store(KEY) || null;
 function save(){ store(KEY,S); }
-function xp(){ let x=0; if(S) for(const k in (S.done||{})) x+=S.done[k].score; return x; }
+function xp(){ let x=0; if(S){ for(const k in (S.done||{})) x+=S.done[k].score; for(const k in (S.sig||{})) x+=S.sig[k].got; } return x; }
 function rankIdx(x){ let i=0; RANKS.forEach((r,j)=>{ if(x>=r.xp) i=j; }); return i; }
 
 // ---------- AVATAR ----------
@@ -61,26 +64,54 @@ function avatarSVG(level, size){
   const lv = "l"+(level+1);
   return `<svg class="avatar ${lv}" viewBox="0 0 200 220" ${size?`style="width:${size}px;height:${Math.round(size*1.1)}px"`:""} aria-label="Sargs">
   <defs>
-    <radialGradient id="ag" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="currentColor" stop-opacity=".45"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
-    <linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3b63"/><stop offset="1" stop-color="#121c33"/></linearGradient>
+    <radialGradient id="kn-aura" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="currentColor" stop-opacity=".42"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+    <radialGradient id="kn-body" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#3a4f80"/><stop offset=".55" stop-color="#1c2a4a"/><stop offset="1" stop-color="#0e1730"/></radialGradient>
+    <linearGradient id="kn-face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1830"/><stop offset="1" stop-color="#060c1a"/></linearGradient>
+    <linearGradient id="kn-fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#b6ff3b"/><stop offset="1" stop-color="#b6ff3b" stop-opacity="0"/></linearGradient>
   </defs>
-  <g class="p v5"><circle class="aura" cx="100" cy="115" r="98" fill="url(#ag)"/></g>
-  <g class="p v5"><path d="M58 112 Q40 170 52 208 L148 208 Q160 170 142 112 Z" fill="currentColor" opacity=".35"/></g>
-  <rect x="62" y="110" width="76" height="80" rx="22" fill="url(#bg1)" stroke="currentColor" stroke-width="2.5"/>
-  <rect x="80" y="188" width="14" height="22" rx="5" fill="#1a2744" stroke="currentColor" stroke-width="2"/>
-  <rect x="106" y="188" width="14" height="22" rx="5" fill="#1a2744" stroke="currentColor" stroke-width="2"/>
-  <rect x="46" y="118" width="16" height="50" rx="8" fill="#1a2744" stroke="currentColor" stroke-width="2"/>
-  <rect x="138" y="118" width="16" height="50" rx="8" fill="#1a2744" stroke="currentColor" stroke-width="2"/>
-  <rect x="58" y="40" width="84" height="70" rx="26" fill="url(#bg1)" stroke="currentColor" stroke-width="2.5"/>
-  <circle cx="84" cy="76" r="7" fill="currentColor" class="blink"/><circle cx="116" cy="76" r="7" fill="currentColor" class="blink"/>
-  <path d="M88 94 Q100 101 112 94" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <g class="p v2"><rect x="64" y="64" width="72" height="24" rx="12" fill="currentColor" opacity=".22" stroke="currentColor" stroke-width="2"/><rect x="70" y="70" width="22" height="4" rx="2" fill="#fff" opacity=".7"/></g>
-  <g class="p v3"><line x1="100" y1="40" x2="100" y2="18" stroke="currentColor" stroke-width="3"/><circle cx="100" cy="14" r="6" fill="#b6ff3b" class="blink"/>
-    <path d="M100 126 L118 132 L116 152 Q100 164 100 164 Q100 164 84 152 L82 132 Z" fill="currentColor" opacity=".9"/><path d="M93 145 l5 5 l10 -11" stroke="#071006" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
-  <g class="p v4"><path d="M44 120 Q54 104 72 110 L66 128 Z" fill="currentColor"/><path d="M156 120 Q146 104 128 110 L134 128 Z" fill="currentColor"/>
-    <path d="M160 138 L186 146 L183 176 Q172 192 160 196 Q148 192 137 176 L134 146 Z" fill="#0f1a30" stroke="#b6ff3b" stroke-width="3"/><path d="M160 152 v30 M148 166 h24" stroke="#b6ff3b" stroke-width="3"/></g>
-  <g class="p v6"><g class="orbit"><circle cx="100" cy="0" r="5" fill="#b6ff3b"/><circle cx="170" cy="70" r="4" fill="currentColor"/><circle cx="30" cy="70" r="4" fill="#fff"/><circle cx="100" cy="140" r="3" fill="#b6ff3b" opacity=".6"/></g>
-    <path d="M76 40 L84 24 L92 36 L100 20 L108 36 L116 24 L124 40 Z" fill="#ffd23f"/></g>
+  <!-- L5 aura -->
+  <g class="p v5"><circle class="aura" cx="100" cy="100" r="96" fill="url(#kn-aura)"/></g>
+  <ellipse class="shad" cx="100" cy="206" rx="38" ry="6" fill="#000"/>
+  <g class="bob">
+    <!-- L5 apmetnis -->
+    <g class="p v5"><path class="cape" d="M62 104 C48 140 44 168 50 192 C70 184 84 196 100 188 C116 196 130 184 150 192 C156 168 152 140 138 104 Z" fill="currentColor" opacity=".32"/></g>
+    <!-- dzinējs + liesma -->
+    <ellipse cx="100" cy="174" rx="20" ry="7" fill="#0b1426" stroke="currentColor" stroke-width="2"/>
+    <path class="flame" d="M90 177 Q100 196 110 177 Z" fill="url(#kn-fl)" opacity=".8"/>
+    <g class="p v5"><path class="flame" d="M84 178 Q100 214 116 178 Z" fill="url(#kn-fl)"/></g>
+    <!-- kreisā roka (māj) -->
+    <g class="wave"><path d="M46 112 C30 104 24 88 30 80" stroke="currentColor" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M46 112 C30 104 24 88 30 80" stroke="#1c2a4a" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="29" cy="77" r="8" fill="#22335a" stroke="currentColor" stroke-width="2.5"/></g>
+    <!-- labā roka -->
+    <g class="hold"><path d="M154 112 C166 124 168 138 162 148" stroke="currentColor" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M154 112 C166 124 168 138 162 148" stroke="#1c2a4a" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="161" cy="151" r="8" fill="#22335a" stroke="currentColor" stroke-width="2.5"/>
+      <!-- L4 vairogs rokā -->
+      <g class="p v4"><path d="M162 128 L188 136 L185 164 Q175 180 162 184 Q149 180 139 164 L136 136 Z" fill="#0f1a30" stroke="#b6ff3b" stroke-width="3" stroke-linejoin="round"/><path d="M152 156 l7 7 l13 -15" stroke="#b6ff3b" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </g>
+    <!-- L3 antena -->
+    <g class="p v3"><g class="ant"><path d="M128 40 C132 28 140 20 148 17" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/><circle class="orb" cx="150" cy="16" r="6.5" fill="#b6ff3b"/><circle cx="150" cy="16" r="11" fill="#b6ff3b" opacity=".18" class="orb"/></g></g>
+    <!-- ķermenis -->
+    <path d="M100 32 C146 32 162 64 160 100 C158 136 146 170 100 174 C54 170 42 136 40 100 C38 64 54 32 100 32 Z" fill="url(#kn-body)" stroke="currentColor" stroke-width="3"/>
+    <path d="M70 44 C80 37 92 35 102 35" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <!-- L4 plecu bruņas -->
+    <g class="p v4"><path d="M42 98 C42 82 52 72 64 70 C60 80 58 92 60 104 Z" fill="currentColor" opacity=".9"/><path d="M158 98 C158 82 148 72 136 70 C140 80 142 92 140 104 Z" fill="currentColor" opacity=".9"/></g>
+    <!-- vēders -->
+    <ellipse cx="100" cy="142" rx="30" ry="22" fill="currentColor" opacity=".1"/>
+    <!-- L3 emblēma -->
+    <g class="p v3"><path d="M100 128 L114 133 L113 147 Q100 157 100 157 Q100 157 87 147 L86 133 Z" fill="currentColor"/><path d="M94 142 l4 4 l8 -9" stroke="#071006" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <!-- seja -->
+    <path d="M60 74 Q100 56 140 74 Q148 100 134 116 Q100 128 66 116 Q52 100 60 74 Z" fill="url(#kn-face)" stroke="currentColor" stroke-opacity=".55" stroke-width="2"/>
+    <g class="pupils">
+      <g class="eye"><ellipse cx="83" cy="92" rx="9" ry="12" fill="currentColor"/><circle cx="86" cy="87" r="3.4" fill="#fff"/><circle cx="80" cy="97" r="1.6" fill="#fff" opacity=".7"/></g>
+      <g class="eye"><ellipse cx="117" cy="92" rx="9" ry="12" fill="currentColor"/><circle cx="120" cy="87" r="3.4" fill="#fff"/><circle cx="114" cy="97" r="1.6" fill="#fff" opacity=".7"/></g>
+    </g>
+    <ellipse cx="70" cy="108" rx="7" ry="4" fill="#ff6b9a" opacity=".38"/><ellipse cx="130" cy="108" rx="7" ry="4" fill="#ff6b9a" opacity=".38"/>
+    <path d="M93 109 Q100 115 107 109" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- L2 vizieris -->
+    <g class="p v2"><path d="M58 82 Q100 64 142 82 L139 102 Q100 90 61 102 Z" fill="#3ef0ff" fill-opacity=".22" stroke="#3ef0ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M68 84 Q82 77 96 75" stroke="#fff" stroke-opacity=".85" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M110 76 Q120 77 130 81" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="141" cy="92" r="3" fill="#3ef0ff"/><circle cx="59" cy="92" r="3" fill="#3ef0ff"/></g>
+    <!-- L6 kronis -->
+    <g class="p v6"><path d="M78 36 L82 18 L91 28 L100 12 L109 28 L118 18 L122 36 Q100 30 78 36 Z" fill="#ffd23f" stroke="#ffb020" stroke-width="1.5" stroke-linejoin="round"/><circle cx="100" cy="24" r="3" fill="#ff4fa3"/></g>
+  </g>
+  <!-- L6 orbīta -->
+  <g class="p v6"><g class="orbit"><circle cx="100" cy="2" r="5" fill="#b6ff3b"/><circle cx="188" cy="96" r="4" fill="currentColor"/><circle cx="12" cy="96" r="4" fill="#fff"/><circle cx="160" cy="166" r="3" fill="#b6ff3b" opacity=".7"/></g></g>
   </svg>`;
 }
 
@@ -127,13 +158,33 @@ function renderJoin(){
     app.innerHTML = `
     <span class="tag">Solis 3/3</span><h2 style="margin:10px 0">Tava loma komandā</h2>
     <p class="mut small">Sadaliet lomas komandā tā, lai katra būtu vismaz vienam. Katra loma iegūst <b>atslēgas vārdu</b>, kas vajadzīgs fināla operācijai, un +25% XP savā speciālajā misijā.</p>
-    <div class="rolesel">${ROLES.map(r=>`<button class="${J.role===r.id?"sel":""}" onclick="J.role='${r.id}';render()"><span class="e">${ic(r.i)}</span><span><b>${r.n}</b><br><span class="small mut">${r.d}</span></span></button>`).join("")}</div>
+    <div class="rolesel">${ROLES.map(r=>`<button class="${J.role===r.id?"sel":""}" onclick="J.role='${r.id}';J.extra=(J.extra||[]).filter(x=>x!=='${r.id}');render()"><span class="e">${ic(r.i)}</span><span><b>${r.n}</b><br><span class="small mut">${r.d}</span></span></button>`).join("")}</div>
+    ${J.role?extraPicker(J.extra||[],"J"):""}
     <div class="bottom"><div class="in row"><button class="ghost" onclick="J.step=1;render()">${ic("left")}</button><button class="full sp li" ${J.role?"":"disabled"} onclick="joinDone()">Sākt operāciju ${ic("rocket")}</button></div></div>`;
   }
 }
 function joinNext(){ const v=$("#nm").value.trim(); if(v.length<2){ $("#nm").classList.add("shake"); setTimeout(()=>$("#nm").classList.remove("shake"),300); return; } J.name=v; J.step=1; render(); }
-function newPlayer(name,team,role){ return {player:{id:Math.random().toString(36).slice(2,8), name, team, role}, done:{}, frags:{}, codes:{}, cur:null, start:Date.now()}; }
-function joinDone(){ S=newPlayer(J.name,J.team,J.role); save(); go("hub"); }
+function newPlayer(name,team,role,extra){ return {player:{id:Math.random().toString(36).slice(2,8), name, team, role, extra:extra||[]}, done:{}, frags:{}, codes:{}, cur:null, start:Date.now()}; }
+function joinDone(){ S=newPlayer(J.name,J.team,J.role,J.extra||[]); save(); go("hub"); }
+function extraPicker(extra,who){
+  const prim = who==="J" ? J.role : S.player.role;
+  return `<div class="card" style="margin-top:14px"><div class="row" style="gap:8px"><span class="hdic">${ic("users")}</span><b>Komandā mazāk par 4 cilvēkiem?</b></div>
+    <p class="small mut">Ja kādai lomai nav cilvēka, kāds paņem to kā <b>papildlomu</b>: saņem tās uzdevumus, atslēgas vārdu un trauksmju daļas.</p>
+    <div class="chips">${ROLES.filter(r=>r.id!==prim).map(r=>`<button class="chip row ${extra.includes(r.id)?"sel":""}" style="gap:6px" onclick="toggleExtra('${who}','${r.id}')">${ic(extra.includes(r.id)?"checksquare":"square")} ${ic(r.i)} ${r.n}</button>`).join("")}</div></div>`;
+}
+function toggleExtra(who,id){
+  if(who==="J"){ J.extra=J.extra||[]; J.extra = J.extra.includes(id)?J.extra.filter(x=>x!==id):[...J.extra,id]; render(); return; }
+  const e=S.player.extra||[]; S.player.extra = e.includes(id)?e.filter(x=>x!==id):[...e,id];
+  const m=MISSIONS.find(m=>m.role===id);
+  if(S.player.extra.includes(id) && m && S.done[m.id]) toast("Šī misija jau izpildīta: atslēgas vārdu pajautā instruktoram");
+  save(); openRoles();
+}
+function openRoles(){
+  document.querySelectorAll(".modal.roles").forEach(x=>x.remove());
+  const d=document.createElement("div"); d.className="modal roles";
+  d.innerHTML=`<div class="box" style="text-align:left">${extraPicker(S.player.extra||[],"S")}<button class="full li" onclick="this.closest('.modal').remove();render()">Gatavs</button></div>`;
+  document.body.appendChild(d);
+}
 
 // ---------- HUB ----------
 function hud(){
@@ -142,7 +193,7 @@ function hud(){
   const t=teamOf(S.player.team);
   return `<div class="hud"><div class="av">${avatarSVG(ri,36)}</div>
     <div class="sp"><div class="row small" style="gap:6px"><b>${esc(S.player.name)}</b>${teamBadge(t,18)}<span class="mut">${t.n}</span><span class="sp"></span><span class="pts">${x} XP</span></div>
-    <div class="xpbar" style="margin-top:5px"><i style="width:${pct}%"></i></div></div></div>`;
+    <div class="xpbar" style="margin-top:5px"><i style="width:${pct}%"></i></div></div>${sigActive().map(g=>`<button class="alarmbtn" onclick="openSignal('${g.id}')" aria-label="Trauksme">${ic("siren")}</button>`).join("")}</div>`;
 }
 function missionState(i){
   const m=MISSIONS[i];
@@ -158,17 +209,18 @@ function renderHub(){
   const allDone = MISSIONS.every(m=>S.done[m.id]);
   app.innerHTML = hud() + `
   <div class="card glow" style="text-align:center;overflow:hidden">
-    <div class="row"><span class="badge role">${ic(ro.i)} ${ro.n}</span><span class="sp"></span><span class="timer">${ic("clock")} ${el} / ${CFG.lessonMin} min</span></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${myRoles().map((id,k)=>`<span class="badge role" ${k?'style="opacity:.75"':""}>${ic(roleOf(id).i)} ${roleOf(id).n}${k?" +":""}</span>`).join("")}<button class="ghost" style="padding:4px 8px;font-size:12px" onclick="openRoles()" aria-label="Papildlomas">${ic("users")} +</button><span class="sp"></span><span class="timer">${ic("clock")} ${el} / ${CFG.lessonMin} min</span></div>
     <div class="avwrap">${avatarSVG(ri)}</div>
     <div class="rank">${r.n}</div>
     <div class="small mut" style="margin-top:4px">${nx?`Līdz <b style="color:var(--tx)">${nx.n}</b>: ${nx.xp-x} XP · atbloķēs: ${nx.u}`:"Maksimālais līmenis sasniegts!"}</div>
   </div>
+  ${sigActive().map(g=>`<div class="card alarmcard" onclick="openSignal('${g.id}')"><div class="row"><span class="hdic red">${ic(g.i)}</span><div class="sp"><span class="tag red">${ic("siren")} Trauksme</span><div style="font-weight:700;margin-top:4px">${g.title}</div><div class="small mut">Komanda jāsapulcina! Pieskaries, lai atvērtu.</div></div>${ic("right")}</div></div>`).join("")}
   ${Object.keys(S.frags).length?`<div class="card"><div class="row"><span class="tag">${ic("key")} Tava atslēga</span><span class="sp"></span><span class="small mut">pastāsti komandai!</span></div>
     ${Object.entries(S.frags).map(([k,v])=>`<div class="frag" style="margin-top:10px">#${roleOf(k).no} ${v}</div>`).join("")}</div>`:""}
   <h3 style="margin:20px 0 6px">Misijas</h3>
   ${MISSIONS.map((m,i)=>{
     const st=missionState(i), d=S.done[m.id], cur=S.cur&&S.cur.mid===m.id;
-    const spec = m.role===S.player.role;
+    const spec = m.role && hasRole(m.role);
     return `<div class="mis ${st} ${st==="open"?"now":""}" onclick="${st==="open"?`startMission('${m.id}')`:""}">
       <div class="ic">${ic(st==="lock"?"lock":st==="done"?"check":m.i)}</div>
       <div class="sp"><div class="t">${i+1}. ${m.n}</div><div class="s">${m.d}</div>
@@ -190,8 +242,8 @@ let A = {};
 function startMission(id){ if(!S.cur || S.cur.mid!==id) S.cur={mid:id, idx:0, res:[]}; save(); A={}; go("mission"); }
 function curM(){ return MISSIONS.find(m=>m.id===S.cur.mid); }
 function renderMission(){
-  const m=curM(), st=m.steps[S.cur.idx];
-  const dots = m.steps.map((_,i)=>`<i class="${i<S.cur.idx?"done":i===S.cur.idx?"on":""}"></i>`).join("");
+  const m=curM(), st=stepsFor(m)[S.cur.idx];
+  const dots = stepsFor(m).map((_,i)=>`<i class="${i<S.cur.idx?"done":i===S.cur.idx?"on":""}"></i>`).join("");
   app.innerHTML = hud() + `
     <div class="row"><button class="ghost" style="padding:8px 12px" onclick="go('hub')" aria-label="Atpakaļ">${ic("left")}</button><span class="hdic">${ic(m.i)}</span><div class="sp"><div class="small mut mono">MISIJA ${MISSIONS.indexOf(m)+1}</div><b>${m.n}</b></div></div>
     <div class="step-dots">${dots}</div>
@@ -204,8 +256,8 @@ function bottomBtn(st){
   if(st.type==="code") return `<div class="row"><button class="ghost" onclick="skipCode()">Izlaist (0 XP)</button><button class="sp" onclick="checkStep()">Apstiprināt kodu</button></div>`;
   return `<button class="full" onclick="checkStep()">Pārbaudīt ${ic("check")}</button>`;
 }
-function rer(){ const m=curM(); $("#step").innerHTML=renderStep(m.steps[S.cur.idx]); $("#bbar").innerHTML=bottomBtn(m.steps[S.cur.idx]); }
-function specMul(){ const m=curM(); return m.role && m.role===S.player.role ? 1.25 : 1; }
+function rer(){ const m=curM(), st=stepsFor(m)[S.cur.idx]; $("#step").innerHTML=renderStep(st); $("#bbar").innerHTML=bottomBtn(st); }
+function specMul(){ const m=curM(); return m.role && hasRole(m.role) ? 1.25 : 1; }
 function fb(ok, html, got, max){
   return `<div class="fb ${ok?"ok":"no"}"><div class="row"><b class="row" style="gap:6px">${ic(ok?"checkcircle":"alert")} ${ok?"Pareizi!":"Ne gluži"}</b><span class="sp"></span><span class="pts">+${got}${max?` / ${max}`:""} XP</span></div><div style="margin-top:4px">${html}</div></div>`;
 }
@@ -308,13 +360,13 @@ function renderStep(st){
   }
   case "final": {
     A.w = A.w || ["","","",""];
-    const my = S.frags[S.player.role];
-    const r = roleOf(S.player.role);
+    const mine = myRoles().map(roleOf);
     return `<div class="card glow" style="text-align:center"><span class="tag">${ic("users")} Komandas operācija</span>
       <div class="bigic" style="margin-top:12px">${ic("shieldcheck")}</div>
       <h2 style="margin:10px 0">Aktivizējiet VAIROGU</h2>
       <p class="mut">Katra loma savā speciālajā misijā ieguva <b>atslēgas vārdu</b>. Sanāciet kopā un salieciet visus 4 vārdus pareizā secībā (#1 → #4).</p>
-      ${my?`<div class="frag">#${r.no} ${my}</div><p class="small mut">Tava atslēga, nosauc to komandai!</p>`:`<p class="small" style="color:var(--amb)">Tu vēl neesi ieguvis savu atslēgu (${r.n}, ${r.no}. atslēga). Pajautā komandas biedram ar to pašu lomu vai instruktoram.</p>`}
+      ${mine.map(r=>S.frags[r.id]?`<div class="frag" style="margin-top:8px">#${r.no} ${S.frags[r.id]}</div>`:`<p class="small" style="color:var(--amb)">Tev nav atslēgas #${r.no} (${r.n}). Pajautā komandas biedram ar to pašu lomu vai instruktoram.</p>`).join("")}
+      <p class="small mut">Tavas atslēgas: nosauc tās komandai!</p>
     </div>
     <div class="card">${ROLES.map((ro,i)=>`<label class="row" style="gap:6px">#${ro.no} · ${ic(ro.i)} ${ro.n}</label><input class="mono" style="letter-spacing:.1em;text-transform:uppercase" ${A.checked?"disabled":""} value="${esc(A.w[i])}" oninput="A.w[${i}]=this.value" placeholder="atslēgas vārds">`).join("")}
       ${A.checked?fb(A.got>0, A.got>0?"VAIROGS AKTIVIZĒTS! Devīze: <b>PĀRBAUDI · SARGĀ · ATMASKO · CIENI</b>":"Vārdi nesakrīt. Pārbaudiet secību un rakstību!", A.got, A.max):""}
@@ -327,7 +379,7 @@ function pickMc(i,multi){ if(A.checked) return; A.sel=A.sel||[]; if(multi){ A.se
 function pickChip(i,need){ if(A.checked) return; A.ch=A.ch||[]; if(A.ch.includes(i)) A.ch=A.ch.filter(x=>x!==i); else if(A.ch.length<need) A.ch=[...A.ch,i]; else { toast("Var izvēlēties tikai "+need); } rer(); }
 
 function checkStep(){
-  const m=curM(), st=m.steps[S.cur.idx], mul=specMul();
+  const m=curM(), st=stepsFor(m)[S.cur.idx], mul=specMul();
   let got=0, max=stepMax(st);
   switch(st.type){
     case "mc": {
@@ -368,12 +420,12 @@ function checkStep(){
   return true;
 }
 function skipCode(){ ask("Izlaist? Tu nesaņemsi XP par šo uzdevumu.",{t:"Izlaist"},doSkip); }
-function doSkip(){ const m=curM(), st=m.steps[S.cur.idx]; A.checked=true; A.got=0; A.max=Math.round(stepMax(st)*specMul()); S.cur.res[S.cur.idx]=[0,A.max]; save(); rer(); }
+function doSkip(){ const m=curM(), st=stepsFor(m)[S.cur.idx]; A.checked=true; A.got=0; A.max=Math.round(stepMax(st)*specMul()); S.cur.res[S.cur.idx]=[0,A.max]; save(); rer(); }
 function nextStep(){
   const m=curM();
-  if(m.steps[S.cur.idx].type==="brief") S.cur.res[S.cur.idx]=[0,0];
+  if(stepsFor(m)[S.cur.idx].type==="brief") S.cur.res[S.cur.idx]=[0,0];
   S.cur.idx++; A={};
-  if(S.cur.idx>=m.steps.length){ finishMission(); return; }
+  if(S.cur.idx>=stepsFor(m).length){ finishMission(); return; }
   save(); renderMission(); window.scrollTo(0,0);
 }
 function finishMission(){
@@ -381,7 +433,7 @@ function finishMission(){
   const score=S.cur.res.reduce((a,r)=>a+(r?r[0]:0),0), max=S.cur.res.reduce((a,r)=>a+(r?r[1]:0),0);
   S.done[m.id]={score,max,steps:S.cur.res.map(r=>r?r[0]:0)};
   let newFrag=null;
-  if(m.role && m.role===S.player.role && score>=max*0.5){ const r=roleOf(m.role); S.frags[r.id]=r.frag; newFrag=r; }
+  if(m.role && hasRole(m.role) && score>=max*0.5){ const r=roleOf(m.role); S.frags[r.id]=r.frag; newFrag=r; }
   S.cur=null; save();
   const after=rankIdx(xp());
   go("result",{m, score, max, newFrag, lvUp: after>before ? after : null});
@@ -396,7 +448,7 @@ function renderResult(){
       <div class="avwrap">${avatarSVG(rankIdx(xp()))}</div>
     </div>
     ${newFrag?`<div class="card glow"><span class="tag">${ic("key")} Atslēga iegūta</span><p>Kā <b>${newFrag.n}</b> tu ieguvi komandas atslēgas vārdu <b>#${newFrag.no}</b>:</p><div class="frag">${newFrag.frag}</div><p class="small mut">Atceries to! Fināla operācijā komandai vajadzēs visus 4 vārdus.</p></div>`:
-      (m.role===S.player.role?`<div class="card"><p class="small" style="color:var(--amb)">Lai iegūtu atslēgu, specialitātes misijā vajag vismaz 50%. Pajautā instruktoram!</p></div>`:"")}
+      (m.role&&hasRole(m.role)?`<div class="card"><p class="small" style="color:var(--amb)">Lai iegūtu atslēgu, specialitātes misijā vajag vismaz 50%. Pajautā instruktoram!</p></div>`:"")}
     <div class="bottom"><div class="in"><button class="full li" onclick="go('hub')">Uz misiju karti ${ic("right")}</button></div></div>`;
   if(lvUp!==null) setTimeout(()=>levelUp(lvUp),500);
 }
@@ -413,8 +465,8 @@ function levelUp(i){
 // ---------- SUBMIT (QR) ----------
 function payload(){
   const p=S.player;
-  const o={v:1,i:p.id,n:p.name,t:p.team,r:p.role,x:xp(),m:MISSIONS.map(m=>S.done[m.id]?S.done[m.id].score:-1),
-    k:CODES.map(c=>S.codes&&S.codes[c.id]?1:0), q:(S.done.m8?S.done.m8.steps:[]), ts:Date.now(), te:TEST?1:0};
+  const o={v:1,i:p.id,n:p.name,t:p.team,r:p.role,e:p.extra||[],x:xp(),m:MISSIONS.map(m=>S.done[m.id]?S.done[m.id].score:-1),
+    k:CODES.map(c=>S.codes&&S.codes[c.id]?1:0), q:(S.done.m8?S.done.m8.steps:[]), s:SIGNALS.map(g=>S.sig&&S.sig[g.id]?S.sig[g.id].got:-1), ts:Date.now(), te:TEST?1:0};
   return "KN1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 }
 function renderSubmit(){
@@ -429,6 +481,75 @@ function renderSubmit(){
       <details style="text-align:left;margin-top:10px" class="card"><summary class="small mut">QR nestrādā? Teksta kods</summary><textarea readonly rows="4" class="mono small" onclick="this.select()">${pl}</textarea></details>
     </div>
     <div class="bottom"><div class="in"><button class="full ghost" onclick="go('hub')">${ic("left")} Atpakaļ</button></div></div>`;
+}
+
+// ---------- PĒKŠŅĀS TRAUKSMES ----------
+function sigCode(g,team,day){ return String(hash(CFG.salt+"|SIG|"+(day||today())+"|"+team+"|"+g.id)%10000).padStart(4,"0"); }
+function sigActive(){ if(!S||!S.player) return []; S.sigOn=S.sigOn||{}; S.sig=S.sig||{}; return SIGNALS.filter(g=>S.sigOn[g.id] && !S.sig[g.id]); }
+function sigLeft(g){ return Math.max(0, 5*60 - Math.floor((Date.now()-S.sigOn[g.id])/1000)); }
+function fireSignal(id){
+  const g=SIGNALS.find(x=>x.id===id); if(!g||!S||!S.player) return;
+  S.sigOn=S.sigOn||{}; S.sig=S.sig||{};
+  if(S.sig[id]) return;
+  if(!S.sigOn[id]) S.sigOn[id]=Date.now();
+  save(); vib([300,120,300,120,300]); openSignal(id); refreshHud();
+}
+function checkSignals(){
+  if(TEST||!S||!S.player) return;
+  const el=(Date.now()-S.start)/60000;
+  S.sigOn=S.sigOn||{};
+  SIGNALS.forEach(g=>{ if(el>=g.at && !S.sigOn[g.id]) fireSignal(g.id); });
+}
+function refreshHud(){ const h=document.querySelector(".hud"); if(h&&S&&S.player){ const t=document.createElement("div"); t.innerHTML=hud(); h.replaceWith(t.firstElementChild); } if(route.s==="hub") renderHub(); }
+let SG={};
+function openSignal(id){
+  const g=SIGNALS.find(x=>x.id===id); if(!g) return;
+  document.querySelectorAll(".modal.alarm").forEach(x=>x.remove());
+  SG={id, sel:null, wrong:(SG.id===id?SG.wrong:0)};
+  const rs=myRoles().map(roleOf).sort((a,b)=>a.no-b.no), t=teamOf(S.player.team);
+  const d=document.createElement("div"); d.className="modal alarm";
+  let mine, body;
+  if(g.type==="digits"){
+    const code=sigCode(g,S.player.team);
+    mine=`<div class="row" style="justify-content:center;gap:24px">${rs.map(r=>`<div><div class="small mut">#${r.no} ${r.n}</div><div class="sigdig">${code[r.no-1]}</div></div>`).join("")}</div>`;
+    body=`<label>Komandas kods · #1 #2 #3 #4</label><input id="sigin" class="codein" inputmode="numeric" maxlength="4" placeholder="····">
+      <p class="small mut">Sakārtojiet ciparus pēc lomu numuriem: #1 Analītiķis, #2 Izlūks, #3 Botu mednieks, #4 Moderators. Ja komandā kādas lomas nav, jautājiet instruktoram.</p>`;
+  } else {
+    mine=rs.map(r=>`<div class="small mut">Tava norāde · #${r.no} ${r.n}</div><div class="sigclue">${g.clues[r.no-1]}</div>`).join(`<hr style="border:0;border-top:1px solid var(--line);margin:10px 0">`);
+    body=`<label>${g.q}</label>${g.opts.map((o,i)=>`<button class="choice row" style="gap:10px" data-o="${i}">${pfp("",o,32)}<span class="sp">${o}</span></button>`).join("")}
+      <p class="small mut">Viena norāde nepietiek. Pajautājiet komandas biedriem viņu norādes!</p>`;
+  }
+  d.innerHTML=`<div class="box card alarmbox">
+    <div class="row"><span class="tag red">${ic("siren")} Trauksme</span><span class="sp"></span>${teamBadge(t,22)}<span class="small mut">${t.n}</span></div>
+    <div class="row" style="gap:12px;margin:12px 0 4px;text-align:left"><span class="bigic red">${ic(g.i)}</span><h2 style="margin:0">${g.title}</h2></div>
+    <p style="text-align:left">${g.story}</p>
+    <div class="mine">${mine}</div>
+    <div class="sigtimer" id="sigt"></div>
+    <div style="text-align:left">${body}</div>
+    <div class="row" style="margin-top:12px"><button class="ghost sp" data-later>Vēlāk</button><button class="sp red" data-ok>Apstiprināt</button></div>
+  </div>`;
+  document.body.appendChild(d);
+  d.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ SG.sel=+b.dataset.o; d.querySelectorAll("[data-o]").forEach(x=>x.classList.toggle("sel",x===b)); });
+  d.querySelector("[data-later]").onclick=()=>{ d.remove(); };
+  d.querySelector("[data-ok]").onclick=()=>submitSignal(g,d);
+  const tick=()=>{ const el=d.querySelector("#sigt"); if(!el||!document.body.contains(d)) return clearInterval(iv); const s=sigLeft(g);
+    el.innerHTML = s>0 ? `${ic("clock")} Pilni punkti vēl <b>${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}</b>` : `${ic("clock")} Laiks beidzies: tagad par to puse punktu`; };
+  const iv=setInterval(tick,1000); tick();
+}
+function submitSignal(g,d,force){
+  let ok;
+  if(g.type==="digits"){ const v=force!==undefined?force:((d&&d.querySelector("#sigin").value)||"").trim(); ok = v===sigCode(g,S.player.team); }
+  else { const v=force!==undefined?force:SG.sel; if(v===null||v===undefined){ toast("Izvēlies kontu"); return false; } ok = v===g.ok; }
+  if(!ok){ SG.wrong=(SG.wrong||0)+1; vib([60,40,60]); toast("Nepareizi. Sarunājieties vēlreiz!"); if(d){ const b=d.querySelector(".box"); b.classList.add("shake"); setTimeout(()=>b.classList.remove("shake"),300); } return false; }
+  let got = sigLeft(g)>0 ? g.pts : Math.round(g.pts/2);
+  got = Math.max(5, got - 5*(SG.wrong||0));
+  const before=rankIdx(xp());
+  S.sig[g.id]={got}; save(); SG={};
+  if(d) d.remove();
+  vib([80,50,160]); toast("Trauksme novērsta! +"+got+" XP");
+  refreshHud();
+  const after=rankIdx(xp()); if(after>before) setTimeout(()=>levelUp(after),400);
+  return true;
 }
 
 // ---------- INSTRUCTOR ----------
@@ -458,6 +579,12 @@ function renderInstr(){
       <div class="card"><span class="tag">${ic("key")} Atslēgas vārdi (fināla operācija)</span>
         ${ROLES.map(r=>`<div class="row" style="margin-top:10px;gap:8px"><span class="hdic">${ic(r.i)}</span><span>#${r.no} ${r.n}</span><span class="sp"></span><b class="mono" style="color:var(--li)">${r.frag}</b></div>`).join("")}
         <p class="small mut" style="margin-top:10px">Iedod, ja komandā trūkst kādas lomas. Kodi mainās katru dienu.</p></div>
+      <div class="card"><span class="tag">${ic("siren")} Pēkšņās trauksmes</span>
+        <p class="small mut" style="margin-top:8px">Uznirst automātiski: ${SIGNALS.map(g=>`<b>${g.title}</b> ${g.at}. min`).join(", ")} (skaitot no pievienošanās). Kodi atšķiras katrai komandai. Iedod ciparu, ja komandā trūkst lomas.</p>
+        <table><tr><th>Komanda</th>${SIGNALS.filter(g=>g.type==="digits").map(g=>`<th>${g.id}</th>`).join("")}</tr>
+        ${TEAMS.map(t=>`<tr><td><span class="row" style="gap:6px">${teamBadge(t,20)}${t.n}</span></td>${SIGNALS.filter(g=>g.type==="digits").map(g=>`<td class="mono" style="color:var(--li);letter-spacing:.2em">${sigCode(g,t.id)}</td>`).join("")}</tr>`).join("")}</table>
+        ${SIGNALS.filter(g=>g.type==="clues").map(g=>`<p class="small" style="margin-top:10px">${g.id} “${g.title}”: atbilde <b style="color:var(--li)">${g.opts[g.ok]}</b></p>`).join("")}
+      </div>
       </div><div><div class="card" style="text-align:center"><span class="tag">${ic("link")} Pievienošanās saite</span><div style="margin:14px 0"><div class="qr">${qrSvg(url,5)}</div></div><p class="mono small" style="word-break:break-all">${esc(url)}</p></div></div></div>`;
   } else if(I.tab==="scan"){
     body=`<div class="ins-grid"><div class="card"><span class="tag">${ic("camera")} Kamera</span><video id="vid" playsinline muted style="margin-top:10px"></video><canvas id="cv" hidden></canvas>
@@ -480,8 +607,8 @@ function renderInstr(){
     body=`<div class="card"><span class="tag">${ic("activity")} Vājās vietas · vidēji % pa misijām</span>
       ${MISSIONS.map((m,i)=>`<div class="row" style="margin-top:8px"><span style="width:230px;gap:6px" class="small row">${ic(m.i)} ${m.n}</span><div class="pctbar sp"><i style="width:${avg[i]||0}%"></i></div><b class="mono" style="width:50px;text-align:right">${avg[i]===null?"–":avg[i]+"%"}</b></div>`).join("")}
       <p class="small mut" style="margin-top:10px">Kontroles J1/J2/J3 pareizi: ${[0,1,2].map(j=>{const v=P.filter(p=>p.q&&p.q.length>j);return v.length?Math.round(v.filter(p=>p.q[j]>=10).length/v.length*100)+"%":"–"}).join(" / ")}</p></div>
-      <div class="card" style="overflow:auto"><table><tr><th>Vārds</th><th>Komanda</th><th>Loma</th><th>XP</th>${MISSIONS.map((m,i)=>`<th>M${i+1}</th>`).join("")}<th>Kodi</th></tr>
-      ${P.map(p=>`<tr><td><b>${esc(p.n)}</b>${p.te?' <span class="badge">TESTS</span>':""}</td><td><span class="row" style="gap:6px">${teamBadge(teamOf(p.t),20)}${teamOf(p.t).n}</span></td><td><span class="row" style="gap:6px">${ic(roleOf(p.r).i)} ${roleOf(p.r).n}</span></td><td class="pts">${p.x}</td>${p.m.map(v=>`<td class="mono">${v<0?"·":v}</td>`).join("")}<td class="mono">${p.k.map(k=>k?"✓":"·").join("")}</td></tr>`).join("")}</table>
+      <div class="card" style="overflow:auto"><table><tr><th>Vārds</th><th>Komanda</th><th>Loma</th><th>XP</th>${MISSIONS.map((m,i)=>`<th>M${i+1}</th>`).join("")}${SIGNALS.map(g=>`<th>${g.id}</th>`).join("")}<th>Kodi</th></tr>
+      ${P.map(p=>`<tr><td><b>${esc(p.n)}</b>${p.te?' <span class="badge">TESTS</span>':""}</td><td><span class="row" style="gap:6px">${teamBadge(teamOf(p.t),20)}${teamOf(p.t).n}</span></td><td><span class="row" style="gap:6px">${ic(roleOf(p.r).i)} ${roleOf(p.r).n}${(p.e||[]).map(e=>` + ${ic(roleOf(e).i)}`).join("")}</span></td><td class="pts">${p.x}</td>${p.m.map(v=>`<td class="mono">${v<0?"·":v}</td>`).join("")}${SIGNALS.map((g,i)=>`<td class="mono">${p.s&&p.s[i]>=0?p.s[i]:"·"}</td>`).join("")}<td class="mono">${p.k.map(k=>k?"✓":"·").join("")}</td></tr>`).join("")}</table>
       <div class="row" style="margin-top:12px"><button class="ghost" onclick="exportCsv()">${ic("download")} CSV</button><span class="sp"></span><button class="red" onclick="ask('Dzēst visus noskenētos rezultātus?',{t:'Dzēst',cls:'red'},()=>{iSave({players:{}});render()})">${ic("trash")} Notīrīt</button></div></div>`;
   } else if(I.tab==="plan"){
     const notes=["Uzrauga, palīdz","Pieņem K1 ziņojumus","Uzrauga, palīdz","Var apvienot ar pārtraukumu / komandas saliedēšanu","Uzrauga, palīdz","Pieņem K2 ziņojumus individuāli","Pieņem komandu K3 ziņojumus","Kontrole, atļauts lietot pierakstus"];
@@ -489,6 +616,7 @@ function renderInstr(){
       <table style="margin-top:10px"><tr><th>Laiks</th><th>Posms</th><th>Instruktors</th></tr>
       <tr><td class="mono">0–5</td><td>Ievads, pievienošanās (QR uz projektora), komandas un lomas</td><td class="small">Sadala komandas pa 4–5, pārliecinās, ka katrā ir visas lomas</td></tr>
       ${MISSIONS.map((m,i)=>`<tr><td class="mono">${m.at}–${m.at+m.min}</td><td><span class="row" style="gap:8px">${ic(m.i)}<b>${m.n}</b></span><span class="small mut">${m.d}</span></td><td class="small">${notes[i]}</td></tr>`).join("")}
+      ${SIGNALS.map(g=>`<tr><td class="mono">${g.at}</td><td><span class="row" style="gap:8px;color:var(--red)">${ic("siren")}<b>Trauksme: ${g.title}</b></span><span class="small mut">Uznirst visiem telefonos, komandai jāsarunājas</span></td><td class="small">Ja komandā trūkst lomas, iedod trūkstošo daļu (cilne “Kodi”)</td></tr>`).join("")}
       <tr><td class="mono">78–80</td><td>QR skenēšana, komandu reitings uz projektora, kļūdu apskats</td><td class="small">Cilnes “Komandas” un “Rezultāti”</td></tr></table></div>`;
   }
   app.innerHTML=`<div class="row"><div><span class="tag">Instruktora panelis</span><h2 style="margin-top:8px">${logo()} · štābs</h2></div><span class="sp"></span><button class="ghost" onclick="stopScan();I.ok=false;render()">${ic("logout")} Iziet</button></div>
@@ -497,8 +625,8 @@ function renderInstr(){
 function pinGo(){ if($("#pin").value===CFG.instrPin){ I.ok=true; try{sessionStorage.setItem("kn.instr","1")}catch(e){} render(); } else { toast("Nepareizs PIN"); } }
 function exportCsv(){
   const P=Object.values(iData().players);
-  const rows=[["Vārds","Komanda","Loma","XP",...MISSIONS.map((m,i)=>"M"+(i+1)),"K1","K2","K3"]];
-  P.forEach(p=>rows.push([p.n,teamOf(p.t).n,roleOf(p.r).n,p.x,...p.m.map(v=>v<0?"":v),...p.k]));
+  const rows=[["Vārds","Komanda","Loma","XP",...MISSIONS.map((m,i)=>"M"+(i+1)),...SIGNALS.map(g=>g.id),"K1","K2","K3"]];
+  P.forEach(p=>rows.push([p.n,teamOf(p.t).n,roleOf(p.r).n,p.x,...p.m.map(v=>v<0?"":v),...SIGNALS.map((g,i)=>p.s&&p.s[i]>=0?p.s[i]:""),...p.k]));
   const csv="﻿"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\n");
   try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="kibernet_"+today()+".csv"; a.click(); }catch(e){}
   const d=document.createElement("div"); d.className="modal"; d.innerHTML=`<div class="box card" style="max-width:640px;text-align:left"><b>CSV rezultāti</b><p class="small mut">Ja lejupielāde nesākās, nokopē un ielīmē Excel/Sheets.</p><textarea rows="10" class="mono small">${esc(csv.slice(1))}</textarea><div class="row" style="margin-top:10px"><button class="ghost sp" onclick="this.closest('.modal').remove()">Aizvērt</button><button class="sp" onclick="navigator.clipboard.writeText(this.closest('.box').querySelector('textarea').value).then(()=>toast('Nokopēts'),()=>{this.closest('.box').querySelector('textarea').select()})">${ic("copy")} Kopēt</button></div></div>`; document.body.appendChild(d);
@@ -522,12 +650,12 @@ const KN = {
   state(){
     if(!S||!S.player) return null;
     const m=S.cur?curM():null;
-    return {name:S.player.name, team:S.player.team, role:S.player.role, xp:xp(), rank:RANKS[rankIdx(xp())].n,
-      cur: m?{id:m.id, n:m.n, idx:S.cur.idx, len:m.steps.length, type:m.steps[S.cur.idx].type}:null,
-      done:MISSIONS.map(m=>S.done[m.id]?S.done[m.id].score:null), frags:Object.values(S.frags), codes:Object.keys(S.codes||{})};
+    return {name:S.player.name, team:S.player.team, role:S.player.role, extra:S.player.extra||[], xp:xp(), rank:RANKS[rankIdx(xp())].n,
+      cur: m?{id:m.id, n:m.n, idx:S.cur.idx, len:stepsFor(m).length, type:stepsFor(m)[S.cur.idx].type}:null,
+      sig:SIGNALS.map(g=>S.sig&&S.sig[g.id]?S.sig[g.id].got:(S.sigOn&&S.sigOn[g.id]?"!":null)), done:MISSIONS.map(m=>S.done[m.id]?S.done[m.id].score:null), frags:Object.values(S.frags), codes:Object.keys(S.codes||{})};
   },
   _fill(correct){
-    const m=curM(), st=m.steps[S.cur.idx]; const wrong=!correct;
+    const m=curM(), st=stepsFor(m)[S.cur.idx]; const wrong=!correct;
     const other=(n,ok)=>{ for(let i=0;i<n;i++) if(!ok.includes(i)) return i; return 0; };
     switch(st.type){
       case "mc": A.sel = wrong ? [other(st.opts.length,st.ok)] : [...st.ok]; break;
@@ -546,7 +674,7 @@ const KN = {
     if(!S||!S.player) return "nav dalībnieka";
     if(route.s==="result"||!S.cur){ const i=MISSIONS.findIndex((m,i)=>missionState(i)==="open"); if(i<0) { go("hub"); return "viss izpildīts"; } startMission(MISSIONS[i].id); return "sākta "+MISSIONS[i].id; }
     if(route.s!=="mission"){ go("mission"); }
-    const st=curM().steps[S.cur.idx];
+    const st=stepsFor(curM())[S.cur.idx];
     if(A.checked){ nextStep(); return "tālāk"; }
     if(st.type==="brief"){ A.checked=true; nextStep(); return "brīfings"; }
     this._fill(correct);
@@ -565,23 +693,32 @@ const KN = {
     if(!S||!S.player) return;
     S.cur=null;
     MISSIONS.forEach((m,i)=>{
-      if(i<n){ const mul=m.role===S.player.role?1.25:1; const mx=Math.round(missionMax(m)*mul);
-        S.done[m.id]={score:mx,max:mx,steps:m.steps.map(s=>Math.round(stepMax(s)*mul))};
-        if(m.role===S.player.role){ const r=roleOf(m.role); S.frags[r.id]=r.frag; }
+      if(i<n){ const mul=m.role&&hasRole(m.role)?1.25:1; const sts=stepsFor(m); const mx=sts.reduce((a,s)=>a+Math.round(stepMax(s)*mul),0);
+        S.done[m.id]={score:mx,max:mx,steps:sts.map(s=>Math.round(stepMax(s)*mul))};
+        if(m.role&&hasRole(m.role)){ const r=roleOf(m.role); S.frags[r.id]=r.frag; }
         m.steps.forEach(s=>{ if(s.type==="code") S.codes[s.id]=1; });
-      } else { delete S.done[m.id]; if(m.role===S.player.role) delete S.frags[m.role]; m.steps.forEach(s=>{ if(s.type==="code") delete S.codes[s.id]; }); }
+      } else { delete S.done[m.id]; if(m.role&&hasRole(m.role)) delete S.frags[m.role]; m.steps.forEach(s=>{ if(s.type==="code") delete S.codes[s.id]; }); }
     });
     save(); A={}; go("hub");
   },
   reset(){ try{localStorage.removeItem(KEY)}catch(e){} S=null; J={name:"",team:null,role:null,step:0}; autoJoin(); render(); },
-  payload(){ return S&&S.player ? payload() : null; }
+  payload(){ return S&&S.player ? payload() : null; },
+  signal(id){ fireSignal(id); return "trauksme "+id; },
+  solveSignal(id,correct=true){
+    const g=SIGNALS.find(x=>x.id===id); if(!g||!S||!S.player) return; S.sigOn=S.sigOn||{}; S.sig=S.sig||{};
+    if(S.sig[id]) return "jau atrisināta"; if(!S.sigOn[id]) S.sigOn[id]=Date.now();
+    const d=document.querySelector(".modal.alarm"); SG.id=id;
+    const v = g.type==="digits" ? (correct?sigCode(g,S.player.team):"0000") : (correct?g.ok:(g.ok+1)%g.opts.length);
+    const r=submitSignal(g,d,v); return id+(r?" atrisināta":" nepareizi");
+  }
 };
 window.KN = KN;
 function autoJoin(){
   if(TEST && (!S||!S.player)){
     const role = ROLES.find(r=>r.id===QS.get("role")) ? QS.get("role") : ROLES[0].id;
     const team = TEAMS.find(t=>t.id===QS.get("team")) ? QS.get("team") : TEAMS[0].id;
-    S = newPlayer(QS.get("name")||("Tests "+roleOf(role).n), team, role); save();
+    const extra=(QS.get("extra")||"").split(",").filter(x=>ROLES.find(r=>r.id===x)&&x!==role);
+    S = newPlayer(QS.get("name")||("Tests "+roleOf(role).n), team, role, extra); save();
   }
 }
 
@@ -591,5 +728,6 @@ else if(MODE==="player"){
   autoJoin();
   if(S && S.player) route={s:"hub"};
   render();
+  setInterval(checkSignals,5000); setTimeout(checkSignals,800);
   setInterval(()=>{ if(route.s==="hub"){ const t=document.querySelector(".timer"); if(t&&S) t.innerHTML=ic("clock")+" "+Math.floor((Date.now()-S.start)/60000)+" / "+CFG.lessonMin+" min"; } },30000);
 }

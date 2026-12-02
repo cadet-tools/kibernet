@@ -70,16 +70,37 @@ label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px;font-famil
 
 /* avatar */
 .avwrap{display:grid;place-items:center;position:relative;padding:4px 0}
-.avatar{width:190px;height:210px;color:var(--tc)}
-.avatar .p{opacity:0;transition:opacity .5s,transform .5s;transform-origin:100px 110px}
+.avatar{width:190px;height:210px;color:var(--tc);overflow:visible}
+.avatar *{transform-box:fill-box}
+.avatar .p{opacity:0;transition:opacity .6s}
 .avatar.l2 .v2,.avatar.l3 .v3,.avatar.l4 .v4,.avatar.l5 .v5,.avatar.l6 .v6{opacity:1}
 .avatar.l3 .v2,.avatar.l4 .v2,.avatar.l4 .v3,.avatar.l5 .v2,.avatar.l5 .v3,.avatar.l5 .v4,.avatar.l6 .v2,.avatar.l6 .v3,.avatar.l6 .v4,.avatar.l6 .v5{opacity:1}
-.avatar .blink{animation:blink 1.6s infinite}
-.avatar .orbit{animation:spin 8s linear infinite;transform-origin:100px 70px}
-.avatar .aura{animation:pulse 2.4s ease-in-out infinite;transform-origin:100px 115px}
+.avatar .bob{animation:bob 3.2s ease-in-out infinite}
+.avatar .shad{animation:shad 3.2s ease-in-out infinite;transform-origin:center}
+.avatar .eye{animation:eyeblink 4.6s infinite;transform-origin:center}
+.avatar .pupils{animation:look 7s ease-in-out infinite}
+.avatar .wave{animation:wave 2.6s ease-in-out infinite;transform-origin:15% 20%}
+.avatar .hold{animation:hold 3.2s ease-in-out infinite;transform-origin:85% 20%}
+.avatar .flame{animation:flame .35s ease-in-out infinite alternate;transform-origin:50% 0%}
+.avatar .cape{animation:cape 3.2s ease-in-out infinite;transform-origin:50% 0%}
+.avatar .orb{animation:orbglow 1.8s ease-in-out infinite}
+.avatar .orbit{animation:spin 9s linear infinite;transform-box:view-box;transform-origin:100px 96px}
+.avatar .aura{animation:pulse 2.8s ease-in-out infinite;transform-origin:center}
+.avatar .ant{animation:ant 3.2s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes shad{0%,100%{transform:scaleX(1);opacity:.5}50%{transform:scaleX(.8);opacity:.3}}
+@keyframes eyeblink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@keyframes look{0%,40%,100%{transform:translateX(0)}50%,60%{transform:translateX(3px)}70%,80%{transform:translateX(-3px)}}
+@keyframes wave{0%,55%,100%{transform:rotate(0)}65%{transform:rotate(-28deg)}75%{transform:rotate(-8deg)}85%{transform:rotate(-26deg)}}
+@keyframes hold{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}
+@keyframes flame{from{transform:scaleY(.75);opacity:.75}to{transform:scaleY(1.15);opacity:1}}
+@keyframes cape{0%,100%{transform:skewX(0) scaleY(1)}50%{transform:skewX(-4deg) scaleY(1.04)}}
+@keyframes orbglow{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes ant{0%,100%{transform:rotate(0)}50%{transform:rotate(6deg)}}
 @keyframes blink{50%{opacity:.25}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{50%{transform:scale(1.06);opacity:.7}}
+@media (prefers-reduced-motion:reduce){.avatar *{animation:none!important}}
 .rank{font-family:var(--m);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--tc)}
 
 /* social mocks */
@@ -186,3 +207,19 @@ video{width:100%;border-radius:14px;background:#000}
 .testbar button.ok{color:var(--li);border-color:rgba(182,255,59,.5)}
 .testbar button.no{color:var(--amb);border-color:rgba(255,193,61,.5)}
 .testhint{font-family:var(--m);font-size:12px;color:var(--amb);border:1px dashed rgba(255,193,61,.5);border-radius:8px;padding:6px 10px;margin-top:8px}
+
+/* ---------- trauksmes ---------- */
+.tag.red{color:var(--red);border-color:rgba(255,77,109,.45);background:rgba(255,77,109,.08)}
+.hdic.red,.bigic.red{background:rgba(255,77,109,.12);border-color:rgba(255,77,109,.45);color:var(--red)}
+.bigic.red{width:52px;height:52px;margin:0;flex:none}
+.alarmbtn{width:38px;height:38px;padding:0;border-radius:10px;background:var(--red);color:#fff;animation:alarm 1s ease-in-out infinite}
+.alarmbtn .i{width:20px;height:20px}
+.alarmcard{border-color:rgba(255,77,109,.5);box-shadow:0 0 0 1px rgba(255,77,109,.3),0 10px 40px -12px rgba(255,77,109,.5);cursor:pointer;animation:alarmglow 1.6s ease-in-out infinite}
+.modal.alarm{background:radial-gradient(circle at 50% 30%,rgba(255,77,109,.22),rgba(3,6,12,.92) 60%)}
+.alarmbox{max-height:92vh;overflow:auto;border-color:rgba(255,77,109,.5);box-shadow:0 0 60px -10px rgba(255,77,109,.5)}
+.mine{margin:12px 0;padding:14px;border-radius:14px;background:rgba(182,255,59,.06);border:2px dashed rgba(182,255,59,.5)}
+.sigdig{font-family:var(--m);font-weight:700;font-size:64px;line-height:1;color:var(--li);margin-top:6px}
+.sigclue{font-size:17px;margin-top:6px;text-align:left}
+.sigtimer{font-family:var(--m);font-size:13px;color:var(--amb);display:flex;align-items:center;justify-content:center;gap:6px}
+@keyframes alarm{0%,100%{box-shadow:0 0 0 0 rgba(255,77,109,.6)}50%{box-shadow:0 0 0 8px rgba(255,77,109,0)}}
+@keyframes alarmglow{0%,100%{border-color:rgba(255,77,109,.35)}50%{border-color:rgba(255,77,109,.9)}}
