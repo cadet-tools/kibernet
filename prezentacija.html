@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=13">
+<link rel="stylesheet" href="assets/app.css?v=14">
 <style>
 html,body{height:100%;overflow:hidden}
 body{background:#05080f}
@@ -73,10 +73,6 @@ ol.steps li:before{content:counter(s);flex:none;width:46px;height:46px;border-ra
 .tctl button.pp{background:var(--cy);color:#04121a;border:0}
 .flash{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(255,77,109,.18);backdrop-filter:blur(3px);animation:pop .3s}
 .flash div{font:700 160px var(--f);color:#fff;text-shadow:0 0 60px var(--red);letter-spacing:-.03em}
-.alarmbar{position:fixed;left:50%;top:80px;transform:translateX(-50%);z-index:35;display:flex;align-items:center;gap:18px;padding:18px 28px;border-radius:18px;background:var(--red);color:#fff;font:700 30px var(--f);box-shadow:0 20px 60px -10px rgba(255,77,109,.7);animation:pop .3s}
-.alarmbar .i{width:40px;height:40px;animation:orbglow .8s infinite}
-.alarmbar small{display:block;font:500 18px var(--f);opacity:.9}
-.alarmbar button{background:rgba(0,0,0,.25);color:#fff;font-size:15px;padding:8px 12px}
 /* notes */
 #notes{position:fixed;right:20px;bottom:34px;width:520px;max-height:60vh;overflow:auto;z-index:30;display:none;background:rgba(12,19,34,.97);border:1px solid var(--amb);border-radius:16px;padding:18px 20px;font-size:17px;box-shadow:0 20px 60px -10px #000}
 #notes.on{display:block;animation:pop .2s}
@@ -196,11 +192,11 @@ kbd{font:600 14px var(--m);padding:3px 7px;border-radius:6px;border:1px solid va
 <div id="notes"></div>
 
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=13"></script>
-<script src="assets/sound.js?v=13"></script>
-<script src="assets/content.js?v=13"></script>
-<script src="assets/icons.js?v=13"></script>
-<script src="assets/app.js?v=13"></script>
+<script src="assets/qrcode.min.js?v=14"></script>
+<script src="assets/sound.js?v=14"></script>
+<script src="assets/content.js?v=14"></script>
+<script src="assets/icons.js?v=14"></script>
+<script src="assets/app.js?v=14"></script>
 <script>
 "use strict";
 {
@@ -211,7 +207,7 @@ const L = []; // {id, html, note}
 const icB = (i)=>`<span class="hdic">${ic(i)}</span>`;
 const kick = (i,t)=>`<div class="kick rv">${icB(i)}<span class="tag">${t}</span></div>`;
 
-L.push({id:"title", note:"Sveic jaunsargus. Šodien nodarbība notiek kā komandu operācija telefonos. Telefoni drīkst būt rokās: tie ir darba rīks. Spied “Sākt nodarbību” augšā, lai ieslēgtu pulksteni un trauksmju atgādinājumus.", html:`
+L.push({id:"title", note:"Sveic jaunsargus. Šodien nodarbība notiek kā komandu operācija telefonos. Telefoni drīkst būt rokās: tie ir darba rīks. Spied “Sākt nodarbību” augšā, lai ieslēgtu nodarbības pulksteni.", html:`
   <div class="scan"></div>
   <div style="display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:40px;flex:1">
     <div>
@@ -331,7 +327,7 @@ L.push({id:"submit", note:"Beigās jaunsargi spiež “Iesniegt rezultātus” u
   <div class="flow" style="margin-top:50px">${[["checkcircle","Pabeidz kontroli","8. misija: 3 jautājumi"],["upload","Iesniegt rezultātus","Telefons parāda QR kodu"],["scan","Instruktors noskenē","Pienes telefonu pie kameras"],["trophy","Komandu reitings","Parādās uz ekrāna"]].map(([i,t,d],k)=>`<div class="fstep rv"><div class="fic">${ic(i)}<span>${k+1}</span></div><b>${t}</b><p>${d}</p></div>`).join(`<div class="farr rv">${ic("right")}</div>`)}</div>
   <div class="box rv" style="margin-top:auto"><p style="margin:0">Starprezultātu var parādīt jebkurā brīdī. Atkārtota skenēšana vienkārši atjauno tavu rezultātu.</p></div>`});
 
-L.push({id:"go", note:"Starta slaids. Atstāj to uz ekrāna, kamēr komandas strādā. Augšā redzams nodarbības pulkstenis; trauksmju brīžos šeit parādīsies sarkans atgādinājums.", html:`
+L.push({id:"go", note:"Starta slaids. Atstāj to uz ekrāna, kamēr komandas strādā. Augšā redzams nodarbības pulkstenis. Trauksmes uznāk tikai jaunsargu telefonos.", html:`
   <div style="display:grid;grid-template-columns:1fr auto;gap:60px;align-items:center;flex:1">
     <div>
       ${kick("rocket","Operācija sākas")}
@@ -423,21 +419,9 @@ setInterval(()=>{
     if(t.left<=10 && t.left>0 && Math.ceil(t.left)!==t.tick){ t.tick=Math.ceil(t.left); if(i===cur) SFX.tap(); }
     if(t.left<=0){ t.left=0; t.run=false; t.ended=true; if(i===cur){ SFX.mission(); flash("LAIKS!"); } }
     tDraw(i); });
-  bar(); checkAlarms(); if(L[cur].id==="map") drawMap(true);
+  bar(); if(L[cur].id==="map") drawMap(true);
 },250);
 function flash(txt){ const d=document.createElement("div"); d.className="flash"; d.innerHTML=`<div>${txt}</div>`; d.onclick=()=>d.remove(); document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
-
-/* ---------- trauksmju atgādinājumi uz ekrāna ---------- */
-function checkAlarms(){
-  if(!P.t0) return; P.al=P.al||{}; const m=lessonMin();
-  SIGNALS.forEach(g=>{ if(m>=g.at+3 && !P.al[g.id]){ P.al[g.id]=1; psave(); showAlarm(g); } });
-}
-function showAlarm(g){
-  document.querySelectorAll(".alarmbar").forEach(x=>x.remove());
-  const d=document.createElement("div"); d.className="alarmbar";
-  d.innerHTML=`${ic("siren")}<div>TRAUKSME: ${g.title}<small>Telefonos tagad uznāk trauksme. Komandas, sanāciet kopā un risiniet!</small></div><button onclick="this.parentNode.remove()">${ic("x")}</button>`;
-  document.body.appendChild(d); SFX.alarm(); setTimeout(()=>d.remove(),20000);
-}
 
 /* ---------- karte ---------- */
 function drawMap(update){

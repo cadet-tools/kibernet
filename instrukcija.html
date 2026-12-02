@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=13">
+<link rel="stylesheet" href="assets/app.css?v=14">
 <style>
 #app{max-width:980px;padding:28px 22px 60px}
 h1{font-size:40px}
@@ -54,11 +54,11 @@ td.t{font-family:var(--m);white-space:nowrap;color:var(--cy)}
 <body>
 <div id="app"></div>
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=13"></script>
-<script src="assets/sound.js?v=13"></script>
-<script src="assets/content.js?v=13"></script>
-<script src="assets/icons.js?v=13"></script>
-<script src="assets/app.js?v=13"></script>
+<script src="assets/qrcode.min.js?v=14"></script>
+<script src="assets/sound.js?v=14"></script>
+<script src="assets/content.js?v=14"></script>
+<script src="assets/icons.js?v=14"></script>
+<script src="assets/app.js?v=14"></script>
 <script>
 "use strict";
 {
@@ -88,7 +88,7 @@ ${sec(2,"Kam jābūt gatavam")}
   <li><span><b>Komandu plāns:</b> pa 3–4 jaunsargiem (der arī 1–2). Komandas: ${TEAMS.map(t=>t.n).join(", ")}.</span></li>
   <li><span><b>Pārbaudi 5 min iepriekš</b> <a href="tests.html" target="_blank" style="color:var(--cy)">testa panelī</a>: spied “Misija pareizi” dažas reizes un “Sūtīt rezultātus instruktoram”. Pēc tam instruktora panelī → Rezultāti → <b>Notīrīt</b>.</span></li>
   <li><span><b>Klade/pieraksti</b> jaunsargiem: kontrolē atļauts lietot pierakstus.</span></li>
-  <li><span>Prezentācijā spied <b style="color:var(--li)">Sākt nodarbību</b> tieši sākumā: pulkstenis rāda laiku un atgādina par trauksmēm.</span></li>
+  <li><span>Prezentācijā spied <b style="color:var(--li)">Sākt nodarbību</b> tieši sākumā: pulkstenis rāda, cik laika pagājis.</span></li>
 </ul>
 
 ${sec(3,"Nodarbības gaita")}
@@ -97,7 +97,7 @@ ${sec(3,"Nodarbības gaita")}
 <tr><td class="t">0–5</td><td>Titulslaids → Mērķis → Kā tas notiks → <b>Pievienojies</b> (QR)</td><td>Sadali komandas. Staigā pa klasi: vai katrā komandā ir visas 4 lomas (vai papildlomas)?</td><td>Noskenē QR, vārds, komanda, cik ir komandā, lomas</td></tr>
 <tr><td class="t">5</td><td>Lomas → Misijas → Uzdevums → Sargs → Kodi → Trauksmes → Vairogs → Rezultāts → <b>Aiziet!</b></td><td>Ap 5 min paskaidro, kā viss notiek. Tad atstāj uz ekrāna slaidu “Aiziet!”</td><td>Klausās, tad sāk misijas</td></tr>
 ${MISSIONS.map((m,i)=>`<tr><td class="t">${i===0?"5–75":""}</td><td>Misija ${i+1}: <b>${m.n}</b><br><span class="small mut">telefona taimeris ${m.min} min</span></td><td>${{m1:"Uzrauga, palīdz",m2:"<b>Pieņem K1</b> (skat. 4. sadaļu)",m3:"Pēc misijas: kurš ieraksts bija bīstamākais?",m4:"Var apvienot ar pārtraukumu",m5:"Pēc misijas 1–2 komandas nolasa savu komentāru",m6:"<b>Pieņem K2</b> katram individuāli",m7:"<b>Pieņem K3</b> no visas komandas kopā",m8:"Atver paneli → <b>Skenēt</b>"}[m.id]}</td><td>${m.d}</td></tr>`).join("")}
-${SIGNALS.map(g=>`<tr><td class="t" style="color:var(--red)">~${g.at}</td><td style="color:var(--red)">${ic("siren")} Trauksme: ${g.title}</td><td>Uznirst telefonos pati. Prezentācijā parādās atgādinājums.</td><td>Sanāk komandā, saliek savas daļas</td></tr>`).join("")}
+${SIGNALS.map(g=>`<tr><td class="t" style="color:var(--red)">~${g.at}</td><td style="color:var(--red)">${ic("siren")} Trauksme: ${g.title}</td><td>Uznirst tikai jaunsargu telefonos. Tev nekas nav jādara, palīdzi, ja komandā trūkst lomas.</td><td>Sanāk komandā, saliek savas daļas</td></tr>`).join("")}
 <tr><td class="t">75–80</td><td><b>Reitings</b> → Kontrole (spied <kbd>A</kbd> atbildēm) → Noslēgums</td><td>Skenē QR, parādi reitingu, pārrunā kļūdas (panelis → Rezultāti → vājās vietas)</td><td>Rāda QR (“Iesniegt rezultātus”)</td></tr>
 </table></div>
 <div class="callout">${ic("alert")}<div>Prezentācijā <kbd>←</kbd> <kbd>→</kbd> pārslēdz slaidus, <kbd>Atstarpe</kbd> aptur/turpina taimeri, <kbd>N</kbd> parāda tavas piezīmes katram slaidam. Misijas jaunsargi pilda <b>savā tempā</b>. Katrai misijai telefonā ir savs taimeris: 1 min pirms beigām tas brīdina, un kad laiks beidzas, piedāvā pabeigt misiju (var vienreiz vai divreiz pagarināt par 2 min). Tev laiks nav jāmēra.</div></div>
