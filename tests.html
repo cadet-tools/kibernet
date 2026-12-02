@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=30">
+<link rel="stylesheet" href="assets/app.css?v=32">
 <style>
 #app{max-width:none;padding:16px 20px 40px}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -40,11 +40,11 @@ button.red{background:var(--red);color:#fff}
 <script>window.addEventListener("error",function(e){if(document.getElementById("kn-err"))return;var d=document.createElement("div");d.id="kn-err";d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#ff4d6d;color:#fff;font:600 15px system-ui;padding:14px 16px;border-radius:12px";d.innerHTML="Lapa neielādējās pilnībā. Pārlādē to (Ctrl+Shift+R vai velc uz leju telefonā).<br><small style=\"opacity:.8\">"+(e.message||"")+"</small>";document.body.appendChild(d);});</script>
 
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=30"></script>
-<script src="assets/sound.js?v=30"></script>
-<script src="assets/content.js?v=30"></script>
-<script src="assets/icons.js?v=30"></script>
-<script src="assets/app.js?v=30"></script>
+<script src="assets/qrcode.min.js?v=32"></script>
+<script src="assets/sound.js?v=32"></script>
+<script src="assets/content.js?v=32"></script>
+<script src="assets/icons.js?v=32"></script>
+<script src="assets/app.js?v=32"></script>
 <script>
 "use strict";
 {
@@ -98,8 +98,8 @@ function shell(){
 
   <div class="ins-grid">
     <div class="card"><span class="tag">${ic("key")} Šodienas kodi</span>
-      <div class="codes" style="margin-top:10px">${CODES.map(c=>`<div>${c.id} <b>${codeFor(c.id)}</b><br><span class="small mut">${c.n}</span></div>`).join("")}</div>
-      <div class="codes" style="margin-top:12px">${ROLES.map(r=>`<div class="small">#${r.no} ${r.n}<br><b style="font-size:15px">${r.frag}</b></div>`).join("")}</div>
+      <div id="tcodes" style="margin-top:10px"><button class="secret" onclick="showCodes()">${ic("lock")}<span>••••</span><small>Rādīt ar PIN</small></button>
+      <p class="small mut" style="margin:8px 0 0">Kodi ir aizklāti, jo testa lapa ir publiska saite.</p></div>
     </div>
     <div class="card" style="overflow:auto"><span class="tag">${ic("activity")} Komandas virzība</span>
       <table class="prog" style="margin-top:8px"><thead><tr><th>Loma</th><th>Tagad</th><th>XP</th><th>Līmenis</th>${MISSIONS.map((m,i)=>`<th>M${i+1}</th>`).join("")}<th>Trauksmes</th><th>Atslēgas</th><th>Kodi</th></tr></thead><tbody id="prog"></tbody></table>
@@ -122,6 +122,18 @@ function shell(){
 window.allDo = (fn,label)=>{ frames().forEach(({r,f})=>{ const k=kn(f); if(k){ try{ fn(k); }catch(e){ note(r.n+": kļūda "+e.message); } } }); note("Visi: "+label); setTimeout(progress,150); };
 window.one = (id,fn)=>{ const f=document.getElementById("f-"+id); const k=kn(f); if(!k){ note("Rāmis nav gatavs"); return; } const res=fn(k); note(roleOf(id).n+": "+(res||"ok")); setTimeout(progress,150); };
 window.fireAll = t=>{ const id="T"+Date.now(); allDo(k=>k.signal(t,id),"trauksme: "+ALARMS[t].title); };
+window.showCodes = ()=>{
+  const d=document.createElement("div"); d.className="modal";
+  d.innerHTML=`<div class="box card" style="max-width:340px;text-align:center"><div class="bigic">${ic("lock")}</div><h3 style="margin:12px 0 6px">Ievadi instruktora PIN</h3><p class="small mut">Kodi būs redzami 30 sekundes.</p>
+    <input class="codein" inputmode="numeric" maxlength="8" placeholder="····" id="tpin"><div class="row" style="margin-top:12px"><button class="ghost sp" data-n>Atcelt</button><button class="sp" data-y>Rādīt</button></div></div>`;
+  document.body.appendChild(d); const inp=d.querySelector("#tpin"); setTimeout(()=>inp.focus(),50);
+  const ok=()=>{ if(inp.value!==CFG.instrPin){ toast("Nepareizs PIN"); inp.value=""; return; } d.remove();
+    const el=document.getElementById("tcodes");
+    el.innerHTML=`<div class="codes">${CODES.map(c=>`<div>${c.id} <b>${codeFor(c.id)}</b><br><span class="small mut">${c.n}</span></div>`).join("")}</div>
+      <div class="codes" style="margin-top:12px">${ROLES.map(r=>`<div class="small">#${r.no} ${r.n}<br><b style="font-size:15px">${r.frag}</b></div>`).join("")}</div>`;
+    setTimeout(()=>{ el.innerHTML=`<button class="secret" onclick="showCodes()">${ic("lock")}<span>••••</span><small>Rādīt ar PIN</small></button>`; },30000); };
+  d.querySelector("[data-y]").onclick=ok; inp.onkeydown=e=>{ if(e.key==="Enter") ok(); }; d.querySelector("[data-n]").onclick=()=>d.remove();
+};
 window.resetAll = ()=>{ ask("Atiestatīt visu lomu progresu?",{t:"Atiestatīt",cls:"red"},()=>{ allDo(k=>k.reset(),"atiestatīts"); }); };
 window.setSize = n=>{ size=n; try{ localStorage.setItem("kibernet.test.size",n); ROLES.forEach(r=>localStorage.removeItem("kibernet.v1."+slot(r))); }catch(e){} shell(); note("Komandas izmērs: "+n+", progress notīrīts"); };
 window.setTeam = id=>{ team=id; try{ localStorage.setItem("kibernet.test.team",id); }catch(e){}
