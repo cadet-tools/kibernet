@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=18">
+<link rel="stylesheet" href="assets/app.css?v=19">
 <style>
 html,body{height:100%;overflow:hidden}
 body{background:#05080f}
@@ -169,6 +169,9 @@ ol.steps li:before{content:counter(s);flex:none;width:46px;height:46px;border-ra
 .shieldpop .i{width:62px;height:62px}
 @keyframes sp{0%,55%{opacity:.25;transform:scale(.85);box-shadow:none}62%,90%{opacity:1;transform:scale(1);box-shadow:0 0 70px -5px var(--li)}100%{opacity:.25}}
 .float{animation:bob 3.2s ease-in-out infinite}
+#credit{position:fixed;left:18px;bottom:14px;z-index:20;opacity:.85}
+#credit .credit{background:rgba(5,8,15,.7)}
+.credit.big{padding:12px 18px;font-size:15px}.credit.big img{height:32px}
 kbd{font:600 14px var(--m);padding:3px 7px;border-radius:6px;border:1px solid var(--line);background:#0a1120}
 </style>
 </head>
@@ -189,14 +192,15 @@ kbd{font:600 14px var(--m);padding:3px 7px;border-radius:6px;border:1px solid va
 <button class="navbtn" id="next" onclick="go(cur+1)"></button>
 <div id="dots"></div>
 <div id="prog"></div>
+<div id="credit"></div>
 <div id="notes"></div>
 
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=18"></script>
-<script src="assets/sound.js?v=18"></script>
-<script src="assets/content.js?v=18"></script>
-<script src="assets/icons.js?v=18"></script>
-<script src="assets/app.js?v=18"></script>
+<script src="assets/qrcode.min.js?v=19"></script>
+<script src="assets/sound.js?v=19"></script>
+<script src="assets/content.js?v=19"></script>
+<script src="assets/icons.js?v=19"></script>
+<script src="assets/app.js?v=19"></script>
 <script>
 "use strict";
 {
@@ -215,6 +219,7 @@ L.push({id:"title", note:"Sveic jaunsargus. Šodien nodarbība notiek kā komand
       <h1 class="rv" style="font-size:132px;margin:24px 0 10px">KIBER<span style="color:var(--cy)">NET</span></h1>
       <div class="rv mono" style="font-size:24px;letter-spacing:.35em;color:var(--mut)">OPERĀCIJA “SIGNĀLS”</div>
       <p class="rv" style="font-size:30px;margin-top:34px;max-width:780px">Medijpratība, n-etiķete un komentāri internetā: komandu operācija tavā telefonā.</p>
+      <div class="rv" style="margin-top:34px">${credit("big")}</div>
     </div>
     <div class="rv"><div class="float" style="--tc:#3ef0ff;color:#3ef0ff;display:grid;place-items:center">${avatarSVG(5,430)}</div></div>
   </div>`});
@@ -364,12 +369,14 @@ L.push({id:"end", note:"Noslēgums pēc plāna: novērotās kļūdas (instruktor
       <div class="rv mono" style="font-size:33px;letter-spacing:.1em;color:var(--li);margin:26px 0;white-space:nowrap">DOMĀ, PIRMS DALIES</div>
       <ul class="ticks rv"><li>Pirms tici vai dalies: pārbaudi avotu</li><li>Sargā savus datus: internets atceras visu</li><li>Botus un krāpniekus ziņo, ar tiem nestrīdies</li><li>Ja kaut kas nelabs notiek, pastāsti pieaugušajam</li></ul>
       <p class="rv mut" style="margin-top:30px">Jautājumi?</p>
+      <div class="rv" style="margin-top:24px">${credit("big")}</div>
     </div>
     <div class="rv"><div class="float" style="--tc:#b6ff3b;color:#b6ff3b">${avatarSVG(5,400)}</div></div>
   </div>`});
 
 /* ---------- render ---------- */
 const stage=document.getElementById("stage");
+document.getElementById("credit").innerHTML=credit();
 stage.innerHTML = L.map((s,i)=>`<section class="slide" id="s${i}">${s.html}</section>`).join("");
 document.querySelectorAll(".slide").forEach(sl=>sl.querySelectorAll(".rv").forEach((e,k)=>e.style.animationDelay=(k*0.09+0.1)+"s"));
 document.querySelectorAll("[data-timer]").forEach(el=>{
@@ -468,6 +475,7 @@ window.go=function(i){
   if(L[i].dur){ tInit(i); if(!T[i].run && !T[i].ended && T[i].left===T[i].total){ T[i].run=true; T[i].last=Date.now(); } tDraw(i); }
   if(L[i].id==="map"){ document.getElementById("tl").dataset.ok=""; drawMap(); }
   if(L[i].id==="board") drawBoard();
+  document.getElementById("credit").style.display = (L[i].id==="title"||L[i].id==="end") ? "none" : "";
   try{ history.replaceState(null,"","#"+L[i].id); }catch(e){}
   bar();
 };

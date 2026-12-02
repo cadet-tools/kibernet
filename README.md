@@ -79,6 +79,10 @@ assets/qrcode.min.js, assets/jsqr.min.js   QR ģenerēšana un skenēšana (MIT)
 
 Saturu (ziņas, profilus, jautājumus) maina `assets/content.js`. Visi avoti, profili un ziņas ir izdomāti.
 
+## Izstrādātājs
+
+**cadet.lv** (https://cadet.lv). Logo fails: `assets/cadet-logo.svg`. Lai nomainītu logo, aizstāj šo failu ar tādu pašu nosaukumu (vai nomaini ceļu funkcijā `credit()` failā `assets/app.js`).
+
 ---
 CADET.LV · cadet-tools
 

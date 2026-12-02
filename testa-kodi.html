@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=18">
+<link rel="stylesheet" href="assets/app.css?v=19">
 <style>
 #app{max-width:1200px}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:16px}
@@ -25,11 +25,11 @@
 <body>
 <div id="app"></div>
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=18"></script>
-<script src="assets/sound.js?v=18"></script>
-<script src="assets/content.js?v=18"></script>
-<script src="assets/icons.js?v=18"></script>
-<script src="assets/app.js?v=18"></script>
+<script src="assets/qrcode.min.js?v=19"></script>
+<script src="assets/sound.js?v=19"></script>
+<script src="assets/content.js?v=19"></script>
+<script src="assets/icons.js?v=19"></script>
+<script src="assets/app.js?v=19"></script>
 <script>
 "use strict";
 {
@@ -63,7 +63,7 @@ app.innerHTML=`
     <button class="ghost" onclick="cp(${k},this)">${ic("copy")} Kopēt teksta kodu</button>
     <textarea readonly class="mono" id="c${k}" onclick="this.select()">${enc(o)}</textarea>
   </div>`; }).join("")}</div>
-  <p class="footer">CADET.LV · KIBERNET · testa dati</p>`;
+  <div class="footer">${credit()}<br>testa dati</div>`;
 window.big=k=>{ const o=items[k].o; const d=document.createElement("div"); d.className="big"; d.onclick=()=>d.remove();
   d.innerHTML=`<div><div class="qr">${qrSvg(enc(o),8)}</div><b>${esc(o.n)} · ${o.x} XP</b><p class="mut">Pieskaries, lai aizvērtu</p></div>`; document.body.appendChild(d); };
 window.cp=(k,btn)=>{ const t=document.getElementById("c"+k); const ok=()=>{ btn.innerHTML=ic("check")+" Nokopēts"; setTimeout(()=>btn.innerHTML=ic("copy")+" Kopēt teksta kodu",1500); };

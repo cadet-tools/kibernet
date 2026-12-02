@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=18">
+<link rel="stylesheet" href="assets/app.css?v=19">
 <style>
 #app{max-width:980px;padding:28px 22px 60px}
 h1{font-size:40px}
@@ -54,11 +54,11 @@ td.t{font-family:var(--m);white-space:nowrap;color:var(--cy)}
 <body>
 <div id="app"></div>
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=18"></script>
-<script src="assets/sound.js?v=18"></script>
-<script src="assets/content.js?v=18"></script>
-<script src="assets/icons.js?v=18"></script>
-<script src="assets/app.js?v=18"></script>
+<script src="assets/qrcode.min.js?v=19"></script>
+<script src="assets/sound.js?v=19"></script>
+<script src="assets/content.js?v=19"></script>
+<script src="assets/icons.js?v=19"></script>
+<script src="assets/app.js?v=19"></script>
 <script>
 "use strict";
 {
@@ -68,7 +68,7 @@ const sec=(n,t)=>`<h2><span class="n">${n}</span>${t}</h2>`;
 document.getElementById("app").innerHTML=`
 <div class="top"><div><span class="tag">${ic("book")} Instrukcija instruktoram</span><h1 style="margin-top:10px">${logo()} · Operācija “Signāls”</h1>
 <p class="mut">Jaunsardzes nodarbība H.4.1 · Medijpratība, n-etiķete, komentāri internetā · 80 min · ${MISSIONS.length} misijas · 3 trauksmes</p></div>
-<span class="sp"></span><button class="noprint ghost" onclick="print()">${ic("download")} Drukāt / PDF</button></div>
+<span class="sp"></span>${credit()}<button class="noprint ghost" onclick="print()">${ic("download")} Drukāt / PDF</button></div>
 
 <div class="callout ok">${ic("checkcircle")}<div><b>Īsumā:</b> jaunsargi telefonos komandās iziet misijas, tu uzraugi, pieņem ziņojumus un iedod kodus. Beigās noskenē viņu QR, un uz ekrāna parādās komandu reitings. Serveris nav vajadzīgs: viss glabājas ierīcēs.</div></div>
 
@@ -136,7 +136,7 @@ ${sec(7,"Pēc nodarbības")}
   <li><span>Panelis → Rezultāti → <b>Notīrīt</b>, lai nākamajā nodarbībā sāktu no nulles.</span></li>
   <li><span>Prezentācijā: “No jauna”, lai pulkstenis sāktu no 0.</span></li>
 </ul>
-<p class="footer">CADET.LV · KIBERNET</p>`;
+<div class="footer">${credit()}</div>`;
 document.querySelectorAll("#chk li").forEach(li=>li.onclick=()=>li.classList.toggle("done"));
 }
 </script>

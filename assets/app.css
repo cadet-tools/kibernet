@@ -336,3 +336,10 @@ video{width:100%;border-radius:14px;background:#000}
 .cdbar i{display:block;height:100%;width:100%;background:currentColor;opacity:.85;border-radius:9px}
 .scanok.ok .cdbar i{background:var(--li)}.scanok.up .cdbar i{background:var(--cy)}.scanok.dup .cdbar i{background:var(--amb)}.scanok.err .cdbar i{background:var(--red)}
 .scanok.ready{background:rgba(6,30,40,.6);color:var(--cy)}
+
+/* izstrādātājs */
+.credit{display:inline-flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(16,26,46,.55);color:var(--mut);text-decoration:none;font:500 12px var(--m);letter-spacing:.06em;text-transform:none;transition:border-color .2s}
+.credit:hover{border-color:var(--cy);color:var(--tx)}
+.credit img{height:22px;width:auto;display:block}
+.credit b{color:var(--tx)}
+.footer .credit{margin:4px 0 8px}

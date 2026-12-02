@@ -51,6 +51,7 @@ function ask(msg,yes,cb){
   document.body.appendChild(d);
 }
 function qrSvg(text,cell){ const q=qrcode(0,"L"); q.addData(text); q.make(); return q.createSvgTag({cellSize:cell||4,margin:2,scalable:true}); }
+function credit(cls){ return `<a class="credit ${cls||""}" href="https://cadet.lv" target="_blank" rel="noopener"><img src="assets/cadet-logo.svg?v=1" alt="CADET.LV"><span>Izstrādātājs: <b>cadet.lv</b></span></a>`; }
 function logo(size){ return `<span style="font-weight:700;letter-spacing:-.01em${size?`;font-size:${size}px`:""}">KIBER<span style="color:var(--cy)">NET</span></span>`; }
 
 // ---------- STATE ----------
@@ -148,7 +149,7 @@ function renderJoin(){
       <p class="small mut">Neraksti uzvārdu pilnībā: tas ir labs ieradums internetā.</p>
     </div>
     <div class="bottom"><div class="in"><button class="full" onclick="joinNext()">Turpināt ${ic("right")}</button></div></div>
-    <p class="footer">CADET.LV · KIBERNET</p>`;
+    <div class="footer">${credit()}</div>`;
   } else if(J.step===1){
     const sizes=[[1,"1","Viens pats"],[2,"2","Divatā"],[3,"3","Trijatā"],[4,"4+","4 un vairāk"]];
     app.innerHTML = `
@@ -257,7 +258,7 @@ function renderHub(){
       <div class="pts">${d?`${d.score}<span class="mut small">/${d.max}</span>`:""}</div>
     </div>`;}).join("")}
   <div class="bottom"><div class="in"><button class="full ${allDone?"li":"ghost"}" onclick="go('submit')">${ic("upload")} ${allDone?"Iesniegt rezultātus instruktoram":"Parādīt starprezultātu (QR)"}</button></div></div>
-  <p class="footer">CADET.LV · KIBERNET<br><span onclick="resetMe()" style="text-decoration:underline;cursor:pointer">sākt no jauna šajā ierīcē</span></p>`;
+  <div class="footer">${credit()}<br><span onclick="resetMe()" style="text-decoration:underline;cursor:pointer">sākt no jauna šajā ierīcē</span></div>`;
 }
 function resetMe(){ ask("Dzēst visus šīs ierīces rezultātus un sākt no jauna?",{t:"Dzēst",cls:"red"},()=>{ try{localStorage.removeItem(KEY)}catch(e){} S=null; J={name:"",team:null,size:null,roles:[],step:0}; go("start"); }); }
 
@@ -711,7 +712,7 @@ function renderInstr(){
   app.classList.add("wide");
   if(!I.ok){
     app.innerHTML=`<div style="max-width:360px;margin:60px auto;text-align:center"><div class="bigic">${ic("shieldcheck")}</div><h1 style="margin:14px 0 4px">${logo()}</h1><span class="tag">Instruktora panelis</span><h2 style="margin:18px 0 10px">Ievadi PIN</h2>
-      <input id="pin" class="codein" inputmode="numeric" maxlength="4" placeholder="····" onkeydown="if(event.key==='Enter')pinGo()"><button class="full" style="margin-top:12px" onclick="pinGo()">Ieiet</button></div>`; return;
+      <input id="pin" class="codein" inputmode="numeric" maxlength="4" placeholder="····" onkeydown="if(event.key==='Enter')pinGo()"><button class="full" style="margin-top:12px" onclick="pinGo()">Ieiet</button><div class="footer">${credit()}</div></div>`; return;
   }
   const tabs=[["codes","key","Kodi"],["scan","scan","Skenēt"],["board","trophy","Komandas"],["table","table","Rezultāti"],["plan","calendar","Plāns"]];
   let body="";
@@ -784,7 +785,7 @@ function renderInstr(){
   }
   app.innerHTML=`<div class="ihead"><div class="ititle"><span class="tag">Instruktora panelis</span><h2>${logo()} · štābs</h2></div>
     <div class="iacts"><a class="ibtn" href="instrukcija.html" target="_blank" aria-label="Instrukcija">${ic("book")}<span class="lbl">Instrukcija</span></a><a class="ibtn pri" href="prezentacija.html" target="_blank" aria-label="Prezentācija">${ic("broadcast")}<span class="lbl">Prezentācija</span></a>${sndBtn()}<button class="ibtn" onclick="stopScan();I.ok=false;try{sessionStorage.removeItem('kn.instr')}catch(e){};render()" aria-label="Iziet">${ic("logout")}<span class="lbl">Iziet</span></button></div></div>
-    <nav class="ins-tabs">${tabs.map(([k,i,n])=>`<button class="${I.tab===k?"sel":""}" onclick="stopScan();I.tab='${k}';render();window.scrollTo(0,0)">${ic(i)}<span>${n}</span></button>`).join("")}</nav>${body}`;
+    <nav class="ins-tabs">${tabs.map(([k,i,n])=>`<button class="${I.tab===k?"sel":""}" onclick="stopScan();I.tab='${k}';render();window.scrollTo(0,0)">${ic(i)}<span>${n}</span></button>`).join("")}</nav>${body}<div class="footer">${credit()}</div>`;
 }
 function pinGo(){ if($("#pin").value===CFG.instrPin){ I.ok=true; try{sessionStorage.setItem("kn.instr","1")}catch(e){} render(); } else { toast("Nepareizs PIN"); } }
 function exportCsv(){
