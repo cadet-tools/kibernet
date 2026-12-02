@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b14">
+<title>KIBERNET · Testa panelis</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+#app{max-width:none;padding:16px 20px 40px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl button{font-size:14px;padding:10px 13px}
+.ctl select{width:auto;font-size:14px;padding:10px 12px}
+.ctl .sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+button.ok{background:var(--li)}
+button.no{background:var(--amb)}
+.phones{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory}
+.phone{flex:none;width:392px;scroll-snap-align:start;border:1px solid var(--line);border-radius:26px;background:var(--panel);padding:10px;box-shadow:0 20px 60px -30px #000}
+.phone .ph{display:flex;align-items:center;gap:8px;padding:2px 4px 10px}
+.phone .ph .i{color:var(--cy)}
+.phone .ph button{padding:7px 9px;font-size:12px;border-radius:9px}
+.phone iframe{display:block;width:370px;height:760px;border:0;border-radius:18px;background:var(--bg)}
+.prog td,.prog th{white-space:nowrap}
+.mini{display:inline-grid;place-items:center;min-width:34px;padding:2px 5px;border-radius:6px;font-family:var(--m);font-size:12px;background:#0a1120;border:1px solid var(--line);color:var(--mut)}
+.mini.d{color:var(--li);border-color:rgba(182,255,59,.4)}
+.mini.c{color:var(--cy);border-color:var(--cy)}
+.codes{display:flex;gap:14px;flex-wrap:wrap}
+.codes div{font-family:var(--m)}
+.codes b{color:var(--li);font-size:20px}
+.log{font-family:var(--m);font-size:12px;color:var(--mut);max-height:90px;overflow:auto;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>window.KN_MODE="lib";</script>
+<script src="assets/qrcode.min.js"></script>
+<script src="assets/content.js"></script>
+<script src="assets/icons.js"></script>
+<script src="assets/app.js"></script>
+<script>
+"use strict";
+{
+const root = document.getElementById("app");
+let team = (()=>{ try{ return localStorage.getItem("kibernet.test.team")||"vilki"; }catch(e){ return "vilki"; } })();
+let log = [];
+const slot = r => "test-"+r.id;
+const src = r => `index.html?slot=${slot(r)}&test=1&role=${r.id}&team=${team}&name=${encodeURIComponent("Tests "+r.n)}`;
+const frames = () => ROLES.map(r=>({r, f:document.getElementById("f-"+r.id)}));
+const kn = f => { try{ return f.contentWindow.KN; }catch(e){ return null; } };
+function note(t){ log.unshift(new Date().toLocaleTimeString("lv-LV")+"  "+t); log=log.slice(0,30); const el=document.getElementById("log"); if(el) el.innerHTML=log.map(esc).join("<br>"); }
+
+function shell(){
+  root.innerHTML = `
+  <div class="top">
+    <div><span class="tag">${ic("sliders")} Testa panelis</span><h2 style="margin-top:8px">${logo()} · visas lomas vienlaikus</h2></div>
+    <span class="sp"></span>
+    <a class="btn ghost" style="text-decoration:none;color:var(--tx);border:1px solid var(--line);background:transparent" href="index.html" target="_blank">${ic("users")} Dalībnieka skats</a>
+    <a class="btn" style="text-decoration:none" href="instruktors.html" target="_blank">${ic("shieldcheck")} Instruktora panelis</a>
+  </div>
+
+  <div class="card">
+    <div class="ctl">
+      <b class="small mut mono">VISI:</b>
+      <button class="ok" onclick="allDo(k=>k.step(true),'solis pareizi')">${ic("check")} Solis pareizi</button>
+      <button class="no" onclick="allDo(k=>k.step(false),'solis nepareizi')">${ic("x")} Solis nepareizi</button>
+      <button class="ok" onclick="allDo(k=>k.mission(true),'misija pareizi')">${ic("skip")} Misija pareizi</button>
+      <button onclick="allDo(k=>k.mission('mix'),'misija jaukti')">${ic("sparkles")} Misija jaukti</button>
+      <span class="sep"></span>
+      <select id="jump">${MISSIONS.map((m,i)=>`<option value="${i}">Pāriet uz ${i+1}. ${m.n}</option>`).join("")}<option value="${MISSIONS.length}">Viss izpildīts</option></select>
+      <button class="ghost" onclick="const n=+document.getElementById('jump').value;allDo(k=>k.jumpTo(n),'pāreja uz misiju '+(n+1))">${ic("right")} Pāriet</button>
+      <span class="sep"></span>
+      <select id="team" onchange="setTeam(this.value)">${TEAMS.map(t=>`<option value="${t.id}" ${t.id===team?"selected":""}>Komanda: ${t.n}</option>`).join("")}</select>
+      <button class="ghost" onclick="resetAll()">${ic("refresh")} Atiestatīt visus</button>
+      <span class="sep"></span>
+      <button onclick="sendAll()">${ic("upload")} Sūtīt rezultātus instruktoram</button>
+      <button class="ghost" onclick="clearTest()">${ic("trash")} Dzēst testa rezultātus</button>
+    </div>
+    <div id="log" class="log"></div>
+  </div>
+
+  <div class="ins-grid">
+    <div class="card"><span class="tag">${ic("key")} Šodienas kodi</span>
+      <div class="codes" style="margin-top:10px">${CODES.map(c=>`<div>${c.id} <b>${codeFor(c.id)}</b><br><span class="small mut">${c.n}</span></div>`).join("")}</div>
+      <div class="codes" style="margin-top:12px">${ROLES.map(r=>`<div class="small">#${r.no} ${r.n}<br><b style="font-size:15px">${r.frag}</b></div>`).join("")}</div>
+    </div>
+    <div class="card" style="overflow:auto"><span class="tag">${ic("activity")} Komandas virzība</span>
+      <table class="prog" style="margin-top:8px"><thead><tr><th>Loma</th><th>Tagad</th><th>XP</th><th>Līmenis</th>${MISSIONS.map((m,i)=>`<th>M${i+1}</th>`).join("")}<th>Atslēgas</th><th>Kodi</th></tr></thead><tbody id="prog"></tbody></table>
+    </div>
+  </div>
+
+  <div class="phones">${ROLES.map(r=>`
+    <div class="phone">
+      <div class="ph"><span class="hdic">${ic(r.i)}</span><b class="sp">${r.n}</b>
+        <button class="ok" title="Solis pareizi" onclick="one('${r.id}',k=>k.step(true))">${ic("check")}</button>
+        <button class="no" title="Solis nepareizi" onclick="one('${r.id}',k=>k.step(false))">${ic("x")}</button>
+        <button class="ok" title="Misija pareizi" onclick="one('${r.id}',k=>k.mission(true))">${ic("skip")}</button>
+        <button class="ghost" title="Atiestatīt" onclick="one('${r.id}',k=>k.reset())">${ic("refresh")}</button>
+      </div>
+      <iframe id="f-${r.id}" src="${src(r)}" title="${r.n}"></iframe>
+    </div>`).join("")}
+  </div>
+  <p class="footer">Katra loma darbojas savā atsevišķā krātuvē (slot). Testa rezultāti instruktora panelī ir atzīmēti ar “TESTS”.</p>`;
+}
+window.allDo = (fn,label)=>{ frames().forEach(({r,f})=>{ const k=kn(f); if(k){ try{ fn(k); }catch(e){ note(r.n+": kļūda "+e.message); } } }); note("Visi: "+label); setTimeout(progress,150); };
+window.one = (id,fn)=>{ const f=document.getElementById("f-"+id); const k=kn(f); if(!k){ note("Rāmis nav gatavs"); return; } const res=fn(k); note(roleOf(id).n+": "+(res||"ok")); setTimeout(progress,150); };
+window.resetAll = ()=>{ ask("Atiestatīt visu lomu progresu?",{t:"Atiestatīt",cls:"red"},()=>{ allDo(k=>k.reset(),"atiestatīts"); }); };
+window.setTeam = id=>{ team=id; try{ localStorage.setItem("kibernet.test.team",id); }catch(e){}
+  ROLES.forEach(r=>{ try{ localStorage.removeItem("kibernet.v1."+slot(r)); }catch(e){} document.getElementById("f-"+r.id).src=src(r); });
+  note("Komanda nomainīta uz "+teamOf(id).n+", progress notīrīts"); };
+window.sendAll = ()=>{ let n=0; frames().forEach(({f})=>{ const k=kn(f); const p=k&&k.payload(); if(p){ addResult(p); n++; } }); note("Nosūtīti "+n+" rezultāti uz instruktora paneli"); toast("Nosūtīti: "+n); };
+window.clearTest = ()=>{ const d=iData(); let n=0; for(const id in d.players){ if(d.players[id].te){ delete d.players[id]; n++; } } iSave(d); note("Dzēsti "+n+" testa rezultāti"); };
+
+function progress(){
+  const tb=document.getElementById("prog"); if(!tb) return;
+  tb.innerHTML = frames().map(({r,f})=>{
+    const k=kn(f); const s=k&&k.state();
+    if(!s) return `<tr><td>${r.n}</td><td colspan="${MISSIONS.length+5}" class="mut small">ielādē…</td></tr>`;
+    return `<tr><td><span class="row" style="gap:6px">${ic(r.i)} ${r.n}</span></td>
+      <td class="small">${s.cur?`${s.cur.n} · ${s.cur.idx+1}/${s.cur.len} <span class="mut">(${s.cur.type})</span>`:'<span class="mut">misiju karte</span>'}</td>
+      <td class="pts">${s.xp}</td><td class="small">${s.rank}</td>
+      ${s.done.map((v,i)=>`<td><span class="mini ${v!==null?"d":(s.cur&&s.cur.id===MISSIONS[i].id?"c":"")}">${v!==null?v:"·"}</span></td>`).join("")}
+      <td class="mono small" style="color:var(--li)">${s.frags.join(" ")||"–"}</td><td class="mono small">${s.codes.join(" ")||"–"}</td></tr>`;
+  }).join("");
+}
+shell(); setInterval(progress,1000);
+}
+</script>
+</body>
+</html>

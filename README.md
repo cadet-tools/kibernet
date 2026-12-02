@@ -1,0 +1,65 @@
+# KIBERNET · Operācija “Signāls”
+
+Interaktīva komandu spēle Jaunsardzes nodarbībai **H.4.1. Medijpratība, n-etiķete, komentāri internetā** (2×40 min).
+
+Jaunsargi savos telefonos iziet 8 misijas, iegūst XP un uzlabo savu tēlu “Sargu”. Katrs komandā pilda savu lomu, un fināla operācijā komandai jāsaliek kopā visu lomu atslēgas vārdi. Pie instruktora jaunsargi nāk ziņot kā pie pieaugušā un saņem kodu kā parakstu. Beigās katrs parāda rezultātu QR, instruktors to noskenē un redz komandu reitingu.
+
+**Nav servera un nav datubāzes.** Viss notiek un glabājas katrā ierīcē (localStorage).
+
+## Paneļi
+
+| Lapa | Kam | Saite |
+|---|---|---|
+| `index.html` | Dalībnieks (jaunsargs) | https://cadet-tools.github.io/kibernet/ |
+| `instruktors.html` | Instruktors: kodi, pievienošanās QR, skeneris, komandu reitings, rezultāti, plāns | https://cadet-tools.github.io/kibernet/instruktors.html |
+| `tests.html` | Testēšana: visas 4 lomas vienlaikus, soļu/misiju automātiska izpilde, pāreja uz jebkuru misiju | https://cadet-tools.github.io/kibernet/tests.html |
+
+Instruktora PIN pēc noklusējuma ir **1918**. To maina failā `assets/content.js` (`CFG.instrPin`).
+
+## Lomas
+
+| # | Loma | Specialitāte | Atslēgas vārds |
+|---|---|---|---|
+| 1 | Analītiķis | 2. Ziņu plūsma | PĀRBAUDI |
+| 2 | Izlūks | 3. Digitālās pēdas | SARGĀ |
+| 3 | Botu mednieks | 4. Botu medības | ATMASKO |
+| 4 | Moderators | 5. Komentāru sargs | CIENI |
+
+Savā specialitātē loma saņem +25% XP un (ar ≥50%) atslēgas vārdu.
+
+## Misijas un laiks (80 min)
+
+| Min | Misija |
+|---|---|
+| 0–5 | Ievads, pievienošanās, komandas un lomas |
+| 5–13 | 1. Brīfings: informācijas vide |
+| 13–28 | 2. Ziņu plūsma (+ kods K1 “Ziņo štābam”) |
+| 28–40 | 3. Digitālās pēdas |
+| 40–47 | 4. Botu medības |
+| 47–59 | 5. Komentāru sargs |
+| 59–66 | 6. Trauksmes signāls (+ kods K2 “Pastāsti pieaugušajam”) |
+| 66–73 | 7. Komandas operācija: VAIROGS (+ kods K3) |
+| 73–78 | 8. Kontrole (J1–J3 no nodarbības plāna) |
+| 78–80 | QR skenēšana, reitings, kļūdu apskats |
+
+## Kodi
+
+Kodi K1–K3 tiek ģenerēti no datuma un `CFG.salt`, tāpēc mainās katru dienu un ir redzami instruktora panelī. Tā ir nodarbības mehānika, nevis drošības sistēma: kodi un PIN ir atrodami lapas pirmkodā.
+
+## Faili
+
+```
+index.html          dalībnieks
+instruktors.html    instruktora panelis
+tests.html          testa panelis
+assets/content.js   viss saturs: misijas, lomas, komandas, PIN
+assets/app.js       dzinējs
+assets/icons.js     SVG ikonas
+assets/app.css      dizains
+assets/qrcode.min.js, assets/jsqr.min.js   QR ģenerēšana un skenēšana (MIT)
+```
+
+Saturu (ziņas, profilus, jautājumus) maina `assets/content.js`. Visi avoti, profili un ziņas ir izdomāti.
+
+---
+CADET.LV · cadet-tools
