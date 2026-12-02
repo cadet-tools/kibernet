@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=20">
+<link rel="stylesheet" href="assets/app.css?v=21">
 <style>
 html,body{height:100%;overflow:hidden}
 body{background:#05080f}
@@ -78,9 +78,9 @@ ol.steps li:before{content:counter(s);flex:none;width:46px;height:46px;border-ra
 #notes.on{display:block;animation:pop .2s}
 #notes b.h{font:700 12px var(--m);letter-spacing:.15em;color:var(--amb);display:block;margin-bottom:6px}
 /* misc */
-.qrbig{background:#fff;padding:16px;border-radius:22px;box-shadow:0 0 0 6px rgba(62,240,255,.25),0 30px 80px -20px rgba(62,240,255,.5)}
-.qrbig svg{width:380px;height:380px;display:block}
-.url{font:700 24px var(--m);color:var(--cy);word-break:break-all}
+.qrbig{display:inline-flex;align-items:center;justify-content:center;background:#fff;padding:18px;border-radius:22px;box-shadow:0 0 0 6px rgba(62,240,255,.25),0 30px 80px -20px rgba(62,240,255,.5)}
+.qrbig svg{width:380px;height:380px;display:block;margin:0 auto}
+.url{font:700 22px var(--m);color:var(--cy);word-break:break-all;text-align:center}
 .rolecard{display:flex;flex-direction:column;gap:10px}
 .rolecard .rc-i{width:72px;height:72px;border-radius:20px;display:grid;place-items:center;background:rgba(62,240,255,.1);border:1px solid rgba(62,240,255,.35);color:var(--cy)}
 .rolecard .rc-i .i{width:38px;height:38px}
@@ -196,11 +196,11 @@ kbd{font:600 14px var(--m);padding:3px 7px;border-radius:6px;border:1px solid va
 <div id="notes"></div>
 
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=20"></script>
-<script src="assets/sound.js?v=20"></script>
-<script src="assets/content.js?v=20"></script>
-<script src="assets/icons.js?v=20"></script>
-<script src="assets/app.js?v=20"></script>
+<script src="assets/qrcode.min.js?v=21"></script>
+<script src="assets/sound.js?v=21"></script>
+<script src="assets/content.js?v=21"></script>
+<script src="assets/icons.js?v=21"></script>
+<script src="assets/app.js?v=21"></script>
 <script>
 "use strict";
 {
@@ -243,7 +243,7 @@ L.push({id:"how", note:"Šis ir galvenais slaids: izstāsti visu gaitu no sākum
 L.push({id:"join", note:"Rādi šo slaidu, kamēr visi pievienojas. Staigā pa klasi: komandas, komandas izmērs, lomas. Pārliecinies, ka katrā komandā ir visas 4 lomas (vai papildlomas).", html:`
   ${kick("phone","Pievienojies operācijai")}
   <div style="display:grid;grid-template-columns:auto 1fr;gap:80px;align-items:center;flex:1">
-    <div class="rv" style="text-align:center"><div class="qrbig">${qrSvg(PLAYER_URL,6)}</div><div class="url" style="margin-top:18px">${esc(PLAYER_URL.replace(/^https?:\/\//,""))}</div></div>
+    <div class="rv" style="display:flex;flex-direction:column;align-items:center"><div class="qrbig">${qrSvg(PLAYER_URL,6)}</div><div class="url" style="margin-top:18px">${esc(PLAYER_URL.replace(/^https?:\/\//,""))}</div></div>
     <ol class="steps rv">
       <li><span>Noskenē QR ar telefona kameru</span></li>
       <li><span>Ieraksti <b>vārdu</b> (bez pilna uzvārda)</span></li>
