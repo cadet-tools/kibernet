@@ -77,3 +77,7 @@ Saturu (ziņas, profilus, jautājumus) maina `assets/content.js`. Visi avoti, pr
 
 ---
 CADET.LV · cadet-tools
+
+## Atjauninot
+
+Pēc izmaiņām `assets/` failos palielini versijas numuru `?v=` visos trīs HTML failos (piem. `?v=3` → `?v=4`). Tad telefoni noteikti ielādēs jaunos failus, nevis vecos no kešatmiņas.
