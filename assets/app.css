@@ -266,7 +266,13 @@ video{width:100%;border-radius:14px;background:#000}
 .kcard .kcode .secret{min-height:54px;width:100%;box-sizing:border-box;justify-content:center;padding:10px 8px;font-size:18px;letter-spacing:.1em}
 .kcard .kcode .secret.open{font-size:34px;letter-spacing:.14em;border:1px solid var(--li);background:rgba(182,255,59,.06)}
 .kcard .kd{margin:0;font-size:13px;line-height:1.45;color:var(--mut);text-align:left;overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:10px}
-@media (min-width:900px){.ins-grid{align-items:start}.ins-grid>div>.card:first-child{margin-top:0}}
+@media (min-width:900px){
+  .ins-grid{align-items:stretch}
+  .ins-grid>div:not(.card){display:flex;flex-direction:column;gap:12px;min-width:0}
+  .ins-grid>div:not(.card)>*{margin:0}
+  .ins-grid>div:not(.card)>.card:last-child{flex:1}
+  .ins-grid>.card{margin:0}
+}
 .lbnum{font-size:34px}
 .pcards{display:none}
 .pcard{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
