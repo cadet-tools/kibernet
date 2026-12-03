@@ -259,9 +259,13 @@ video{width:100%;border-radius:14px;background:#000}
 .wrow b{text-align:right}
 .only-m{display:none}
 .kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
-.kgrid .kcard{margin:0;display:flex;flex-direction:column;gap:6px}
-.kgrid .kcard .bigcode{margin:4px 0}
-.kgrid .kcard p{margin:0;font-size:13px}
+.kgrid .kcard{margin:0;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px;text-align:center}
+.kcard .kh{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.kcard .kwhen{font:500 11px var(--m);color:var(--mut);letter-spacing:.04em;white-space:nowrap}
+.kcard .kt{font-size:16px;line-height:1.25;min-height:2.5em;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere;hyphens:auto}
+.kcard .kcode .secret{min-height:54px;width:100%;box-sizing:border-box;justify-content:center;padding:10px 8px;font-size:18px;letter-spacing:.1em}
+.kcard .kcode .secret.open{font-size:34px;letter-spacing:.14em;border:1px solid var(--li);background:rgba(182,255,59,.06)}
+.kcard .kd{margin:0;font-size:13px;line-height:1.45;color:var(--mut);text-align:left;overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:10px}
 @media (min-width:900px){.ins-grid{align-items:start}.ins-grid>div>.card:first-child{margin-top:0}}
 .lbnum{font-size:34px}
 .pcards{display:none}
@@ -287,12 +291,14 @@ video{width:100%;border-radius:14px;background:#000}
   .ins-tabs button.sel{color:var(--cy)!important;background:rgba(62,240,255,.1)!important}
   .card{padding:14px;border-radius:14px}
   .bigcode{font-size:38px}
-  .kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
-  .kgrid .kcard{margin:0;padding:10px;text-align:center}
-  .kgrid .kcard .row{flex-direction:column;gap:4px}
-  .kgrid .kcard b{font-size:12px;line-height:1.2}
-  .kgrid .kcard .bigcode{font-size:26px;letter-spacing:.06em;margin:4px 0}
-  .kgrid .kcard p{display:none}
+  .kgrid{gap:8px;margin:10px 0}
+  .kgrid .kcard{padding:10px 8px;gap:8px}
+  .kcard .kh{flex-direction:column;gap:2px}
+  .kcard .kwhen{font-size:10px}
+  .kcard .kt{font-size:12px;min-height:3.2em}
+  .kcard .kcode .secret{min-height:40px;font-size:14px;padding:8px 4px;letter-spacing:.06em}
+  .kcard .kcode .secret.open{font-size:22px;letter-spacing:.08em}
+  .kcard .kd{display:none}
   .wrow{grid-template-columns:1fr 46px;gap:4px 8px;margin-top:10px}
   .wrow .wl{grid-column:1/-1}
   .only-d{display:none}
@@ -380,7 +386,6 @@ video{width:100%;border-radius:14px;background:#000}
 .bigcode .secret.open{font-size:inherit;border:0;background:none;padding:0}
 .tchip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:9px;background:#0a1120;border:1px solid var(--line);font:600 13px var(--m)}
 .tchip .i{width:14px;height:14px;color:var(--red)}
-.kgrid .secret{justify-content:center}
 @media (max-width:700px){ .kgrid .secret small{display:none} .kgrid .secret{padding:6px 8px;letter-spacing:.05em} }
 
 .wishes{display:grid;gap:6px;margin-top:10px}
