@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=37">
+<link rel="stylesheet" href="assets/app.css?v=38">
 <style>
 html,body{height:100%;overflow:hidden}
 body{background:#05080f}
@@ -200,11 +200,11 @@ kbd{font:600 14px var(--m);padding:3px 7px;border-radius:6px;border:1px solid va
 <div id="notes"></div>
 
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=37"></script>
-<script src="assets/sound.js?v=37"></script>
-<script src="assets/content.js?v=37"></script>
-<script src="assets/icons.js?v=37"></script>
-<script src="assets/app.js?v=37"></script>
+<script src="assets/qrcode.min.js?v=38"></script>
+<script src="assets/sound.js?v=38"></script>
+<script src="assets/content.js?v=38"></script>
+<script src="assets/icons.js?v=38"></script>
+<script src="assets/app.js?v=38"></script>
 <script>
 "use strict";
 {
@@ -397,13 +397,18 @@ addEventListener("resize",fit); fit();
 const LK="kibernet.pres";
 let P=(()=>{ try{ return JSON.parse(localStorage.getItem(LK))||{}; }catch(e){ return {}; } })();
 function psave(){ try{ localStorage.setItem(LK,JSON.stringify(P)); }catch(e){} }
-window.startLesson=()=>{ if(P.t0){ ask("Sākt nodarbības pulksteni no jauna?",{t:"No jauna",cls:"red"},()=>{ P.t0=Date.now(); P.al={}; psave(); bar(); }); return; } P.t0=Date.now(); P.al={}; psave(); SFX.join(); bar(); };
-function lessonMin(){ return P.t0 ? (Date.now()-P.t0)/60000 : 0; }
+window.startLesson=()=>{ if(P.t0){ ask(lessonOver()?"Nodarbība beigusies. Notīrīt pulksteni?":"Apturēt nodarbības pulksteni? To var sākt no jauna.",{t:lessonOver()?"Notīrīt":"Apturēt",cls:"red"},()=>{ P.t0=0; P.al={}; psave(); bar(); }); return; } P.t0=Date.now(); P.al={}; psave(); SFX.join(); bar(); };
+function lessonMin(){ return P.t0 ? Math.min(CFG.lessonMin,(Date.now()-P.t0)/60000) : 0; }
+function lessonOver(){ return !!P.t0 && Date.now()-P.t0 >= CFG.lessonMin*60000; }
+// vecs pulkstenis (piem., no vakardienas) pats notīrās 30 min pēc nodarbības beigām
+if(P.t0 && Date.now()-P.t0 > (CFG.lessonMin+30)*60000){ P.t0=0; P.al={}; psave(); }
 window.bar=function(){
   const c=document.getElementById("clock");
-  if(P.t0){ const s=Math.floor((Date.now()-P.t0)/1000); c.innerHTML=`${ic("clock")} ${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")} <span class="mut" style="font-size:14px">/ ${CFG.lessonMin}:00</span>`; }
+  if(P.t0 && Date.now()-P.t0 > (CFG.lessonMin+30)*60000){ P.t0=0; P.al={}; psave(); }
+  if(P.t0 && lessonOver()){ c.innerHTML=`${ic("clock")} <span style="color:var(--red)">${CFG.lessonMin}:00 · nodarbība beigusies</span>`; }
+  else if(P.t0){ const s=Math.floor((Date.now()-P.t0)/1000); c.innerHTML=`${ic("clock")} ${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")} <span class="mut" style="font-size:14px">/ ${CFG.lessonMin}:00</span>`; }
   else c.innerHTML=`${ic("clock")} <span class="mut" style="font-size:16px">pulkstenis nav sākts</span>`;
-  document.getElementById("startBtn").innerHTML = P.t0 ? `${ic("refresh")} No jauna` : `${ic("play")} Sākt nodarbību`;
+  document.getElementById("startBtn").innerHTML = P.t0 ? (lessonOver()?`${ic("refresh")} Notīrīt`:`${ic("square")} Apturēt`) : `${ic("play")} Sākt nodarbību`;
   document.getElementById("startBtn").className = P.t0 ? "" : "go";
   document.getElementById("sndB").innerHTML = ic(SFX.on?"volume":"volumeoff");
   document.getElementById("cnt").textContent = (cur+1)+" / "+L.length;

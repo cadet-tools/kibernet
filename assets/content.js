@@ -16,6 +16,7 @@ const CFG = {
   instrPin: "1918",     // instruktora PIN (panelim un katra koda atklāšanai)
   salt: "CADET-H41",    // sāls kodu ģenerēšanai (nomainot mainās visi kodi)
   lessonMin: 80,
+  endWipeMin: 10,       // pēc visu misiju pabeigšanas ierīce pati notīrās pēc 10 min (var pieslēgties nākamais)
   alarmEvery: 5,        // trauksme ik pēc 5 min pēc pasaules pulksteņa (= 16 reizes 80 min). Punkti par trauksmi mērogojas, lai kopsumma paliek līdzsvarā.
   alarmFull: 20,        // sekundes pilniem punktiem
   alarmMax: 60          // sekundes, līdz kurām trauksmi var atvairīt

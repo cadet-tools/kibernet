@@ -260,6 +260,7 @@ function renderHub(){
     <div class="rank">${r.n}</div>
     <div class="small mut" style="margin-top:4px">${nx?`Līdz <b style="color:var(--tx)">${nx.n}</b>: ${nx.xp-x} XP · atbloķēs: ${nx.u}`:"Maksimālais līmenis sasniegts!"}</div>
   </div>
+  ${finCard()}
   ${sigActive().map(g=>`<div class="card alarmcard" onclick="openSignal('${g.id}')"><div class="row"><span class="hdic red">${ic(g.i)}</span><div class="sp"><span class="tag red">${ic("siren")} Trauksme</span><div style="font-weight:700;margin-top:4px">${g.title}</div><div class="small mut">Komanda jāsapulcina! Kods jāievada <b data-sigleft="${g.id}" style="color:var(--red)">${(l=>`${Math.floor(l/60)}:${String(l%60).padStart(2,"0")}`)(sigLeft(g))}</b> laikā.</div></div>${ic("right")}</div></div>`).join("")}
   ${Object.keys(S.frags).length?`<div class="card"><div class="row"><span class="tag">${ic("key")} Tava atslēga</span><span class="sp"></span><span class="small mut">pastāsti komandai!</span></div>
     ${Object.entries(S.frags).map(([k,v])=>`<div class="frag" style="margin-top:10px">#${roleOf(k).no} ${v}</div>`).join("")}</div>`:""}
@@ -316,6 +317,29 @@ function renderReview(){
     <div class="chips" style="margin:10px 0">${tabs}</div>
     <div class="revwrap">${body}</div>
     <div class="bottom"><div class="in row">${mi>0?`<button class="ghost sp" onclick="go('review',{mi:${mi-1}})">${ic("left")} Iepriekšējā</button>`:""}${mi<MISSIONS.length-1?`<button class="sp" onclick="go('review',{mi:${mi+1}})">Nākamā ${ic("right")}</button>`:`<button class="sp li" onclick="A={};go('hub')">Uz karti</button>`}</div></div>`;
+}
+// ---------- SPĒLES BEIGAS: ierīce notīrās pēc CFG.endWipeMin ----------
+function finLeft(){ return S&&S.fin ? Math.ceil((S.fin + (CFG.endWipeMin||10)*60000 - Date.now())/1000) : null; }
+function mmss(l){ l=Math.max(0,l); return Math.floor(l/60)+":"+String(l%60).padStart(2,"0"); }
+function finCard(){ const l=finLeft(); if(l===null) return "";
+  return `<div class="card glow fincard"><div class="row"><span class="hdic">${ic("flag")}</span><div class="sp"><span class="tag">${ic("checkcircle")} Spēle pabeigta</span><div style="font-weight:700;margin-top:6px">Tava dalība ir beigusies. Paldies!</div></div></div>
+    <ol class="small" style="margin:10px 0 0;padding-left:20px"><li><b>Parādi QR instruktoram</b>, lai rezultāts tiek ieskaitīts.</li><li>Pēc <b data-finleft style="color:var(--amb)">${mmss(l)}</b> šī ierīce notīrīsies, un varēs pieslēgties nākamais dalībnieks.</li></ol>
+    <div class="row" style="margin-top:12px"><button class="sp li" onclick="go('submit')">${ic("upload")} Rādīt QR</button><button class="ghost" onclick="resetMe()">${ic("refresh")} Notīrīt tagad</button></div></div>`; }
+function endWipe(){
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  if(TEST){ location.reload(); return; }
+  S=null; A={}; J={name:"",team:null,size:null,roles:[],step:0};
+  document.querySelectorAll(".modal").forEach(x=>x.remove());
+  go("start");
+  const d=document.createElement("div"); d.className="modal";
+  d.innerHTML=`<div class="box card" style="max-width:360px;text-align:center"><div class="bigic">${ic("flag")}</div><h2 style="margin:12px 0 6px">Spēle beigusies</h2><p class="mut">Iepriekšējā dalībnieka spēle ir beigusies, un ierīce ir notīrīta. Lai spēlētu, <b>pieslēdzies no jauna</b>: ievadi vārdu, izvēlies komandu un lomu.</p><button class="full" style="margin-top:12px" onclick="this.closest('.modal').remove()">Pieslēgties ${ic("right")}</button></div>`;
+  document.body.appendChild(d);
+}
+function finTick(){
+  if(MODE!=="player"||!S||!S.fin) return;
+  const l=finLeft();
+  if(l<=0){ endWipe(); return; }
+  document.querySelectorAll("[data-finleft]").forEach(e=>e.textContent=mmss(l));
 }
 function resetMe(){ ask("Dzēst visus šīs ierīces rezultātus un sākt no jauna?",{t:"Dzēst",cls:"red"},()=>{ try{localStorage.removeItem(KEY)}catch(e){} S=null; J={name:"",team:null,size:null,roles:[],step:0}; go("start"); }); }
 
@@ -592,7 +616,7 @@ function finishMission(){
       if(mx>0 && g>=mx*0.5){ S.frags[r.id]=r.frag; newFrags.push(r); } else missFrags.push(r); });
   }
   const newFrag=newFrags.length?newFrags:null;
-  S.cur=null; save();
+  S.cur=null; if(!S.fin && MISSIONS.every(x=>S.done[x.id])) S.fin=Date.now(); save();
   const after=rankIdx(xp());
   SFX.mission(); if(newFrag) setTimeout(()=>SFX.key(),650);
   go("result",{m, score, max, newFrag, missFrags, lvUp: after>before ? after : null});
@@ -607,6 +631,7 @@ function renderResult(){
       <div class="avwrap">${avatarSVG(rankIdx(xp()))}</div>
     </div>
     ${newFrag?newFrag.map(r=>`<div class="card glow"><span class="tag">${ic("key")} Atslēga iegūta</span><p>Kā <b>${r.n}</b> tu ieguvi komandas atslēgas vārdu <b>#${r.no}</b>:</p><div class="frag">${r.frag}</div><p class="small mut">Atceries to! Fināla operācijā komandai vajadzēs visus 4 vārdus.</p></div>`).join(""):""}
+    ${S.fin?`<div class="card glow"><span class="tag">${ic("flag")} Visas misijas izpildītas</span><p style="margin:8px 0 0">Spēle pabeigta! <b>Parādi QR instruktoram</b>. Ierīce notīrīsies pēc <b data-finleft style="color:var(--amb)">${mmss(finLeft())}</b>.</p><button class="full li" style="margin-top:10px" onclick="go('submit')">${ic("upload")} Rādīt QR</button></div>`:""}
     ${(route.a.missFrags||[]).length?`<div class="card"><p class="small" style="color:var(--amb)">Atslēgai vajag vismaz 50% lomas uzdevumos: ${route.a.missFrags.map(r=>r.n).join(", ")}. Pajautā instruktoram!</p></div>`:""}
     <div class="bottom"><div class="in"><button class="full li" onclick="go('hub')">Uz misiju karti ${ic("right")}</button></div></div>`;
   if(lvUp!==null) setTimeout(()=>levelUp(lvUp),500);
@@ -651,6 +676,7 @@ function renderSubmit(){
         <div><span>XP</span><b class="pts" style="font-size:26px">${x}<span class="small mut" style="font-size:15px"> / ${xpMax()} · ${pctOf(x,xpMax())}%</span></b></div>
       </div>
       <div class="small mut">${done}/${MISSIONS.length} misijas izpildītas</div>
+      ${S.fin?`<p class="small" style="color:var(--amb);margin:8px 0 0">${ic("clock")} Ierīce notīrīsies pēc <b data-finleft>${mmss(finLeft())}</b>. Parādi QR instruktoram, pirms laiks beidzas!</p>`:""}
     </div>
     <div class="card">
       <b class="row" style="gap:8px">${ic("help")} QR neskenējas?</b>
@@ -1019,6 +1045,7 @@ const KN = {
     while(S.cur && S.cur.mid===id && guard++<40){ this.step(mix ? Math.random()>.35 : correct); }
     return id;
   },
+  finIn(sec){ if(!S) return; S.fin=Date.now()-((CFG.endWipeMin||10)*60-sec)*1000; save(); return finLeft(); },
   jumpTo(n){ // atzīmē misijas pirms n kā izpildītas ar pilnu rezultātu
     if(!S||!S.player) return;
     S.cur=null;
@@ -1054,7 +1081,9 @@ function autoJoin(){
 // ---------- BOOT ----------
 if(MODE==="instr"){ try{ I.ok = sessionStorage.getItem("kn.instr")==="1"; }catch(e){} render(); }
 else if(MODE==="player"){
+  if(S && S.fin && finLeft()<=0){ try{localStorage.removeItem(KEY)}catch(e){} S=null; setTimeout(()=>{ if(!TEST){ const d=document.createElement('div'); d.className='modal'; d.innerHTML=`<div class="box card" style="max-width:360px;text-align:center"><div class="bigic">${ic('flag')}</div><h2 style="margin:12px 0 6px">Spēle beigusies</h2><p class="mut">Iepriekšējā spēle ir beigusies, ierīce notīrīta. Pieslēdzies no jauna!</p><button class="full" style="margin-top:12px" onclick="this.closest('.modal').remove()">Pieslēgties</button></div>`; document.body.appendChild(d);} },300); }
   autoJoin();
+  setInterval(finTick,1000);
   if(S && S.player) route={s:"hub"};
   render();
   setTimeout(checkSignals,800);
