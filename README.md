@@ -52,6 +52,8 @@ Trauksmes notiek **pēc pasaules pulksteņa ik 5 minūtes** (16 reizes 80 minūt
 
 ## Kodi
 
+Ja specialitātes misijā lomai ir mazāk par 50% un atslēgas vārds netiek iegūts, telefonā var **atkārtot lomas uzdevumus** (`CFG.keyRetries`, jaunais rezultāts aizstāj veco) vai saņemt vārdu **no instruktora ar PIN** (`CFG.keyPenalty` = −50 XP). Abi ieskaitās XP un reitingā.
+
 Kad dalībnieks pabeidz visas misijas, telefons parāda “Spēle pabeigta” un pēc 10 min (`CFG.endWipeMin`) pats notīrās, lai var pieslēgties nākamais. Prezentācijas nodarbības pulkstenis apstājas pie 80:00 (“nodarbība beigusies”), to var apturēt/notīrīt, un vecs pulkstenis notīrās pats.
 
 Spēles laikā telefons pareizās atbildes **nerāda** (tikai “Atbilde saglabāta”, punkti misijas beigās kā kopsumma). Pareizās atbildes un skaidrojumi ir **Atskatā**, kas atveras pēc visām misijām un nodarbības laika beigās vai ar instruktora PIN.

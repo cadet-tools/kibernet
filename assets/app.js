@@ -45,13 +45,15 @@ function xpMax(){ if(!S||!S.player) return 0; const rs=myRoles(); return MISSION
 function xpMaxOf(p){ if(p.xm) return p.xm; const rs=[p.r,...(p.e||[])]; const sb=ALARMS.reduce((a,g)=>a+sigBase(g),0)/ALARMS.length; return MISSIONS.reduce((a,m)=>a+missionMaxR(m,rs),0)+Math.round(((p.s&&p.s[1])||0)*sb); }
 // v2: nepildīta misija = null (negatīvs rezultāts ir iespējams); v1: -1
 function mOk(p,v){ return v!=null && !((p.v||1)<2 && v===-1); }
+function keyBadges(p){ return (p.pn?`<div class="small" style="color:var(--red);margin-top:4px">${ic("key")} atslēga no instruktora: ${(p.rk||[]).map(r=>roleOf(r).n).join(", ")} (−${p.pn} XP)</div>`:"")+((p.rt||[]).length?`<div class="small mut" style="margin-top:2px">${ic("refresh")} atkārtoja: ${(p.rt||[]).map(r=>roleOf(r).n).join(", ")}</div>`:""); }
 function pctOf(x,mx){ return mx>0?Math.max(0,Math.round(x/mx*100)):0; }
 function teamAgg(ps){ const sum=ps.reduce((a,p)=>a+p.x,0), msum=ps.reduce((a,p)=>a+xpMaxOf(p),0), n=ps.length||1; return {sum, msum, avg:ps.length?Math.round(sum/n):0, mavg:ps.length?Math.round(msum/n):0, pct:pctOf(sum,msum)}; }
 function myRoles(){ return S&&S.player ? [S.player.role, ...(S.player.extra||[])] : []; }
 function hasRole(id){ return myRoles().includes(id); }
-function misMinutes(m){ return m.min + (m.perRole ? Math.max(0,myRoles().length-1)*m.perRole : 0); }
+function misMinutes(m){ if(S&&S.cur&&S.cur.retry&&S.cur.mid===m.id) return m.perRole||6; return m.min + (m.perRole ? Math.max(0,myRoles().length-1)*m.perRole : 0); }
 function specialRoles(){ return myRoles().map(roleOf).sort((a,b)=>a.no-b.no); }
-function stepsFor(m){ const rs=myRoles(); return m.steps.filter(s=>!s.only||rs.includes(s.only)); }
+function stepsAll(m){ const rs=myRoles(); return m.steps.filter(s=>!s.only||rs.includes(s.only)); }
+function stepsFor(m){ const all=stepsAll(m); return (S&&S.cur&&S.cur.retry&&S.cur.mid===m.id) ? all.filter(s=>s.only===S.cur.retry) : all; }
 function toast(t){ document.querySelectorAll(".toast").forEach(x=>x.remove()); const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),1600); }
 function vib(p){ try{ navigator.vibrate&&navigator.vibrate(p) }catch(e){} }
 function ask(msg,yes,cb){
@@ -68,7 +70,8 @@ function logo(size){ return `<span style="font-weight:700;letter-spacing:-.01em$
 // ---------- STATE ----------
 let S = store(KEY) || null;
 function save(){ store(KEY,S); }
-function xp(){ let x=0; if(S){ for(const k in (S.done||{})) x+=S.done[k].score; for(const k in (S.sig||{})) x+=S.sig[k].got; } return Math.max(0,x); }
+function xp(){ let x=0; if(S){ for(const k in (S.done||{})) x+=S.done[k].score; for(const k in (S.sig||{})) x+=S.sig[k].got; for(const k in (S.pen||{})) x-=S.pen[k]; } return Math.max(0,x); }
+function penTotal(){ return Object.values((S&&S.pen)||{}).reduce((a,b)=>a+b,0); }
 // punkti par vienu jautājumu: pareizi +, kļūda −
 function qScore(q,sel){
   sel=sel||[];
@@ -262,6 +265,7 @@ function renderHub(){
   </div>
   ${finCard()}
   ${sigActive().map(g=>`<div class="card alarmcard" onclick="openSignal('${g.id}')"><div class="row"><span class="hdic red">${ic(g.i)}</span><div class="sp"><span class="tag red">${ic("siren")} Trauksme</span><div style="font-weight:700;margin-top:4px">${g.title}</div><div class="small mut">Komanda jāsapulcina! Kods jāievada <b data-sigleft="${g.id}" style="color:var(--red)">${(l=>`${Math.floor(l/60)}:${String(l%60).padStart(2,"0")}`)(sigLeft(g))}</b> laikā.</div></div>${ic("right")}</div></div>`).join("")}
+  ${fragHelp()}
   ${Object.keys(S.frags).length?`<div class="card"><div class="row"><span class="tag">${ic("key")} Tava atslēga</span><span class="sp"></span><span class="small mut">pastāsti komandai!</span></div>
     ${Object.entries(S.frags).map(([k,v])=>`<div class="frag" style="margin-top:10px">#${roleOf(k).no} ${v}</div>`).join("")}</div>`:""}
   <h3 style="margin:20px 0 6px">Misijas</h3>
@@ -345,7 +349,7 @@ function resetMe(){ ask("Dzēst visus šīs ierīces rezultātus un sākt no jau
 
 // ---------- MISSION ENGINE ----------
 let A = {};
-function startMission(id){ if(!S.cur || S.cur.mid!==id) S.cur={mid:id, idx:0, res:[], t0:Date.now(), ext:0}; if(!S.cur.t0) S.cur.t0=Date.now(); save(); A={}; go("mission"); }
+function startMission(id){ if(S.cur&&S.cur.retry&&S.cur.mid!==id){ toast("Vispirms pabeidz atkārtojumu"); go("mission"); return; } if(!S.cur || S.cur.mid!==id) S.cur={mid:id, idx:0, res:[], t0:Date.now(), ext:0}; if(!S.cur.t0) S.cur.t0=Date.now(); save(); A={}; go("mission"); }
 // ---------- misijas taimeris ----------
 function misLeft(){ if(!S||!S.cur) return 0; const m=curM(); return Math.round((S.cur.t0 + (misMinutes(m)+(S.cur.ext||0))*60000 - Date.now())/1000); }
 function misTimerHtml(){ const l=misLeft(), a=Math.abs(l); return `${ic("clock")} ${l<0?"−":""}${Math.floor(a/60)}:${String(a%60).padStart(2,"0")}`; }
@@ -380,7 +384,7 @@ function renderMission(){
   const m=curM(), st=stepsFor(m)[S.cur.idx];
   const dots = stepsFor(m).map((_,i)=>`<i class="${i<S.cur.idx?"done":i===S.cur.idx?"on":""}"></i>`).join("");
   app.innerHTML = hud() + `
-    <div class="row"><button class="ghost" style="padding:8px 12px" onclick="go('hub')" aria-label="Atpakaļ">${ic("left")}</button><span class="hdic">${ic(m.i)}</span><div class="sp"><div class="small mut mono">MISIJA ${MISSIONS.indexOf(m)+1}</div><b>${m.n}</b></div><span id="mt" class="mtimer${misLeft()<=0?" over":misLeft()<=60?" warn":""}" onclick="if(misLeft()<=0)timeUp()">${misTimerHtml()}</span></div>
+    <div class="row"><button class="ghost" style="padding:8px 12px" onclick="go('hub')" aria-label="Atpakaļ">${ic("left")}</button><span class="hdic">${ic(m.i)}</span><div class="sp"><div class="small mut mono">${S.cur.retry?`ATKĀRTOJUMS · ${roleOf(S.cur.retry).n.toUpperCase()}`:`MISIJA ${MISSIONS.indexOf(m)+1}`}</div><b>${m.n}</b></div><span id="mt" class="mtimer${misLeft()<=0?" over":misLeft()<=60?" warn":""}" onclick="if(misLeft()<=0)timeUp()">${misTimerHtml()}</span></div>
     <div class="step-dots">${dots}</div>
     <div id="step">${renderStep(st)}</div>
     <div class="bottom"><div class="in" id="bbar">${bottomBtn(st)}</div></div>`;
@@ -532,8 +536,9 @@ function renderStep(st){
       <div class="bigic" style="margin-top:12px">${ic("shieldcheck")}</div>
       <h2 style="margin:10px 0">Aktivizējiet VAIROGU</h2>
       <p class="mut">Katra loma savā speciālajā misijā ieguva <b>atslēgas vārdu</b>. Sanāciet kopā un salieciet visus 4 vārdus pareizā secībā (#1 → #4).</p>
-      ${mine.map(r=>S.frags[r.id]?`<div class="frag" style="margin-top:8px">#${r.no} ${S.frags[r.id]}</div>`:`<p class="small" style="color:var(--amb)">Tev nav atslēgas #${r.no} (${r.n}). Pajautā komandas biedram ar to pašu lomu vai instruktoram.</p>`).join("")}
+      ${mine.map(r=>S.frags[r.id]?`<div class="frag" style="margin-top:8px">#${r.no} ${S.frags[r.id]}</div>`:`<p class="small" style="color:var(--amb)">Tev nav atslēgas #${r.no} (${r.n}). Atkārto lomas uzdevumus vai saņem to no instruktora (−${CFG.keyPenalty} XP): skat. zemāk.</p>`).join("")}
       <p class="small mut">Tavas atslēgas: nosauc tās komandai!</p>
+      ${missingKeys().length?`<div style="text-align:left">${fragHelp()}</div>`:""}
     </div>
     <div class="card">${ROLES.map((ro,i)=>`<label class="row" style="gap:6px">#${ro.no} · ${ic(ro.i)} ${ro.n}</label><input class="mono" style="letter-spacing:.1em;text-transform:uppercase" ${A.checked?"disabled":""} value="${esc(A.w[i])}" oninput="A.w[${i}]=this.value" placeholder="atslēgas vārds">`).join("")}
       ${A.checked?fb(A.got>0, A.got>0?"VAIROGS AKTIVIZĒTS! Devīze: <b>PĀRBAUDI · SARGĀ · ATMASKO · CIENI</b>":"Vārdi nesakrīt. Pārbaudiet secību un rakstību!", A.got, A.max):""}
@@ -606,6 +611,7 @@ function nextStep(){
   save(); renderMission(); window.scrollTo(0,0);
 }
 function finishMission(){
+  if(S.cur&&S.cur.retry) return finishRetry();
   const m=curM(); const before=rankIdx(xp());
   const score=S.cur.res.reduce((a,r)=>a+(r?r[0]:0),0), max=S.cur.res.reduce((a,r)=>a+(r?r[1]:0),0);
   S.done[m.id]={score,max,steps:S.cur.res.map(r=>r?r[0]:0),ans:S.cur.ans||[]};
@@ -621,18 +627,65 @@ function finishMission(){
   SFX.mission(); if(newFrag) setTimeout(()=>SFX.key(),650);
   go("result",{m, score, max, newFrag, missFrags, lvUp: after>before ? after : null});
 }
+// ---------- ATSLĒGAS VĀRDS: atkārtot lomas uzdevumus vai saņemt no instruktora (−XP) ----------
+function specM(){ return MISSIONS.find(m=>m.special); }
+function missingKeys(){ const m=specM(); if(!S||!m||!S.done[m.id]) return []; return specialRoles().filter(r=>!S.frags[r.id]); }
+function retriesLeft(rid){ return Math.max(0,(CFG.keyRetries||1)-((S.retry||{})[rid]||0)); }
+function fragHelp(){
+  if(S.cur&&S.cur.retry) return `<div class="card glow"><div class="row"><span class="tag">${ic("refresh")} Atkārtojums</span><span class="sp"></span></div><p style="margin:8px 0">Tu atkārto <b>${roleOf(S.cur.retry).n}</b> uzdevumus.</p><button class="full" onclick="go('mission')">Turpināt ${ic("right")}</button></div>`;
+  const miss=missingKeys(); if(!miss.length) return "";
+  return `<div class="card keyhelp"><span class="tag" style="color:var(--amb);border-color:var(--amb)">${ic("key")} Nav atslēgas vārda</span>
+    <p class="small" style="margin:8px 0 4px">Atslēgai vajag vismaz <b>50%</b> savas lomas uzdevumos specialitātes misijā. Bez tās komanda nevar aktivizēt vairogu. Izvēlies:</p>
+    ${miss.map(r=>`<div class="khrow"><div class="row" style="gap:6px"><b>#${r.no} ${ic(r.i)} ${r.n}</b></div>
+      <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">
+        ${retriesLeft(r.id)?`<button class="sp" onclick="startRetry('${r.id}')">${ic("refresh")} Atkārtot uzdevumus</button>`:`<span class="small mut sp">Atkārtojums jau izmantots.</span>`}
+        <button class="ghost sp" onclick="keyFromInstr('${r.id}')">${ic("user")} No instruktora <b style="color:var(--red)">−${CFG.keyPenalty} XP</b></button></div></div>`).join("")}
+    <p class="small mut" style="margin:8px 0 0">Atkārtojot: jaunais rezultāts aizstāj iepriekšējo šīs lomas daļu (var uzlabot vai pasliktināt XP). Instruktors vārdu ievada ar PIN tavā telefonā, un tev tiek −${CFG.keyPenalty} XP. Abi tiek ieskaitīti reitingā.</p></div>`;
+}
+function startRetry(rid){
+  const m=specM(); if(!retriesLeft(rid)){ toast("Atkārtojums jau izmantots"); return; }
+  ask(`Atkārtot <b>${roleOf(rid).n}</b> uzdevumus? Jaunais rezultāts aizstās iepriekšējo. Ja sasniegsi 50%, saņemsi atslēgu.`,{t:"Atkārtot"},()=>{
+    if(S.cur && !S.cur.retry) S.paused=S.cur;
+    S.retry=S.retry||{}; S.retry[rid]=(S.retry[rid]||0)+1;
+    S.cur={mid:m.id, retry:rid, idx:0, res:[], ans:[], t0:Date.now(), ext:0}; save(); A={}; go("mission");
+  });
+}
+function finishRetry(){
+  const m=curM(), rid=S.cur.retry, r=roleOf(rid), before=rankIdx(xp());
+  const full=stepsAll(m), idx=full.map((s,i)=>s.only===rid?i:-1).filter(i=>i>=0);
+  const d=S.done[m.id]; d.steps=d.steps||[]; d.ans=d.ans||[];
+  let g=0,mx=0;
+  idx.forEach((fi,k)=>{ const rr=S.cur.res[k]||[0,Math.round(stepMax(full[fi])*specMul())]; d.steps[fi]=rr[0]; g+=rr[0]; mx+=rr[1]; if(S.cur.ans&&S.cur.ans[k]) d.ans[fi]=S.cur.ans[k]; else delete d.ans[fi]; });
+  d.score=d.steps.reduce((a,b)=>a+(b||0),0);
+  const ok = mx>0 && g>=mx*0.5; if(ok) S.frags[rid]=r.frag;
+  S.cur=S.paused||null; delete S.paused; save();
+  const after=rankIdx(xp());
+  SFX.mission(); if(ok) setTimeout(()=>SFX.key(),650);
+  go("result",{m, score:g, max:mx, retry:r, newFrag:ok?[r]:null, missFrags:ok?[]:[r], lvUp: after>before?after:null});
+}
+function keyFromInstr(rid){
+  const r=roleOf(rid), d=document.createElement("div"); d.className="modal";
+  d.innerHTML=`<div class="box card" style="max-width:360px;text-align:center"><div class="bigic">${ic("key")}</div><h3 style="margin:12px 0 6px">Atslēga no instruktora</h3><p class="small mut">Iedod telefonu instruktoram. Pēc PIN ievades parādīsies <b>#${r.no} ${r.n}</b> vārds, un tev tiks <b style="color:var(--red)">−${CFG.keyPenalty} XP</b>.</p>
+    <input type="password" autocomplete="off" class="codein pinin" inputmode="numeric" maxlength="8" placeholder="····" id="kpin"><div class="row" style="margin-top:12px"><button class="ghost sp" data-n>Atcelt</button><button class="sp red" data-y>Apstiprināt</button></div></div>`;
+  document.body.appendChild(d);
+  const inp=d.querySelector("#kpin"); setTimeout(()=>inp.focus(),50);
+  const ok=()=>{ if(inp.value===CFG.instrPin){ S.pen=S.pen||{}; S.pen[rid]=CFG.keyPenalty; S.frags[rid]=r.frag; save(); d.remove(); SFX.key(); vib(80); toast("Atslēga saņemta · −"+CFG.keyPenalty+" XP"); render(); } else { toast("Nepareizs PIN"); inp.value=""; inp.classList.add("shake"); setTimeout(()=>inp.classList.remove("shake"),300); } };
+  d.querySelector("[data-y]").onclick=ok; inp.onkeydown=e=>{ if(e.key==="Enter") ok(); };
+  d.querySelector("[data-n]").onclick=()=>d.remove();
+}
 function renderResult(){
   const {m,score,max,newFrag,lvUp}=route.a; const pct=max?Math.max(0,Math.round(score/max*100)):0;
   app.innerHTML = hud() + `
     <div style="text-align:center;padding-top:10px">
-      <span class="tag">${ic("check")} Misija izpildīta</span>
+      <span class="tag">${ic("check")} ${route.a.retry?"Atkārtojums: "+route.a.retry.n:"Misija izpildīta"}</span>
       <h1 style="margin:12px 0 4px">${m.n}</h1>
       <div class="bigcode" style="font-size:56px;${score<0?"color:var(--red)":""}">${sgn(score)}</div><div class="mut mono">XP · ${pct}%</div>
       <div class="avwrap">${avatarSVG(rankIdx(xp()))}</div>
     </div>
     ${newFrag?newFrag.map(r=>`<div class="card glow"><span class="tag">${ic("key")} Atslēga iegūta</span><p>Kā <b>${r.n}</b> tu ieguvi komandas atslēgas vārdu <b>#${r.no}</b>:</p><div class="frag">${r.frag}</div><p class="small mut">Atceries to! Fināla operācijā komandai vajadzēs visus 4 vārdus.</p></div>`).join(""):""}
     ${S.fin?`<div class="card glow"><span class="tag">${ic("flag")} Visas misijas izpildītas</span><p style="margin:8px 0 0">Spēle pabeigta! <b>Parādi QR instruktoram</b>. Ierīce notīrīsies pēc <b data-finleft style="color:var(--amb)">${mmss(finLeft())}</b>.</p><button class="full li" style="margin-top:10px" onclick="go('submit')">${ic("upload")} Rādīt QR</button></div>`:""}
-    ${(route.a.missFrags||[]).length?`<div class="card"><p class="small" style="color:var(--amb)">Atslēgai vajag vismaz 50% lomas uzdevumos: ${route.a.missFrags.map(r=>r.n).join(", ")}. Pajautā instruktoram!</p></div>`:""}
+    ${route.a.retry?`<p class="small mut" style="text-align:center">Lomas daļas rezultāts: ${sgn(route.a.score)} / ${route.a.max} XP (aizstāj iepriekšējo).</p>`:""}
+    ${fragHelp()}
     <div class="bottom"><div class="in"><button class="full li" onclick="go('hub')">Uz misiju karti ${ic("right")}</button></div></div>`;
   if(lvUp!==null) setTimeout(()=>levelUp(lvUp),500);
 }
@@ -650,7 +703,7 @@ function levelUp(i){
 function payload(){
   const p=S.player;
   const o={v:2,i:p.id,n:p.name,t:p.team,r:p.role,e:p.extra||[],x:xp(),m:MISSIONS.map(m=>S.done[m.id]?S.done[m.id].score:null),
-    k:CODES.map(c=>S.codes&&S.codes[c.id]?1:0), q:(S.done.m8?S.done.m8.steps:[]), s:(s=>[s.solved,s.total,s.xp])(sigSummary()), xm:xpMax(), ts:Date.now(), te:TEST?1:0};
+    k:CODES.map(c=>S.codes&&S.codes[c.id]?1:0), q:(S.done.m8?S.done.m8.steps:[]), s:(s=>[s.solved,s.total,s.xp])(sigSummary()), xm:xpMax(), pn:penTotal(), rk:Object.keys(S.pen||{}), rt:Object.keys(S.retry||{}), ts:Date.now(), te:TEST?1:0};
   return "KN1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 }
 function copyCode(btn){
@@ -904,7 +957,7 @@ function renderInstr(){
       <div class="kgrid">${CODES.map(c=>`<div class="card kcard"><div class="row" style="gap:8px"><span class="tag">${c.id}</span><b>${c.n}</b></div><div class="bigcode">${secret(c.id, codeFor(c.id))}</div><p class="small mut">${c.d}</p></div>`).join("")}</div>
       <div class="card"><span class="tag">${ic("key")} Atslēgas vārdi (fināla operācija)</span>
         ${ROLES.map(r=>`<div class="row" style="margin-top:10px;gap:8px"><span class="hdic">${ic(r.i)}</span><span>#${r.no} ${r.n}</span><span class="sp"></span>${secret("W"+r.no, r.frag,"mono")}</div>`).join("")}
-        <p class="small mut" style="margin-top:10px">Iedod, ja kāds nav ieguvis savas lomas atslēgu.</p></div>
+        <p class="small mut" style="margin-top:10px">Ja dalībnieks nav ieguvis atslēgu, viņa telefonā ir divas izvēles: <b>atkārtot lomas uzdevumus</b> (${CFG.keyRetries} reizi) vai <b>“No instruktora”</b>, kur tu ievadi PIN viņa telefonā un viņam tiek <b style="color:var(--red)">−${CFG.keyPenalty} XP</b>. Dod vārdu caur telefonu, lai sods tiek ieskaitīts. Šie vārdi te ir tikai ārkārtas gadījumam (piem., telefons izlādējies).</p></div>
       <div class="card"><span class="tag">${ic("siren")} Trauksmes pēc pulksteņa</span>
         <p style="margin:10px 0 4px">Nākamā: <b id="nextal" class="mono" style="color:var(--amb)"></b> · ${ic(nx.g.i)} <b>${nx.g.title}</b></p>
         <p class="small mut" style="margin:0 0 8px">Ik ${CFG.alarmEvery} min visiem telefoniem vienlaikus (${Math.round(CFG.lessonMin/CFG.alarmEvery)} reizes ${CFG.lessonMin} min). Pilni punkti ${SIG_FULL} s, atvairīt var ${SIG_MAX} s.</p>
@@ -952,12 +1005,12 @@ function renderInstr(){
       ${MISSIONS.map((m,i)=>`<div class="wrow"><span class="small row wl" style="gap:6px">${ic(m.i)} ${m.n}</span><div class="pctbar"><i style="width:${avg[i]||0}%;${avg[i]!==null&&avg[i]<60?"background:var(--amb)":""}"></i></div><b class="mono">${avg[i]===null?"–":avg[i]+"%"}</b></div>`).join("")}
       <p class="small mut" style="margin-top:10px">Kontroles J1/J2/J3 pareizi: ${[0,1,2].map(j=>{const v=P.filter(p=>p.q&&p.q.length>j);return v.length?Math.round(v.filter(p=>p.q[j]>=10).length/v.length*100)+"%":"–"}).join(" / ")}</p></div>
       <div class="pcards only-m">${P.length?P.map(p=>`<div class="pcard">
-        <div class="row" style="gap:8px">${teamBadge(teamOf(p.t),26)}<b class="sp" style="font-size:17px">${esc(p.n)}${p.te?' <span class="badge">TESTS</span>':""}${p.man?' <span class="badge">AR ROKU</span>':""}</b><span class="pts" style="font-size:20px">${p.x}<span class="small mut"> / ${xpMaxOf(p)} XP · ${pctOf(p.x,xpMaxOf(p))}%</span></span></div>
+        <div class="row" style="gap:8px">${teamBadge(teamOf(p.t),26)}<b class="sp" style="font-size:17px">${esc(p.n)}${p.te?' <span class="badge">TESTS</span>':""}${p.man?' <span class="badge">AR ROKU</span>':""}</b><span class="pts" style="font-size:20px">${p.x}<span class="small mut"> / ${xpMaxOf(p)} XP · ${pctOf(p.x,xpMaxOf(p))}%</span></span></div>${keyBadges(p)}
         <div class="small mut row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${[p.r,...(p.e||[])].map(r=>`<span class="row" style="gap:4px">${ic(roleOf(r).i)} ${roleOf(r).n}</span>`).join(" + ")}</div>
         <div class="mchips">${p.m.map((v,i)=>`<span class="${!mOk(p,v)?"":v<0?"x":"d"}"><i>M${i+1}</i>${!mOk(p,v)?"·":v}<small class="mut">/${missionMaxR(MISSIONS[i],[p.r,...(p.e||[])])}</small></span>`).join("")}<span class="${p.s&&p.s[1]?(p.s[0]===p.s[1]?"s":"x"):""}"><i>Trauksmes</i>${p.s&&p.s[1]?p.s[0]+"/"+p.s[1]:"·"}</span>${CODES.map((c,i)=>`<span class="${p.k[i]?"d":""}"><i>${c.id}</i>${p.k[i]?"✓":"·"}</span>`).join("")}</div>
       </div>`).join(""):`<div class="card"><p class="mut" style="margin:0">Vēl nav noskenēts neviens rezultāts.</p></div>`}</div>
       <div class="card only-d" style="overflow:auto"><table><tr><th>Vārds</th><th>Komanda</th><th>Loma</th><th>XP</th>${MISSIONS.map((m,i)=>`<th>M${i+1}</th>`).join("")}<th>Trauksmes</th><th>Kodi</th></tr>
-      ${P.map(p=>`<tr><td><b>${esc(p.n)}</b>${p.te?' <span class="badge">TESTS</span>':""}${p.man?' <span class="badge">AR ROKU</span>':""}</td><td><span class="row" style="gap:6px">${teamBadge(teamOf(p.t),20)}${teamOf(p.t).n}</span></td><td><span class="row" style="gap:6px">${ic(roleOf(p.r).i)} ${roleOf(p.r).n}${(p.e||[]).map(e=>` + ${ic(roleOf(e).i)}`).join("")}</span></td><td class="pts">${p.x}<span class="small mut"> / ${xpMaxOf(p)} · ${pctOf(p.x,xpMaxOf(p))}%</span></td>${p.m.map((v,i)=>`<td class="mono">${!mOk(p,v)?"·":v}<span class="mut">/${missionMaxR(MISSIONS[i],[p.r,...(p.e||[])])}</span></td>`).join("")}<td class="mono">${p.s&&p.s[1]?p.s[0]+"/"+p.s[1]+` <span class="mut">(${p.s[2]} XP)</span>`:"·"}</td><td class="mono">${p.k.map(k=>k?"✓":"·").join("")}</td></tr>`).join("")}</table></div>
+      ${P.map(p=>`<tr><td><b>${esc(p.n)}</b>${p.te?' <span class="badge">TESTS</span>':""}${p.man?' <span class="badge">AR ROKU</span>':""}</td><td><span class="row" style="gap:6px">${teamBadge(teamOf(p.t),20)}${teamOf(p.t).n}</span></td><td><span class="row" style="gap:6px">${ic(roleOf(p.r).i)} ${roleOf(p.r).n}${(p.e||[]).map(e=>` + ${ic(roleOf(e).i)}`).join("")}</span></td><td class="pts">${p.x}<span class="small mut"> / ${xpMaxOf(p)} · ${pctOf(p.x,xpMaxOf(p))}%</span>${keyBadges(p)}</td>${p.m.map((v,i)=>`<td class="mono">${!mOk(p,v)?"·":v}<span class="mut">/${missionMaxR(MISSIONS[i],[p.r,...(p.e||[])])}</span></td>`).join("")}<td class="mono">${p.s&&p.s[1]?p.s[0]+"/"+p.s[1]+` <span class="mut">(${p.s[2]} XP)</span>`:"·"}</td><td class="mono">${p.k.map(k=>k?"✓":"·").join("")}</td></tr>`).join("")}</table></div>
       <div class="row" style="margin:12px 0"><button class="ghost" onclick="exportCsv()">${ic("download")} CSV</button><span class="sp"></span><button class="red" onclick="ask('Dzēst visus noskenētos rezultātus?',{t:'Dzēst',cls:'red'},()=>{iSave({players:{}});render()})">${ic("trash")} Notīrīt</button></div>`;
   } else if(I.tab==="plan"){
     const notes=["Uzrauga, palīdz","Pieņem K1 ziņojumus. Pārbauda, vai komanda runā!","Uzrauga, vai komanda apmainās ar pierādījumiem","Var apvienot ar pārtraukumu","Katrs pilda savas lomas uzdevumu; divlomu dalībnieks abus","Pieņem K2 ziņojumus individuāli","Pieņem komandu K3 ziņojumus","Kontrole, atļauts lietot pierakstus"];
@@ -975,8 +1028,8 @@ function renderInstr(){
 function pinGo(){ if($("#pin").value===CFG.instrPin){ I.ok=true; try{sessionStorage.setItem("kn.instr","1")}catch(e){} render(); } else { toast("Nepareizs PIN"); } }
 function exportCsv(){
   const P=Object.values(iData().players);
-  const rows=[["Vārds","Komanda","Lomas","XP","Maks. XP","%",...MISSIONS.map((m,i)=>"M"+(i+1)),"Trauksmes atvairītas","Trauksmes kopā","Trauksmju XP","K1","K2","K3"]];
-  P.forEach(p=>rows.push([p.n,teamOf(p.t).n,[p.r,...(p.e||[])].map(r=>roleOf(r).n).join(" + "),p.x,xpMaxOf(p),pctOf(p.x,xpMaxOf(p)),...p.m.map(v=>!mOk(p,v)?"":v),...((p.s&&p.s.length===3)?p.s:["","",""]),...p.k]));
+  const rows=[["Vārds","Komanda","Lomas","XP","Maks. XP","%","Sods par atslēgu","Atslēga no instruktora","Atkārtoja lomu",...MISSIONS.map((m,i)=>"M"+(i+1)),"Trauksmes atvairītas","Trauksmes kopā","Trauksmju XP","K1","K2","K3"]];
+  P.forEach(p=>rows.push([p.n,teamOf(p.t).n,[p.r,...(p.e||[])].map(r=>roleOf(r).n).join(" + "),p.x,xpMaxOf(p),pctOf(p.x,xpMaxOf(p)),p.pn?-p.pn:"",(p.rk||[]).map(r=>roleOf(r).n).join(" + "),(p.rt||[]).map(r=>roleOf(r).n).join(" + "),...p.m.map(v=>!mOk(p,v)?"":v),...((p.s&&p.s.length===3)?p.s:["","",""]),...p.k]));
   const csv="﻿"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\n");
   try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="kibernet_"+today()+".csv"; a.click(); }catch(e){}
   const d=document.createElement("div"); d.className="modal"; d.innerHTML=`<div class="box card" style="max-width:640px;text-align:left"><b>CSV rezultāti</b><p class="small mut">Ja lejupielāde nesākās, nokopē un ielīmē Excel/Sheets.</p><textarea rows="10" class="mono small">${esc(csv.slice(1))}</textarea><div class="row" style="margin-top:10px"><button class="ghost sp" onclick="this.closest('.modal').remove()">Aizvērt</button><button class="sp" onclick="navigator.clipboard.writeText(this.closest('.box').querySelector('textarea').value).then(()=>toast('Nokopēts'),()=>{this.closest('.box').querySelector('textarea').select()})">${ic("copy")} Kopēt</button></div></div>`; document.body.appendChild(d);
