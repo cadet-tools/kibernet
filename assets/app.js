@@ -937,6 +937,16 @@ setInterval(()=>{ if(MODE!=="instr"||I.tab!=="codes") return; const el=document.
   if(l===0) setTimeout(render,1200);
   document.querySelectorAll(".secret.open").length && Object.keys(I.rev).forEach(k=>{ if(I.rev[k]<=Date.now()){ delete I.rev[k]; if(!document.querySelector(".modal")) render(); } });
 },1000);
+function qrBig(){
+  const url=playerUrl(), d=document.createElement("div"); d.className="modal qrmodal";
+  d.innerHTML=`<div class="box card"><div class="row"><span class="tag">${ic("link")} Pievienojies KIBERNET</span><span class="sp"></span><button class="ghost" style="padding:8px 12px" data-x aria-label="Aizvērt">✕</button></div>
+    <div class="qrbig">${qrSvg(url,8)}</div><p class="mono" style="text-align:center;word-break:break-all;margin:10px 0 0;font-size:18px">${esc(url)}</p></div>`;
+  document.body.appendChild(d);
+  const close=()=>{ d.remove(); document.removeEventListener("keydown",esc_); };
+  const esc_=e=>{ if(e.key==="Escape") close(); };
+  d.onclick=e=>{ if(e.target===d||e.target.closest("[data-x]")) close(); };
+  document.addEventListener("keydown",esc_);
+}
 function renderInstr(){
   app.classList.add("wide");
   if(!I.ok){
@@ -958,7 +968,7 @@ function renderInstr(){
       <div class="card"><span class="tag">${ic("key")} Atslēgas vārdi (fināla operācija)</span>
         ${ROLES.map(r=>`<div class="row" style="margin-top:10px;gap:8px"><span class="hdic">${ic(r.i)}</span><span>#${r.no} ${r.n}</span><span class="sp"></span>${secret("W"+r.no, r.frag,"mono")}</div>`).join("")}
         <p class="small mut" style="margin-top:10px">Ja dalībnieks nav ieguvis atslēgu, viņa telefonā ir divas izvēles: <b>atkārtot lomas uzdevumus</b> (${CFG.keyRetries} reizi) vai <b>“No instruktora”</b>, kur tu ievadi PIN viņa telefonā un viņam tiek <b style="color:var(--red)">−${CFG.keyPenalty} XP</b>. Dod vārdu caur telefonu, lai sods tiek ieskaitīts. Šie vārdi te ir tikai ārkārtas gadījumam (piem., telefons izlādējies).</p></div>
-      </div><div><div class="card" style="text-align:center"><span class="tag">${ic("link")} Pievienošanās saite</span><div style="margin:14px 0"><div class="qr">${qrSvg(url,5)}</div></div><p class="mono small" style="word-break:break-all">${esc(url)}</p></div>      <div class="card"><span class="tag">${ic("siren")} Trauksmes pēc pulksteņa</span>
+      </div><div><div class="card" style="text-align:center"><span class="tag">${ic("link")} Pievienošanās saite</span><div class="joinrow"><button class="qrmini" onclick="qrBig()" title="Atvērt lielu QR">${qrSvg(url,5)}<span class="qrzoom">${ic("search")}</span></button><div class="joininfo"><p class="small mut" style="margin:0 0 6px">Jaunsargi noskenē QR vai atver saiti:</p><p class="mono small" style="word-break:break-all;margin:0 0 10px">${esc(url)}</p><button class="ghost" onclick="qrBig()">${ic("search")} Rādīt lielu QR</button></div></div></div>      <div class="card"><span class="tag">${ic("siren")} Trauksmes pēc pulksteņa</span>
         <p style="margin:10px 0 4px">Nākamā: <b id="nextal" class="mono" style="color:var(--amb)"></b> · ${ic(nx.g.i)} <b>${nx.g.title}</b></p>
         <p class="small mut" style="margin:0 0 8px">Ik ${CFG.alarmEvery} min visiem telefoniem vienlaikus (${Math.round(CFG.lessonMin/CFG.alarmEvery)} reizes ${CFG.lessonMin} min). Pilni punkti ${SIG_FULL} s, atvairīt var ${SIG_MAX} s.</p>
         <div class="row" style="gap:6px;flex-wrap:wrap">${upcoming}</div>

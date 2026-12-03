@@ -391,3 +391,14 @@ video{width:100%;border-radius:14px;background:#000}
 .keyhelp{border-color:rgba(255,193,61,.45)}
 .khrow{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
 .khrow button{font-size:14px;padding:10px 12px}
+.joinrow{display:flex;gap:16px;align-items:center;margin-top:12px;text-align:left}
+.qrmini{position:relative;flex:0 0 auto;width:150px;height:150px;padding:8px;background:#fff;border-radius:14px;border:0;cursor:zoom-in}
+.qrmini svg{width:100%;height:100%;display:block}
+.qrmini .qrzoom{position:absolute;right:-8px;bottom:-8px;width:32px;height:32px;border-radius:50%;background:var(--cy);color:#04121a;display:grid;place-items:center}
+.qrmini .qrzoom .i{width:18px;height:18px}
+.joininfo{flex:1;min-width:0}
+.qrmodal .box{max-width:min(92vw,86vh);width:100%;cursor:default}
+.qrbig{background:#fff;border-radius:18px;padding:16px;margin-top:12px;display:flex;justify-content:center}
+.qrbig svg{width:min(100%,70vh);height:auto;display:block}
+.qrmodal .box{max-width:min(92vw,calc(70vh + 70px))}
+@media (max-width:480px){.qrmini{width:120px;height:120px}}
