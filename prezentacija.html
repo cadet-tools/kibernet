@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=44">
+<link rel="stylesheet" href="assets/app.css?v=46">
 <style>
 html,body{height:100%;overflow:hidden}
 body{background:#05080f}
@@ -112,7 +112,13 @@ ol.steps li:before{content:counter(s);flex:none;width:46px;height:46px;border-ra
 .q{margin:16px 0}
 .q .a{display:none;margin-top:8px;color:var(--li);font-size:24px}
 .q.show .a{display:block;animation:up .4s}
-.lbp{display:grid;gap:14px}
+.lbp{display:grid;gap:14px;align-content:start;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 10px 2px 2px;scrollbar-width:thin;scrollbar-color:rgba(62,240,255,.5) transparent}
+.lbp::-webkit-scrollbar{width:8px}.lbp::-webkit-scrollbar-thumb{background:rgba(62,240,255,.45);border-radius:8px}
+.lbp.many{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lbp.many .lbrow{padding:14px 18px}
+.lbp.many .lbrow b[style*="font-size:30px"]{font-size:24px!important}
+.lbp.many .bigcode{font-size:38px}
+.lbmore{position:sticky;bottom:0;grid-column:1/-1;text-align:center;font-size:16px;color:var(--cy);background:linear-gradient(180deg,transparent,#070b14 60%);padding:14px 0 2px;pointer-events:none}
 .lbp .lbrow{padding:18px 22px}
 .lbp .bigcode{font-size:48px}
 .float{animation:bob 3.2s ease-in-out infinite}
@@ -200,11 +206,11 @@ kbd{font:600 14px var(--m);padding:3px 7px;border-radius:6px;border:1px solid va
 <div id="notes"></div>
 
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=44"></script>
-<script src="assets/sound.js?v=44"></script>
-<script src="assets/content.js?v=44"></script>
-<script src="assets/icons.js?v=44"></script>
-<script src="assets/app.js?v=44"></script>
+<script src="assets/qrcode.min.js?v=46"></script>
+<script src="assets/sound.js?v=46"></script>
+<script src="assets/content.js?v=46"></script>
+<script src="assets/icons.js?v=46"></script>
+<script src="assets/app.js?v=46"></script>
 <script>
 "use strict";
 {
@@ -457,14 +463,19 @@ function drawMap(update){
 /* ---------- reitings ---------- */
 function drawBoard(){
   const el=document.getElementById("lb"); if(!el) return;
-  const P2=Object.values(iData().players);
+  const P2=Object.values(iData().players); el.classList.toggle("many", new Set(P2.map(p=>p.t)).size>4);
   const Tm=TEAMS.map(t=>{ const ps=P2.filter(p=>p.t===t.id); return {t,ps,...teamAgg(ps),shield:ps.some(p=>p.k[2])}; }).filter(x=>x.ps.length).sort((a,b)=>b.avg-a.avg);
+  const keep=el.scrollTop;
   el.innerHTML = Tm.length ? Tm.map((x,i)=>`<div class="lbrow" style="--c:${x.t.c}"><div>${medal(i)}</div>
     <div><div class="row" style="gap:12px">${teamBadge(x.t,40)}<b style="font-size:30px">${x.t.n}</b>${x.shield?`<span class="badge role" style="font-size:14px">${ic("shieldcheck")} vairogs aktīvs</span>`:""}</div>
     <div class="bar" style="height:14px"><i style="width:${x.pct}%"></i></div><div class="mut" style="font-size:17px;margin-top:4px">${x.ps.length} dalībn. · kopā ${x.sum} no ${x.msum} XP</div></div>
-    <div style="text-align:right"><div class="bigcode" style="color:${x.t.c}">${x.avg}<span style="font-size:.45em;color:var(--mut)"> / ${x.mavg}</span></div><div class="mut mono" style="font-size:18px">XP uz dalībnieku · ${x.pct}%</div></div></div>`).join("")
+    <div style="text-align:right"><div class="bigcode" style="color:${x.t.c}">${x.avg}<span style="font-size:.45em;color:var(--mut)"> / ${x.mavg}</span></div><div class="mut mono" style="font-size:18px">XP uz dalībnieku · ${x.pct}%</div></div></div>`).join("")+`<div class="lbmore" id="lbmore" hidden>↓ ritini, lai redzētu visas komandas</div>`
   : `<div class="box" style="text-align:center"><p>Rezultāti parādīsies šeit, kad instruktors noskenēs jaunsargu QR kodus.</p><p class="mut" style="font-size:21px">Atver <b>instruktors.html</b> šajā pašā pārlūkā citā cilnē → Skenēt. Šis slaids atjaunosies automātiski.</p></div>`;
+  el.scrollTop=keep; lbMore();
 }
+function lbMore(){ const el=document.getElementById("lb"), m=document.getElementById("lbmore"); if(!el||!m) return; m.hidden = !(el.scrollHeight>el.clientHeight+4 && el.scrollTop+el.clientHeight < el.scrollHeight-8); }
+document.addEventListener("scroll",e=>{ if(e.target&&e.target.id==="lb") lbMore(); },true);
+setInterval(lbMore,500);
 addEventListener("storage",e=>{ if(e.key==="kibernet.instr.v1") drawBoard(); });
 setInterval(()=>{ if(L[cur].id==="board") drawBoard(); },3000);
 
@@ -493,6 +504,7 @@ addEventListener("keydown",e=>{
   if(["ArrowRight","PageDown"].includes(e.key)){ go(cur+1); e.preventDefault(); }
   else if(["ArrowLeft","PageUp"].includes(e.key)){ go(cur-1); e.preventDefault(); }
   else if(e.key===" "){ if(L[cur].dur) tToggle(cur); else go(cur+1); e.preventDefault(); }
+  else if((e.key==="ArrowDown"||e.key==="ArrowUp") && document.querySelector("#s"+cur+" #lb")){ document.getElementById("lb").scrollBy({top:e.key==="ArrowDown"?220:-220,behavior:"smooth"}); e.preventDefault(); }
   else if(e.key==="n"||e.key==="N") toggleNotes();
   else if(e.key==="f"||e.key==="F") fs();
   else if(e.key==="a"||e.key==="A") document.querySelectorAll("#s"+cur+" .q").forEach(q=>q.classList.toggle("show"));

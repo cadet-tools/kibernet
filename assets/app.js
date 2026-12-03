@@ -1188,6 +1188,7 @@ else if(MODE==="player"){
   autoJoin();
   setInterval(finTick,1000);
   if(S && S.player) route={s:"hub"};
+  if(TEST && S && S.player && QS.get("go")){ const gi=MISSIONS.findIndex(m=>m.id===QS.get("go")); if(gi>=0 && !S.done[MISSIONS[gi].id]){ KN.jumpTo(gi); setTimeout(()=>startMission(MISSIONS[gi].id),50); } }
   render();
   setTimeout(checkSignals,800);
   setInterval(()=>{ if(route.s==="hub"){ const t=document.querySelector(".timer"); if(t&&S) t.innerHTML=ic("clock")+" "+Math.floor((Date.now()-S.start)/60000)+" / "+CFG.lessonMin+" min"; } },30000);

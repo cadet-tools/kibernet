@@ -37,14 +37,14 @@
     const cv = wrap.querySelector("canvas"), cx = cv.getContext("2d");
     const img = avatarImage(opt.avatar, opt.color || "#3ef0ff");
     const coarse = matchMedia("(pointer:coarse)").matches;
-    let W=0,H=0,K=1,VW=600,DPR=Math.max(1,devicePixelRatio||1), ignoreRot=false, raf=0, closed=false;
+    let W=0,H=0,K=1,VW=600,OY=0,DPR=Math.max(1,devicePixelRatio||1), ignoreRot=false, raf=0, closed=false;
 
     // pilnekrāns + horizontāls
     const fs = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
     try{ const p = fs && fs.call(wrap, {navigationUI:"hide"}); if(p&&p.then) p.then(lock).catch(()=>{}); else lock(); }catch(e){}
     function lock(){ try{ screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(()=>{}); }catch(e){} }
 
-    function fit(){ W=wrap.clientWidth; H=wrap.clientHeight; K=H/VH; VW=W/K; cv.width=W*DPR; cv.height=H*DPR; cv.style.width=W+"px"; cv.style.height=H+"px";
+    function fit(){ W=wrap.clientWidth; H=wrap.clientHeight; K=Math.min(H/VH, W/520); VW=W/K; OY=Math.max(0,(H/K-VH)/2); cv.width=W*DPR; cv.height=H*DPR; cv.style.width=W+"px"; cv.style.height=H+"px";
       const portrait = coarse && H>W && !ignoreRot;
       wrap.classList.toggle("rot", portrait);
       if(portrait && S.st==="run") pause("rot"); }
@@ -139,7 +139,8 @@
       cx.fillStyle="#b9c6e0"; cx.font="500 14px system-ui"; (Array.isArray(sub)?sub:[sub]).forEach((l,i)=>cx.fillText(l,VW/2,VH/2-26+i*19));
       if(cta){ cx.fillStyle=color||"#3ef0ff"; cx.font="700 15px system-ui"; cx.fillText(cta,VW/2,VH/2+42); } }
     function draw(){
-      cx.setTransform(DPR*K,0,0,DPR*K,0,0);
+      cx.setTransform(DPR*K,0,0,DPR*K,0,0); cx.fillStyle="#070b14"; cx.fillRect(0,0,VW,H/K);
+      cx.translate(0,OY);
       cx.fillStyle="#070b14"; cx.fillRect(0,0,VW,VH);
       cx.fillStyle="rgba(62,240,255,.10)"; cx.font="11px ui-monospace,monospace"; S.bits.forEach(b=>cx.fillText(b.s,b.x,b.y+60));
       S.par.forEach(p=>{ cx.fillStyle="#111a2e"; cx.fillRect(p.x,GY()-p.h,p.w,p.h); cx.fillStyle=p.lit>.5?"rgba(62,240,255,.22)":"rgba(182,255,59,.16)"; for(let k=8;k<p.h-6;k+=12) cx.fillRect(p.x+5,GY()-p.h+k,p.w-10,3); });

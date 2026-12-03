@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=44">
+<link rel="stylesheet" href="assets/app.css?v=46">
 <style>
 #app{max-width:none;padding:16px 20px 40px}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -40,11 +40,11 @@ button.red{background:var(--red);color:#fff}
 <script>window.addEventListener("error",function(e){if(document.getElementById("kn-err"))return;var d=document.createElement("div");d.id="kn-err";d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#ff4d6d;color:#fff;font:600 15px system-ui;padding:14px 16px;border-radius:12px";d.innerHTML="Lapa neielādējās pilnībā. Pārlādē to (Ctrl+Shift+R vai velc uz leju telefonā).<br><small style=\"opacity:.8\">"+(e.message||"")+"</small>";document.body.appendChild(d);});</script>
 
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=44"></script>
-<script src="assets/sound.js?v=44"></script>
-<script src="assets/content.js?v=44"></script>
-<script src="assets/icons.js?v=44"></script>
-<script src="assets/app.js?v=44"></script>
+<script src="assets/qrcode.min.js?v=46"></script>
+<script src="assets/sound.js?v=46"></script>
+<script src="assets/content.js?v=46"></script>
+<script src="assets/icons.js?v=46"></script>
+<script src="assets/app.js?v=46"></script>
 <script>
 "use strict";
 {
@@ -85,6 +85,8 @@ function shell(){
       <span class="sep"></span>
       <select onchange="setSize(+this.value)"><option value="4" ${size===4?"selected":""}>4 dalībnieki</option><option value="3" ${size===3?"selected":""}>3 dalībnieki</option><option value="2" ${size===2?"selected":""}>2 dalībnieki</option><option value="1" ${size===1?"selected":""}>1 dalībnieks (solo)</option></select>
       <select id="team" onchange="setTeam(this.value)">${TEAMS.map(t=>`<option value="${t.id}" ${t.id===team?"selected":""}>Komanda: ${t.n}</option>`).join("")}</select>
+      <button class="ok" onclick="const n=MISSIONS.findIndex(m=>m.id==='mr');allDo(k=>{k.jumpTo(n);k.mission&&0;},'pāreja uz Kiberskrējienu');setTimeout(()=>document.querySelectorAll('.phone iframe').forEach(f=>{try{f.contentWindow.startMission('mr')}catch(e){}}),300)">${ic("zap")} Kiberskrējiens visiem</button>
+      <a class="btn ghost" href="index.html?slot=runtest&test=1&role=analitikis&team=ergli&name=Skrējiena%20tests&go=mr" target="_blank" rel="noopener">${ic("play")} Spēlēt skrējienu pilnekrānā (jauna cilne)</a>
       <button class="ghost" onclick="resetAll()">${ic("refresh")} Atiestatīt visus</button>
       <span class="sep"></span>
       ${ALARMS.map((g,i)=>`<button class="red" title="${g.title}" onclick="fireAll(${i})">${ic(g.i)} ${g.title.replace("!","")}</button>`).join("")}
@@ -114,7 +116,7 @@ function shell(){
         <button class="ok" title="Misija pareizi" onclick="one('${r.id}',k=>k.mission(true))">${ic("skip")}</button>
         <button class="ghost" title="Atiestatīt" onclick="one('${r.id}',k=>k.reset())">${ic("refresh")}</button>
       </div>
-      <iframe id="f-${r.id}" src="${src(r)}" title="${r.n}"></iframe>
+      <iframe id="f-${r.id}" src="${src(r)}" title="${r.n}" allow="fullscreen; screen-wake-lock"></iframe>
     </div>`).join("")}
   </div>
   <div class="footer">Katra loma darbojas savā atsevišķā krātuvē (slot). Testa rezultāti instruktora panelī ir atzīmēti ar “TESTS”.<br>${credit()}</div>`;
