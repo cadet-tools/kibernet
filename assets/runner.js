@@ -3,6 +3,7 @@
    Runner.open({avatar, color, len, onDone(stats), onAbort(reason)})
    Vadība: labā puse/atstarpe/↑/W = lēkt (turi = augstāk), kreisā puse/↓/S = pietupties, vilkt ↑/↓. */
 (function(){
+  const SX = () => (typeof SFX !== "undefined" ? SFX : null);
   const VH = 300;                       // virtuālais augstums, viss mērogojas pēc ekrāna
   const SPLIT = .38;                    // kreisā daļa = pietupties
   const TYPES = [
@@ -31,7 +32,7 @@
     const wrap = document.createElement("div");
     wrap.className = "runwrap";
     wrap.innerHTML = `<canvas></canvas>
-      <div class="runhud"><span class="rh"><i data-lv></i></span><span class="rh"><i data-cn></i></span><div class="rbar"><i data-pg></i></div><b class="rxp" data-xp>0 XP</b><button class="rx" data-x aria-label="Iziet">✕</button></div>
+      <div class="runhud"><span class="rh"><i data-lv></i></span><span class="rh"><i data-cn></i></span><div class="rbar"><i data-pg></i></div><b class="rxp" data-xp>0 XP</b><button class="rx" data-snd aria-label="Skaņa"></button><button class="rx" data-x aria-label="Iziet">✕</button></div>
       <div class="runrot"><div class="rphone"></div><h2>Pagriez telefonu horizontāli</h2><p>Kiberskrējiens notiek pilnekrānā, telefonam guļus stāvoklī.</p><button class="ghost" data-ign>Spēlēt tāpat</button></div>`;
     document.body.appendChild(wrap);
     const cv = wrap.querySelector("canvas"), cx = cv.getContext("2d");
@@ -63,17 +64,18 @@
       if(Math.random()<.6){ const hi=Math.random()<.5; S.it.push({k:Math.random()<.7?"sh":"ok", x:VW+160+Math.random()*80, y:hi?GY()-124:GY()-34, a:0}); }
       S.next=Math.max(40, 95-S.sp*5+Math.random()*40); }
     function xpNow(fin){ const d=Math.min(1,S.x/LEN); return Math.min(50, Math.round(d*20 + S.coins*2 + (fin?S.lives*4:0))); }
-    function start(){ reset(); S.st="run"; sfx("tap"); }
-    function sfx(n){ try{ window.SFX && SFX[n] && SFX[n](); }catch(e){} }
+    function start(){ reset(); S.st="run"; S.lvl=0; sfx("runStart"); music(true); }
+    function music(v){ try{ const X=SX(); if(!X) return; if(v){ X.musicStart(); X.musicTempo(128); } else X.musicStop(); }catch(e){} }
+    function sfx(n){ try{ SX() && SX()[n] && SX()[n](); }catch(e){} }
     function vib(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
-    function press(){ if(S.st==="pause"){ S.st="run"; return; } if(S.st!=="run"){ if(S.st==="menu") start(); return; } buf=8; hold=true; }
+    function press(){ if(S.st==="pause"){ S.st="run"; music(true); return; } if(S.st!=="run"){ if(S.st==="menu") start(); return; } buf=8; hold=true; }
     function release(){ hold=false; }
-    function duck(v){ if(v && S.st==="menu") start(); duckIn=v?1:0; }
-    function pause(why){ if(S.st==="run"){ S.st="pause"; S.pw=why||""; } }
-    function hit(o){ if(S.inv>0) return; S.lives--; S.inv=70; S.msg=o.lab; S.mt=130; S.hits[o.k]++; S.fx.push({x:110,y:GY()-70,t:"−1",c:"#ff4d6d",a:40}); vib(90); sfx("wrong");
-      if(S.lives<=0){ S.st="over"; S.cool=45; finish(false); } }
+    function duck(v){ if(v && S.st==="menu") start(); if(v && !duckIn && S.st==="run") sfx("runDuck"); duckIn=v?1:0; }
+    function pause(why){ if(S.st==="run"){ S.st="pause"; S.pw=why||""; music(false); } }
+    function hit(o){ if(S.inv>0) return; S.lives--; S.inv=70; S.msg=o.lab; S.mt=130; S.hits[o.k]++; S.fx.push({x:110,y:GY()-70,t:"−1",c:"#ff4d6d",a:40}); vib(90); sfx("runHit");
+      if(S.lives<=0){ S.st="over"; S.cool=45; music(false); setTimeout(()=>sfx("runOver"),200); finish(false); } }
     function finish(win){ const st = {xp:xpNow(win), win, coins:S.coins, lives:Math.max(0,S.lives), dist:Math.round(Math.min(1,S.x/LEN)*100), hits:{...S.hits}, jumped:{...S.jumped}};
-      S.res = st; if(win){ sfx("mission"); vib([60,40,120]); } }
+      S.res = st; if(win){ music(false); setTimeout(()=>sfx("runWin"),150); vib([60,40,120]); } }
 
     function step(){
       if(closed) return;
@@ -81,19 +83,21 @@
         S.t++; S.x+=S.sp/4; S.sp=Math.min(10.5, 5.2+S.x/LEN*5); if(S.hint>0) S.hint--;
         const onG=S.y>=0; if(onG) coyote=6; else if(coyote>0) coyote--;
         S.duck=!!duckIn;
-        if(buf>0){ buf--; if(coyote>0 && !S.duck){ S.vy=-10.4; coyote=0; buf=0; sfx("tap"); } }
+        if(buf>0){ buf--; if(coyote>0 && !S.duck){ S.vy=-10.4; coyote=0; buf=0; sfx("runJump"); } }
         S.vy += S.duck&&!onG ? 1.9 : (hold&&S.vy<0 ? .42 : .78); S.y+=S.vy; if(S.y>0){ S.y=0; S.vy=0; }
         if(--S.next<=0) spawn();
         const px=86, ph=S.duck&&S.y===0?32:56, pw=36, py=GY()+S.y-ph;
         S.obs.forEach(o=>{ o.x-=S.sp;
           if(o.x<px+pw-8 && o.x+o.w>px+8 && o.y<py+ph-6 && o.y+o.h>py+6){ hit(o); o.hit=1; }
-          if(!o.hit && !o.passed && o.x+o.w<px){ o.passed=1; S.jumped[o.k]++; } });
+          if(!o.hit && !o.passed && o.x+o.w<px){ o.passed=1; S.jumped[o.k]++; sfx("runPass"); } });
         S.obs=S.obs.filter(o=>o.x>-60&&!o.hit);
-        S.it.forEach(i=>{ i.x-=S.sp; i.a+=.1; if(Math.abs(i.x-(px+pw/2))<28 && Math.abs(i.y-(py+ph/2))<44){ i.got=1; S.coins++; S.fx.push({x:i.x,y:i.y-20,t:"+2",c:"#b6ff3b",a:40}); sfx("select"); } });
+        S.it.forEach(i=>{ i.x-=S.sp; i.a+=.1; if(Math.abs(i.x-(px+pw/2))<28 && Math.abs(i.y-(py+ph/2))<44){ i.got=1; S.coins++; S.fx.push({x:i.x,y:i.y-20,t:"+2",c:"#b6ff3b",a:40}); sfx("runCoin"); } });
         S.it=S.it.filter(i=>i.x>-30&&!i.got);
         S.par.forEach(p=>{ p.x-=S.sp*.25; if(p.x<-60) p.x=VW+Math.random()*80; });
         S.bits.forEach(b=>{ b.x-=S.sp*b.v; if(b.x<-10) b.x=VW+Math.random()*40; });
         if(S.inv>0) S.inv--; if(S.mt>0) S.mt--;
+        const lv=Math.floor(S.x/LEN*4); if(lv>S.lvl && lv<4){ S.lvl=lv; sfx("runLevel"); S.fx.push({x:VW/2,y:110,t:"Ātrums ↑",c:"#3ef0ff",a:50}); }
+        try{ SX() && SX().musicTempo(128+Math.round(S.x/LEN*44)); }catch(e){}
         if(S.x>=LEN){ S.st="win"; S.cool=45; finish(true); }
         if(opt.interrupt && opt.interrupt()){ S.st="abort"; }
       } else if(S.cool>0) S.cool--;
@@ -160,7 +164,7 @@
       wrap.querySelector("[data-pg]").style.width=Math.min(100,S.x/LEN*100)+"%"; wrap.querySelector("[data-xp]").textContent=xpNow(S.st==="win")+" XP"; }
 
     function done(){ if(S.cool>0) return; const r=S.res; close(); opt.onDone && opt.onDone(r); }
-    function close(){ if(closed) return; closed=true; cancelAnimationFrame(raf);
+    function close(){ if(closed) return; closed=true; cancelAnimationFrame(raf); music(false);
       removeEventListener("resize",fit); removeEventListener("keydown",kd); removeEventListener("keyup",ku); document.removeEventListener("visibilitychange",vis);
       try{ screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); }catch(e){}
       try{ const fe=document.fullscreenElement||document.webkitFullscreenElement; if(fe) (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(e){}
@@ -189,6 +193,10 @@
       c.querySelector("[data-n]").onclick=()=>{ c.remove(); if(S.st==="pause") S.st="run"; };
       c.querySelector("[data-y]").onclick=()=>{ close(); opt.onAbort&&opt.onAbort("exit"); }; };
     wrap.querySelector("[data-ign]").onclick=()=>{ ignoreRot=true; fit(); };
+    const sndB=wrap.querySelector("[data-snd]");
+    const sndUI=()=>{ const on=!!(SX()&&SX().on); if(window.ic) sndB.innerHTML=ic(on?"volume":"volumeoff"); else sndB.textContent=on?"♪":"×"; sndB.classList.toggle("off",!on); sndB.title=on?"Izslēgt skaņu":"Ieslēgt skaņu"; };
+    sndB.onclick=e=>{ e.stopPropagation(); const X=SX(); if(!X) return; X.toggle(); sndUI(); if(X.on && S.st==="run") music(true); };
+    sndUI();
     raf=requestAnimationFrame(step);
     return { close, state:()=>S, _finish:(win,coins)=>{ S.x=win?LEN:S.x; S.coins=coins||0; S.st=win?"win":"over"; S.cool=0; finish(win); done(); } };
   }

@@ -440,3 +440,5 @@ video{width:100%;border-radius:14px;background:#000}
 .runtries>div{flex:1;min-width:120px;padding:10px;border-radius:12px;background:#0a1120;border:1px solid var(--line);text-align:center}
 .runtries>div b{display:block;font:800 22px var(--m)}
 .runtries .best{border-color:var(--li)}
+.runhud .rx .i{width:18px;height:18px}
+.runhud .rx.off{color:var(--amb);border-color:rgba(255,193,61,.5)}
