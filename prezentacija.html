@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=35">
+<link rel="stylesheet" href="assets/app.css?v=36">
 <style>
 html,body{height:100%;overflow:hidden}
 body{background:#05080f}
@@ -200,11 +200,11 @@ kbd{font:600 14px var(--m);padding:3px 7px;border-radius:6px;border:1px solid va
 <div id="notes"></div>
 
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=35"></script>
-<script src="assets/sound.js?v=35"></script>
-<script src="assets/content.js?v=35"></script>
-<script src="assets/icons.js?v=35"></script>
-<script src="assets/app.js?v=35"></script>
+<script src="assets/qrcode.min.js?v=36"></script>
+<script src="assets/sound.js?v=36"></script>
+<script src="assets/content.js?v=36"></script>
+<script src="assets/icons.js?v=36"></script>
+<script src="assets/app.js?v=36"></script>
 <script>
 "use strict";
 {
@@ -237,7 +237,7 @@ L.push({id:"goal", note:"Nolasi mērķi. Uzsver: nodarbības beigās katram būs
     <div class="box rv"><h3>${ic("help")} Kontrole</h3><p>Beigās jāatbild uz <b style="color:var(--li)">3 jautājumiem</b>: kas ir medijpratība, kāpēc rodas maldinošas ziņas, kā komentēt.</p></div>
   </div>`});
 
-const FLOW=[["phone","Pievienojies","Noskenē QR, izvēlies komandu un lomu"],["users","Katram sava daļa","Pierādījumus redz tikai sava loma: jāsarunājas"],["broadcast","Ziņo pieaugušajam","Dažreiz jāiet pie instruktora pēc koda"],["siren","Trauksmes","5 reizes, visiem vienlaikus, 1 minūte"],["shieldcheck","Komandas vairogs","Salieciet visu lomu atslēgas"],["trophy","Rezultāts","Parādi QR, un parādās komandu reitings"]];
+const FLOW=[["phone","Pievienojies","Noskenē QR, izvēlies komandu un lomu"],["users","Katram sava daļa","Pierādījumus redz tikai sava loma: jāsarunājas"],["broadcast","Ziņo pieaugušajam","Dažreiz jāiet pie instruktora pēc koda"],["siren","Trauksmes",`Ik ${CFG.alarmEvery} min, visiem vienlaikus, 1 minūte`],["shieldcheck","Komandas vairogs","Salieciet visu lomu atslēgas"],["trophy","Rezultāts","Parādi QR, un parādās komandu reitings"]];
 L.push({id:"how", note:"Šis ir galvenais slaids: izstāsti visu gaitu no sākuma līdz beigām. Uzsver, ka misijas katrs pilda savā tempā; ātrākie var iet tālāk.", html:`
   ${kick("compass","Kā tas notiks")}
   <h2 class="rv">Operācija sešos soļos</h2>
@@ -312,13 +312,13 @@ L.push({id:"codes", note:"Kodi ir tavs paraksts. Tos iedod tikai pēc tam, kad j
   </div>
   <div class="learn rv">${ic("key")}<p>Pastāstīt pieaugušajam ir spēks, ne vājums. Tāpat arī dzīvē.</p></div>`});
 
-L.push({id:"alarms", note:"Trauksmes notiek pēc pulksteņa ik 16 minūtes (5 reizes nodarbībā), visiem telefoniem vienā brīdī. Katrs redz tikai savu daļu: ciparu, vārdu vai norādi. 20 s pilni punkti, līdz 1 min mazāk, pēc 1 min uzbrukums izdodas (0 XP). Komandām jāsēž kopā!", html:`
+L.push({id:"alarms", note:`Trauksmes notiek pēc pulksteņa ik ${CFG.alarmEvery} minūtes (${Math.round(CFG.lessonMin/CFG.alarmEvery)} reizes nodarbībā), visiem telefoniem vienā brīdī. Katrs redz tikai savu daļu: ciparu, vārdu vai norādi. 20 s pilni punkti, līdz 1 min mazāk, pēc 1 min uzbrukums izdodas (0 XP). Komandām jāsēž kopā!`, html:`
   ${kick("siren","Pēkšņās trauksmes")}
   <h2 class="rv">Telefons iesauksies. Komanda, sanāciet kopā!</h2>
   <div class="alarmdemo rv">${ROLES.map((r,k)=>`<div class="aphone" style="animation-delay:${k*.15}s"><div class="mono mut" style="font-size:14px">#${r.no} ${r.n}</div><span class="hdic" style="margin:10px auto">${ic(r.i)}</span><b>${"5813"[k]}</b></div>`).join(`<span class="aplus">+</span>`)}<span class="aplus">=</span><div class="acode">5813</div></div>
   <p class="rv mono mut" style="text-align:center;font-size:15px;margin-top:10px">PIEMĒRS · katrai komandai un trauksmei savs kods</p>
   <div class="cols" style="grid-template-columns:1fr 1fr;margin-top:26px;flex:none">
-    <div class="box rv"><h3>${ic("lock")} Katram tikai viena daļa</h3><p style="margin:0">Cipars, vārds vai norāde. Secība pēc lomu numuriem #1 → #4. <b>5 reizes</b> nodarbībā, visiem vienā brīdī.</p></div>
+    <div class="box rv"><h3>${ic("lock")} Katram tikai viena daļa</h3><p style="margin:0">Cipars, vārds vai norāde. Secība pēc lomu numuriem #1 → #4. <b>ik ${CFG.alarmEvery} min</b> nodarbībā, visiem vienā brīdī.</p></div>
     <div class="box rv"><h3>${ic("clock")} Jo ātrāk, jo labāk</h3><p style="margin:0">Pirmajās <b style="color:var(--li)">20 sekundēs</b> pilni punkti, tad punkti samazinās. Pēc <b style="color:var(--red)">1 minūtes</b> uzbrukums izdodas, un kodu vairs nevar ievadīt. Sēdiet kopā!</p></div>
   </div>`});
 

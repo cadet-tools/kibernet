@@ -48,7 +48,7 @@ Instruktora PIN pēc noklusējuma ir **1918**. To maina failā `assets/content.j
 
 ## Pēkšņās trauksmes
 
-Trauksmes notiek **pēc pasaules pulksteņa ik 16 minūtes** (5 reizes 80 minūtēs), visiem telefoniem vienā brīdī, neatkarīgi no pievienošanās laika. Veidi mainās pa kārtai: konta uzlaušana (cipari), viltus ziņa (norādes), botu uzbrukums (cipari), pikšķerēšanas e-pasts (norādes), šifrēts ziņojums (vārdi). Katrs redz tikai savu daļu; kods ir atšķirīgs katrai komandai un trauksmei. Pilni punkti 20 sekundēs, līdz 1 minūtei mazāk, pēc 1 minūtes uzbrukums izdodas (0 XP). Iestatījumi: `CFG.alarmEvery`, `alarmFull`, `alarmMax` failā `assets/content.js`.
+Trauksmes notiek **pēc pasaules pulksteņa ik 5 minūtes** (16 reizes 80 minūtēs; punkti par katru trauksmi attiecīgi mazāki), visiem telefoniem vienā brīdī, neatkarīgi no pievienošanās laika. Veidi mainās pa kārtai: konta uzlaušana (cipari), viltus ziņa (norādes), botu uzbrukums (cipari), pikšķerēšanas e-pasts (norādes), šifrēts ziņojums (vārdi). Katrs redz tikai savu daļu; kods ir atšķirīgs katrai komandai un trauksmei. Pilni punkti 20 sekundēs, līdz 1 minūtei mazāk, pēc 1 minūtes uzbrukums izdodas (0 XP). Iestatījumi: `CFG.alarmEvery`, `alarmFull`, `alarmMax` failā `assets/content.js`.
 
 ## Kodi
 

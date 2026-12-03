@@ -670,7 +670,10 @@ function sigObj(id){ const o=S.sigOn[id]; return {...ALARMS[o.t], id, at:o.at, t
 function sigActive(){ if(!S||!S.player) return []; S.sigOn=S.sigOn||{}; S.sig=S.sig||{}; return Object.keys(S.sigOn).filter(id=>!S.sig[id]).map(sigObj); }
 function sigEl(g){ return Math.floor((Date.now()-g.at)/1000); }
 function sigLeft(g){ return Math.max(0, SIG_MAX - sigEl(g)); }
-function sigPts(g){ const e=sigEl(g); if(e<=SIG_FULL) return g.pts; if(e>SIG_MAX) return 0; return Math.round(g.pts*(1-0.7*(e-SIG_FULL)/(SIG_MAX-SIG_FULL))); }
+const AL_N=Math.max(1,Math.round(CFG.lessonMin/CFG.alarmEvery)); // trauksmju skaits nodarbībā
+const AL_MUL=Math.min(1,5/AL_N); // biežākām trauksmēm mazāk punktu katrai, lai kopsumma līdzīga
+function sigBase(g){ return Math.max(3,Math.round(g.pts*AL_MUL)); }
+function sigPts(g){ const e=sigEl(g), p=sigBase(g); if(e<=SIG_FULL) return p; if(e>SIG_MAX) return 0; return Math.round(p*(1-0.7*(e-SIG_FULL)/(SIG_MAX-SIG_FULL))); }
 function sigTimerHtml(g){
   const e=Math.max(0,sigEl(g)), l=Math.max(0,SIG_MAX-e), mm=`${Math.floor(l/60)}:${String(l%60).padStart(2,"0")}`, pct=Math.max(0,l/SIG_MAX*100);
   const txt = e<=SIG_FULL ? `Pilni punkti vēl <b>0:${String(SIG_FULL-e).padStart(2,"0")}</b>, kods jāievada <b>${mm}</b> laikā`
@@ -870,7 +873,7 @@ function renderInstr(){
         <p class="small mut" style="margin-top:10px">Iedod, ja kāds nav ieguvis savas lomas atslēgu.</p></div>
       <div class="card"><span class="tag">${ic("siren")} Trauksmes pēc pulksteņa</span>
         <p style="margin:10px 0 4px">Nākamā: <b id="nextal" class="mono" style="color:var(--amb)"></b> · ${ic(nx.g.i)} <b>${nx.g.title}</b></p>
-        <p class="small mut" style="margin:0 0 8px">Ik ${CFG.alarmEvery} min visiem telefoniem vienlaikus (5 reizes 80 min). Pilni punkti ${SIG_FULL} s, atvairīt var ${SIG_MAX} s.</p>
+        <p class="small mut" style="margin:0 0 8px">Ik ${CFG.alarmEvery} min visiem telefoniem vienlaikus (${Math.round(CFG.lessonMin/CFG.alarmEvery)} reizes ${CFG.lessonMin} min). Pilni punkti ${SIG_FULL} s, atvairīt var ${SIG_MAX} s.</p>
         <div class="row" style="gap:6px;flex-wrap:wrap">${upcoming}</div>
         ${show.map(a=>`<div style="margin-top:14px"><div class="small"><b>${a===cu?"TAGAD aktīvā":"Nākamā"}:</b> ${a.g.title} <span class="mut mono">(${hm(a.at)})</span></div>
           <table class="sigt"><tr><th>Komanda</th><th>${a.g.k==="clues"?"Atbilde":a.g.k==="words"?"Vārdi #1→#4":"Kods #1→#4"}</th></tr>
@@ -928,7 +931,7 @@ function renderInstr(){
       <table class="plan" style="margin-top:10px"><tr><th>Laiks</th><th>Posms</th><th>Instruktors</th></tr>
       <tr><td class="mono">0–5</td><td>Ievads, pievienošanās (QR uz projektora), komandas un lomas</td><td class="small">Sadala komandas pa 4–5, pārliecinās, ka katrā ir visas lomas</td></tr>
       ${MISSIONS.map((m,i)=>`<tr><td class="mono">${ic("clock")} ${m.min}${m.perRole?`+${m.perRole}`:""} min</td><td><span class="row" style="gap:8px">${ic(m.i)}<b>${m.n}</b></span><span class="small mut">${m.d}</span></td><td class="small">${notes[i]}</td></tr>`).join("")}
-      <tr><td class="mono">ik ${CFG.alarmEvery} min</td><td><span class="row" style="gap:8px;color:var(--red)">${ic("siren")}<b>Pēkšņās trauksmes (5 reizes)</b></span><span class="small mut">Pēc pulksteņa visiem telefoniem vienlaikus: ${ALARMS.map(a=>a.title).join(", ")}</span></td><td class="small">Nākamās laiki un kodi cilnē “Kodi” (aizklāti ar PIN)</td></tr>
+      <tr><td class="mono">ik ${CFG.alarmEvery} min</td><td><span class="row" style="gap:8px;color:var(--red)">${ic("siren")}<b>Pēkšņās trauksmes (${Math.round(CFG.lessonMin/CFG.alarmEvery)} reizes)</b></span><span class="small mut">Pēc pulksteņa visiem telefoniem vienlaikus: ${ALARMS.map(a=>a.title).join(", ")}</span></td><td class="small">Nākamās laiki un kodi cilnē “Kodi” (aizklāti ar PIN)</td></tr>
       <tr><td class="mono">78–80</td><td>QR skenēšana, komandu reitings uz projektora, kļūdu apskats</td><td class="small">Cilnes “Komandas” un “Rezultāti”</td></tr></table></div>`;
   }
   app.innerHTML=`<div class="ihead"><div class="ititle"><span class="tag">Instruktora panelis</span><h2>${logo()} · štābs</h2></div>

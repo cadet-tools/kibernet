@@ -9,14 +9,14 @@
    - Specialitātes misija (5): katrai lomai savi uzdevumi. Kam ir 2 lomas,
      tas pilda abu lomu uzdevumus.
    - Kļūda maksā punktus, atbilde jāpamato.
-   - Trauksmes pēc pasaules pulksteņa: 5 reizes 80 minūtēs, visiem vienlaikus.
+   - Trauksmes pēc pasaules pulksteņa: ik 5 minūtes (16 reizes 80 minūtēs), visiem vienlaikus.
    ========================================================= */
 "use strict";
 const CFG = {
   instrPin: "1918",     // instruktora PIN (panelim un katra koda atklāšanai)
   salt: "CADET-H41",    // sāls kodu ģenerēšanai (nomainot mainās visi kodi)
   lessonMin: 80,
-  alarmEvery: 16,       // trauksme ik pēc 16 min pēc pasaules pulksteņa (= 5 reizes 80 min)
+  alarmEvery: 5,        // trauksme ik pēc 5 min pēc pasaules pulksteņa (= 16 reizes 80 min). Punkti par trauksmi mērogojas, lai kopsumma paliek līdzsvarā.
   alarmFull: 20,        // sekundes pilniem punktiem
   alarmMax: 60          // sekundes, līdz kurām trauksmi var atvairīt
 };
@@ -271,7 +271,7 @@ const MISSIONS = [
 
 /* =========================================================
    PĒKŠŅĀS TRAUKSMES
-   Laiks pēc pasaules pulksteņa: ik CFG.alarmEvery min (5 reizes 80 min).
+   Laiks pēc pasaules pulksteņa: ik CFG.alarmEvery min.
    Visi telefoni redz trauksmi vienā brīdī, neatkarīgi no pievienošanās laika.
    Veidi mainās pa kārtai. Kods/vārdi ir atšķirīgi katrai komandai un reizei.
    ========================================================= */
