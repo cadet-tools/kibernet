@@ -281,7 +281,7 @@ function openReview(){
   if(reviewOpen()){ go("review",{mi:0}); return; }
   const d=document.createElement("div"); d.className="modal";
   d.innerHTML=`<div class="box card" style="max-width:340px;text-align:center"><div class="bigic">${ic("lock")}</div><h3 style="margin:12px 0 6px">Atskats vēl slēgts</h3><p class="small mut">Pareizās atbildes atveras nodarbības beigās, lai tās nevarētu pateikt komandas biedriem, kas vēl spēlē. Instruktors var atvērt agrāk ar PIN.</p>
-    <input class="codein" inputmode="numeric" maxlength="8" placeholder="····" id="rvpin2"><div class="row" style="margin-top:12px"><button class="ghost sp" data-n>Atcelt</button><button class="sp" data-y>Atvērt</button></div></div>`;
+    <input type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" class="codein pinin" inputmode="numeric" maxlength="8" placeholder="····" id="rvpin2"><div class="row" style="margin-top:12px"><button class="ghost sp" data-n>Atcelt</button><button class="sp" data-y>Atvērt</button></div></div>`;
   document.body.appendChild(d);
   const inp=d.querySelector("#rvpin2"); setTimeout(()=>inp.focus(),50);
   const ok=()=>{ if(inp.value===CFG.instrPin){ S.revOk=1; save(); d.remove(); go("review",{mi:0}); } else { toast("Nepareizs PIN"); inp.value=""; inp.classList.add("shake"); setTimeout(()=>inp.classList.remove("shake"),300); } };
@@ -834,7 +834,7 @@ function secret(key,val,cls){
 function reveal(key){
   const d=document.createElement("div"); d.className="modal";
   d.innerHTML=`<div class="box card" style="max-width:340px;text-align:center"><div class="bigic">${ic("lock")}</div><h3 style="margin:12px 0 6px">Ievadi PIN, lai redzētu kodu</h3><p class="small mut">Kods būs redzams ${REVEAL_S} sekundes.</p>
-    <input class="codein" inputmode="numeric" maxlength="8" placeholder="····" id="rvpin"><div class="row" style="margin-top:12px"><button class="ghost sp" data-n>Atcelt</button><button class="sp" data-y>Rādīt</button></div></div>`;
+    <input type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" class="codein pinin" inputmode="numeric" maxlength="8" placeholder="····" id="rvpin"><div class="row" style="margin-top:12px"><button class="ghost sp" data-n>Atcelt</button><button class="sp" data-y>Rādīt</button></div></div>`;
   document.body.appendChild(d);
   const inp=d.querySelector("#rvpin"); setTimeout(()=>inp.focus(),50);
   const ok=()=>{ if(inp.value===CFG.instrPin){ I.rev[key]=Date.now()+REVEAL_S*1000; d.remove(); render(); setTimeout(()=>{ if(I.tab==="codes"&&!document.querySelector(".modal")) render(); }, REVEAL_S*1000+100); } else { toast("Nepareizs PIN"); inp.value=""; inp.classList.add("shake"); setTimeout(()=>inp.classList.remove("shake"),300); } };
@@ -851,7 +851,7 @@ function renderInstr(){
   app.classList.add("wide");
   if(!I.ok){
     app.innerHTML=`<div style="max-width:360px;margin:60px auto;text-align:center"><div class="bigic">${ic("shieldcheck")}</div><h1 style="margin:14px 0 4px">${logo()}</h1><span class="tag">Instruktora panelis</span><h2 style="margin:18px 0 10px">Ievadi PIN</h2>
-      <input id="pin" class="codein" inputmode="numeric" maxlength="4" placeholder="····" onkeydown="if(event.key==='Enter')pinGo()"><button class="full" style="margin-top:12px" onclick="pinGo()">Ieiet</button><div class="footer">${credit()}</div></div>`; return;
+      <input type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" id="pin" class="codein pinin" inputmode="numeric" maxlength="4" placeholder="····" onkeydown="if(event.key==='Enter')pinGo()"><button class="full" style="margin-top:12px" onclick="pinGo()">Ieiet</button><div class="footer">${credit()}</div></div>`; return;
   }
   const tabs=[["codes","key","Kodi"],["scan","scan","Skenēt"],["board","trophy","Komandas"],["table","table","Rezultāti"],["plan","calendar","Plāns"]];
   let body="";
