@@ -258,7 +258,11 @@ video{width:100%;border-radius:14px;background:#000}
 .wrow{display:grid;grid-template-columns:230px 1fr 52px;gap:10px;align-items:center;margin-top:8px}
 .wrow b{text-align:right}
 .only-m{display:none}
-.kgrid .kcard{margin:12px 0}
+.kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.kgrid .kcard{margin:0;display:flex;flex-direction:column;gap:6px}
+.kgrid .kcard .bigcode{margin:4px 0}
+.kgrid .kcard p{margin:0;font-size:13px}
+@media (min-width:900px){.ins-grid{align-items:start}.ins-grid>div>.card:first-child{margin-top:0}}
 .lbnum{font-size:34px}
 .pcards{display:none}
 .pcard{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}

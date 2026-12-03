@@ -958,7 +958,7 @@ function renderInstr(){
       <div class="card"><span class="tag">${ic("key")} Atslēgas vārdi (fināla operācija)</span>
         ${ROLES.map(r=>`<div class="row" style="margin-top:10px;gap:8px"><span class="hdic">${ic(r.i)}</span><span>#${r.no} ${r.n}</span><span class="sp"></span>${secret("W"+r.no, r.frag,"mono")}</div>`).join("")}
         <p class="small mut" style="margin-top:10px">Ja dalībnieks nav ieguvis atslēgu, viņa telefonā ir divas izvēles: <b>atkārtot lomas uzdevumus</b> (${CFG.keyRetries} reizi) vai <b>“No instruktora”</b>, kur tu ievadi PIN viņa telefonā un viņam tiek <b style="color:var(--red)">−${CFG.keyPenalty} XP</b>. Dod vārdu caur telefonu, lai sods tiek ieskaitīts. Šie vārdi te ir tikai ārkārtas gadījumam (piem., telefons izlādējies).</p></div>
-      <div class="card"><span class="tag">${ic("siren")} Trauksmes pēc pulksteņa</span>
+      </div><div><div class="card" style="text-align:center"><span class="tag">${ic("link")} Pievienošanās saite</span><div style="margin:14px 0"><div class="qr">${qrSvg(url,5)}</div></div><p class="mono small" style="word-break:break-all">${esc(url)}</p></div>      <div class="card"><span class="tag">${ic("siren")} Trauksmes pēc pulksteņa</span>
         <p style="margin:10px 0 4px">Nākamā: <b id="nextal" class="mono" style="color:var(--amb)"></b> · ${ic(nx.g.i)} <b>${nx.g.title}</b></p>
         <p class="small mut" style="margin:0 0 8px">Ik ${CFG.alarmEvery} min visiem telefoniem vienlaikus (${Math.round(CFG.lessonMin/CFG.alarmEvery)} reizes ${CFG.lessonMin} min). Pilni punkti ${SIG_FULL} s, atvairīt var ${SIG_MAX} s.</p>
         <div class="row" style="gap:6px;flex-wrap:wrap">${upcoming}</div>
@@ -967,7 +967,7 @@ function renderInstr(){
           ${TEAMS.map(t=>`<tr><td><span class="row" style="gap:6px">${teamBadge(t,20)}${t.n}</span></td><td>${secret(a.id+":"+t.id, alVal(a,t),"mono")}</td></tr>`).join("")}</table></div>`).join("")}
         <p class="small mut" style="margin-top:10px">Atklāj tikai tad, ja komandā trūkst lomas vai kāds nevar redzēt savu daļu.</p>
       </div>
-      </div><div><div class="card" style="text-align:center"><span class="tag">${ic("link")} Pievienošanās saite</span><div style="margin:14px 0"><div class="qr">${qrSvg(url,5)}</div></div><p class="mono small" style="word-break:break-all">${esc(url)}</p></div></div></div>`;
+</div></div>`;
   } else if(I.tab==="scan"){
     body=`<div class="ins-grid"><div class="card"><span class="tag">${ic("camera")} Kamera</span><div class="vwrap" style="max-width:420px;margin-left:auto;margin-right:auto"><video id="vid" playsinline muted style="aspect-ratio:1/1;object-fit:cover"></video><div id="scanok" class="scanok"></div></div><canvas id="cv" hidden></canvas>
       <div class="row" style="margin-top:10px"><button class="sp" onclick="startScan()">${ic("play")} Sākt skenēt</button><button class="ghost" onclick="stopScan()">${ic("stop")} Apturēt</button></div>
