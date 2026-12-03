@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=36">
+<link rel="stylesheet" href="assets/app.css?v=37">
 <style>
 html,body{height:100%;overflow:hidden}
 body{background:#05080f}
@@ -200,11 +200,11 @@ kbd{font:600 14px var(--m);padding:3px 7px;border-radius:6px;border:1px solid va
 <div id="notes"></div>
 
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=36"></script>
-<script src="assets/sound.js?v=36"></script>
-<script src="assets/content.js?v=36"></script>
-<script src="assets/icons.js?v=36"></script>
-<script src="assets/app.js?v=36"></script>
+<script src="assets/qrcode.min.js?v=37"></script>
+<script src="assets/sound.js?v=37"></script>
+<script src="assets/content.js?v=37"></script>
+<script src="assets/icons.js?v=37"></script>
+<script src="assets/app.js?v=37"></script>
 <script>
 "use strict";
 {
@@ -453,12 +453,11 @@ function drawMap(update){
 function drawBoard(){
   const el=document.getElementById("lb"); if(!el) return;
   const P2=Object.values(iData().players);
-  const Tm=TEAMS.map(t=>{ const ps=P2.filter(p=>p.t===t.id); const sum=ps.reduce((a,p)=>a+p.x,0); return {t,ps,sum,avg:ps.length?Math.round(sum/ps.length):0,shield:ps.some(p=>p.k[2])}; }).filter(x=>x.ps.length).sort((a,b)=>b.avg-a.avg);
-  const top=Math.max(1,...Tm.map(x=>x.avg));
+  const Tm=TEAMS.map(t=>{ const ps=P2.filter(p=>p.t===t.id); return {t,ps,...teamAgg(ps),shield:ps.some(p=>p.k[2])}; }).filter(x=>x.ps.length).sort((a,b)=>b.avg-a.avg);
   el.innerHTML = Tm.length ? Tm.map((x,i)=>`<div class="lbrow" style="--c:${x.t.c}"><div>${medal(i)}</div>
     <div><div class="row" style="gap:12px">${teamBadge(x.t,40)}<b style="font-size:30px">${x.t.n}</b>${x.shield?`<span class="badge role" style="font-size:14px">${ic("shieldcheck")} vairogs aktīvs</span>`:""}</div>
-    <div class="bar" style="height:14px"><i style="width:${Math.round(x.avg/top*100)}%"></i></div><div class="mut" style="font-size:17px;margin-top:4px">${x.ps.length} dalībn. · kopā ${x.sum} XP</div></div>
-    <div class="bigcode" style="color:${x.t.c}">${x.avg}</div></div>`).join("")
+    <div class="bar" style="height:14px"><i style="width:${x.pct}%"></i></div><div class="mut" style="font-size:17px;margin-top:4px">${x.ps.length} dalībn. · kopā ${x.sum} no ${x.msum} XP</div></div>
+    <div style="text-align:right"><div class="bigcode" style="color:${x.t.c}">${x.avg}<span style="font-size:.45em;color:var(--mut)"> / ${x.mavg}</span></div><div class="mut mono" style="font-size:18px">XP uz dalībnieku · ${x.pct}%</div></div></div>`).join("")
   : `<div class="box" style="text-align:center"><p>Rezultāti parādīsies šeit, kad instruktors noskenēs jaunsargu QR kodus.</p><p class="mut" style="font-size:21px">Atver <b>instruktors.html</b> šajā pašā pārlūkā citā cilnē → Skenēt. Šis slaids atjaunosies automātiski.</p></div>`;
 }
 addEventListener("storage",e=>{ if(e.key==="kibernet.instr.v1") drawBoard(); });

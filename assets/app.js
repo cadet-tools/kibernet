@@ -39,6 +39,14 @@ function stepMax(st){
   }
 }
 function missionMax(m){ return m.steps.filter(s=>!s.only).reduce((a,s)=>a+stepMax(s),0); }
+function missionMaxR(m,rs){ return m.steps.filter(s=>!s.only||rs.includes(s.only)).reduce((a,s)=>a+stepMax(s),0); }
+// maksimālais iespējamais XP: visas misijas šīm lomām + notikušās trauksmes
+function xpMax(){ if(!S||!S.player) return 0; const rs=myRoles(); return MISSIONS.reduce((a,m)=>a+missionMaxR(m,rs),0) + Object.values(S.sigOn||{}).reduce((a,o)=>a+sigBase(ALARMS[o.t]||ALARMS[0]),0); }
+function xpMaxOf(p){ if(p.xm) return p.xm; const rs=[p.r,...(p.e||[])]; const sb=ALARMS.reduce((a,g)=>a+sigBase(g),0)/ALARMS.length; return MISSIONS.reduce((a,m)=>a+missionMaxR(m,rs),0)+Math.round(((p.s&&p.s[1])||0)*sb); }
+// v2: nepildīta misija = null (negatīvs rezultāts ir iespējams); v1: -1
+function mOk(p,v){ return v!=null && !((p.v||1)<2 && v===-1); }
+function pctOf(x,mx){ return mx>0?Math.max(0,Math.round(x/mx*100)):0; }
+function teamAgg(ps){ const sum=ps.reduce((a,p)=>a+p.x,0), msum=ps.reduce((a,p)=>a+xpMaxOf(p),0), n=ps.length||1; return {sum, msum, avg:ps.length?Math.round(sum/n):0, mavg:ps.length?Math.round(msum/n):0, pct:pctOf(sum,msum)}; }
 function myRoles(){ return S&&S.player ? [S.player.role, ...(S.player.extra||[])] : []; }
 function hasRole(id){ return myRoles().includes(id); }
 function misMinutes(m){ return m.min + (m.perRole ? Math.max(0,myRoles().length-1)*m.perRole : 0); }
@@ -616,8 +624,8 @@ function levelUp(i){
 // ---------- SUBMIT (QR) ----------
 function payload(){
   const p=S.player;
-  const o={v:1,i:p.id,n:p.name,t:p.team,r:p.role,e:p.extra||[],x:xp(),m:MISSIONS.map(m=>S.done[m.id]?S.done[m.id].score:-1),
-    k:CODES.map(c=>S.codes&&S.codes[c.id]?1:0), q:(S.done.m8?S.done.m8.steps:[]), s:(s=>[s.solved,s.total,s.xp])(sigSummary()), ts:Date.now(), te:TEST?1:0};
+  const o={v:2,i:p.id,n:p.name,t:p.team,r:p.role,e:p.extra||[],x:xp(),m:MISSIONS.map(m=>S.done[m.id]?S.done[m.id].score:null),
+    k:CODES.map(c=>S.codes&&S.codes[c.id]?1:0), q:(S.done.m8?S.done.m8.steps:[]), s:(s=>[s.solved,s.total,s.xp])(sigSummary()), xm:xpMax(), ts:Date.now(), te:TEST?1:0};
   return "KN1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 }
 function copyCode(btn){
@@ -640,7 +648,7 @@ function renderSubmit(){
         <div><span>Vārds</span><b>${esc(S.player.name)}</b></div>
         <div><span>Komanda</span><b class="row" style="gap:6px">${teamBadge(t,20)}${t.n}</b></div>
         <div><span>Loma</span><b>${myRoles().map(r=>roleOf(r).n).join(" + ")}</b></div>
-        <div><span>XP</span><b class="pts" style="font-size:26px">${x}</b></div>
+        <div><span>XP</span><b class="pts" style="font-size:26px">${x}<span class="small mut" style="font-size:15px"> / ${xpMax()} · ${pctOf(x,xpMax())}%</span></b></div>
       </div>
       <div class="small mut">${done}/${MISSIONS.length} misijas izpildītas</div>
     </div>
@@ -788,7 +796,7 @@ const SCAN_PAUSE=3000; // ms starp skenēšanām
 function handleScan(str){
   let o; try{ o=addResult(str); }catch(e){ SFX.wrong(); scanShow("err",{n:e.message}); return null; }
   const t=teamOf(o.t), who=`${esc(o.n)} · ${t.n}`;
-  if(o._st==="new"){ vib(120); SFX.beep(); scanShow("new",o); toast("Noskenēts: "+o.n+" · "+o.x+" XP"); }
+  if(o._st==="new"){ vib(120); SFX.beep(); scanShow("new",o); toast("Noskenēts: "+o.n+" · "+o.x+" / "+xpMaxOf(o)+" XP"); }
   else if(o._st==="update"){ vib(120); SFX.beep(); scanShow("update",o); toast("Atjaunots: "+o.n+" · "+o.x+" XP"); }
   else if(o._st==="dup"){ vib([40,40,40]); scanShow("dup",o); toast("Jau noskenēts: "+o.n); }
   else { scanShow("old",o); toast("Vecāks rezultāts, ignorēts"); }
@@ -816,7 +824,7 @@ function scanShow(st,o){
   const t=o.t?teamOf(o.t):null;
   const m={new:["checkcircle","ok","Noskenēts!"],update:["refresh","up","Rezultāts atjaunots"],dup:["alert","dup","Jau noskenēts"],old:["alert","dup","Vecāks rezultāts"],err:["xcircle","err","Nav KIBERNET kods"]}[st];
   el.className="scanok on "+m[1];
-  el.innerHTML=`${ic(m[0])}<b>${m[2]}</b>${o.n&&st!=="err"?`<div class="row" style="gap:8px;justify-content:center">${t?teamBadge(t,26):""}<span>${esc(o.n)}</span></div><div class="mono">${o.x} XP${st==="update"&&o._dx?` (${o._dx>0?"+":""}${o._dx})`:""}</div>`:""}${st==="dup"?`<small>Šis QR jau ir saglabāts, otrreiz neskaita</small>`:""}
+  el.innerHTML=`${ic(m[0])}<b>${m[2]}</b>${o.n&&st!=="err"?`<div class="row" style="gap:8px;justify-content:center">${t?teamBadge(t,26):""}<span>${esc(o.n)}</span></div><div class="mono">${o.x} / ${xpMaxOf(o)} XP · ${pctOf(o.x,xpMaxOf(o))}%${st==="update"&&o._dx?` (${o._dx>0?"+":""}${o._dx})`:""}</div>`:""}${st==="dup"?`<small>Šis QR jau ir saglabāts, otrreiz neskaita</small>`:""}
     <div class="cd"><div>Nākamo varēs skenēt pēc <b id="cdn">${Math.ceil(SCAN_PAUSE/1000)}</b> s</div><div class="cdbar"><i id="cdb"></i></div></div>`;
   const end=Date.now()+SCAN_PAUSE; I.pause=end;
   clearInterval(I.cdT); clearTimeout(I.okT);
@@ -904,26 +912,26 @@ function renderInstr(){
       </div></div>`;
   } else if(I.tab==="board"){
     const P=Object.values(iData().players);
-    const T=TEAMS.map(t=>{ const ps=P.filter(p=>p.t===t.id); const sum=ps.reduce((a,p)=>a+p.x,0); return {t,ps,sum,avg:ps.length?Math.round(sum/ps.length):0, shield:ps.some(p=>p.k[2])}; }).filter(x=>x.ps.length);
-    T.sort((a,b)=>b.avg-a.avg); const top=Math.max(1,...T.map(x=>x.avg));
-    body=`<div class="card" style="text-align:center"><span class="tag">${ic("trophy")} Komandu reitings</span><h1 style="margin:10px 0">Vairoga līderi</h1><p class="small mut">Sakārtots pēc vidējā XP uz dalībnieku (godīgi pret dažāda izmēra komandām). Atjaunojas, skenējot QR.</p></div>
+    const T=TEAMS.map(t=>{ const ps=P.filter(p=>p.t===t.id); return {t,ps,...teamAgg(ps), shield:ps.some(p=>p.k[2])}; }).filter(x=>x.ps.length);
+    T.sort((a,b)=>b.avg-a.avg);
+    body=`<div class="card" style="text-align:center"><span class="tag">${ic("trophy")} Komandu reitings</span><h1 style="margin:10px 0">Vairoga līderi</h1><p class="small mut">Sakārtots pēc vidējā XP uz dalībnieku. Procenti: cik no iespējamā XP iegūts (misijas + notikušās trauksmes). Atjaunojas, skenējot QR.</p></div>
       <div class="lb">${T.length?T.map((x,i)=>`<div class="lbrow" style="--c:${x.t.c}"><div>${medal(i)}</div>
         <div><div class="row" style="gap:10px">${teamBadge(x.t,30)}<b style="font-size:20px">${x.t.n}</b>${x.shield?`<span class="badge role" title="vairogs aktīvs">${ic("shieldcheck")}<span class="lbl"> vairogs aktīvs</span></span>`:""}</div>
-        <div class="bar"><i style="width:${Math.round(x.avg/top*100)}%"></i></div><div class="small mut">${x.ps.length} dalībn. · kopā ${x.sum} XP</div></div>
-        <div class="bigcode lbnum" style="color:${x.t.c}">${x.avg}</div></div>`).join(""):`<p class="mut" style="text-align:center">Vēl nav noskenēts neviens rezultāts.</p>`}</div>`;
+        <div class="bar"><i style="width:${x.pct}%"></i></div><div class="small mut">${x.ps.length} dalībn. · kopā ${x.sum} no ${x.msum} XP</div></div>
+        <div class="lbnum" style="text-align:right"><div class="bigcode" style="color:${x.t.c}">${x.pct}%</div><div class="small mut mono">${x.avg} / ${x.mavg} XP</div></div></div>`).join(""):`<p class="mut" style="text-align:center">Vēl nav noskenēts neviens rezultāts.</p>`}</div>`;
   } else if(I.tab==="table"){
     const P=Object.values(iData().players).sort((a,b)=>b.x-a.x);
-    const avg = MISSIONS.map((m,i)=>{ const v=P.filter(p=>p.m[i]>=0); if(!v.length) return null; const mx=missionMax(m); return Math.round(v.reduce((a,p)=>a+Math.min(1,p.m[i]/mx),0)/v.length*100); });
+    const avg = MISSIONS.map((m,i)=>{ const v=P.filter(p=>mOk(p,p.m[i])); if(!v.length) return null; const mx=missionMax(m); return Math.round(v.reduce((a,p)=>a+Math.min(1,p.m[i]/mx),0)/v.length*100); });
     body=`<div class="card"><span class="tag">${ic("activity")} Vājās vietas · vidēji % pa misijām</span>
       ${MISSIONS.map((m,i)=>`<div class="wrow"><span class="small row wl" style="gap:6px">${ic(m.i)} ${m.n}</span><div class="pctbar"><i style="width:${avg[i]||0}%;${avg[i]!==null&&avg[i]<60?"background:var(--amb)":""}"></i></div><b class="mono">${avg[i]===null?"–":avg[i]+"%"}</b></div>`).join("")}
       <p class="small mut" style="margin-top:10px">Kontroles J1/J2/J3 pareizi: ${[0,1,2].map(j=>{const v=P.filter(p=>p.q&&p.q.length>j);return v.length?Math.round(v.filter(p=>p.q[j]>=10).length/v.length*100)+"%":"–"}).join(" / ")}</p></div>
       <div class="pcards only-m">${P.length?P.map(p=>`<div class="pcard">
-        <div class="row" style="gap:8px">${teamBadge(teamOf(p.t),26)}<b class="sp" style="font-size:17px">${esc(p.n)}${p.te?' <span class="badge">TESTS</span>':""}${p.man?' <span class="badge">AR ROKU</span>':""}</b><span class="pts" style="font-size:20px">${p.x}<span class="small mut"> XP</span></span></div>
+        <div class="row" style="gap:8px">${teamBadge(teamOf(p.t),26)}<b class="sp" style="font-size:17px">${esc(p.n)}${p.te?' <span class="badge">TESTS</span>':""}${p.man?' <span class="badge">AR ROKU</span>':""}</b><span class="pts" style="font-size:20px">${p.x}<span class="small mut"> / ${xpMaxOf(p)} XP · ${pctOf(p.x,xpMaxOf(p))}%</span></span></div>
         <div class="small mut row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${[p.r,...(p.e||[])].map(r=>`<span class="row" style="gap:4px">${ic(roleOf(r).i)} ${roleOf(r).n}</span>`).join(" + ")}</div>
-        <div class="mchips">${p.m.map((v,i)=>`<span class="${v<0?"":"d"}"><i>M${i+1}</i>${v<0?"·":v}</span>`).join("")}<span class="${p.s&&p.s[1]?(p.s[0]===p.s[1]?"s":"x"):""}"><i>Trauksmes</i>${p.s&&p.s[1]?p.s[0]+"/"+p.s[1]:"·"}</span>${CODES.map((c,i)=>`<span class="${p.k[i]?"d":""}"><i>${c.id}</i>${p.k[i]?"✓":"·"}</span>`).join("")}</div>
+        <div class="mchips">${p.m.map((v,i)=>`<span class="${!mOk(p,v)?"":v<0?"x":"d"}"><i>M${i+1}</i>${!mOk(p,v)?"·":v}<small class="mut">/${missionMaxR(MISSIONS[i],[p.r,...(p.e||[])])}</small></span>`).join("")}<span class="${p.s&&p.s[1]?(p.s[0]===p.s[1]?"s":"x"):""}"><i>Trauksmes</i>${p.s&&p.s[1]?p.s[0]+"/"+p.s[1]:"·"}</span>${CODES.map((c,i)=>`<span class="${p.k[i]?"d":""}"><i>${c.id}</i>${p.k[i]?"✓":"·"}</span>`).join("")}</div>
       </div>`).join(""):`<div class="card"><p class="mut" style="margin:0">Vēl nav noskenēts neviens rezultāts.</p></div>`}</div>
       <div class="card only-d" style="overflow:auto"><table><tr><th>Vārds</th><th>Komanda</th><th>Loma</th><th>XP</th>${MISSIONS.map((m,i)=>`<th>M${i+1}</th>`).join("")}<th>Trauksmes</th><th>Kodi</th></tr>
-      ${P.map(p=>`<tr><td><b>${esc(p.n)}</b>${p.te?' <span class="badge">TESTS</span>':""}${p.man?' <span class="badge">AR ROKU</span>':""}</td><td><span class="row" style="gap:6px">${teamBadge(teamOf(p.t),20)}${teamOf(p.t).n}</span></td><td><span class="row" style="gap:6px">${ic(roleOf(p.r).i)} ${roleOf(p.r).n}${(p.e||[]).map(e=>` + ${ic(roleOf(e).i)}`).join("")}</span></td><td class="pts">${p.x}</td>${p.m.map(v=>`<td class="mono">${v<0?"·":v}</td>`).join("")}<td class="mono">${p.s&&p.s[1]?p.s[0]+"/"+p.s[1]+` <span class="mut">(${p.s[2]} XP)</span>`:"·"}</td><td class="mono">${p.k.map(k=>k?"✓":"·").join("")}</td></tr>`).join("")}</table></div>
+      ${P.map(p=>`<tr><td><b>${esc(p.n)}</b>${p.te?' <span class="badge">TESTS</span>':""}${p.man?' <span class="badge">AR ROKU</span>':""}</td><td><span class="row" style="gap:6px">${teamBadge(teamOf(p.t),20)}${teamOf(p.t).n}</span></td><td><span class="row" style="gap:6px">${ic(roleOf(p.r).i)} ${roleOf(p.r).n}${(p.e||[]).map(e=>` + ${ic(roleOf(e).i)}`).join("")}</span></td><td class="pts">${p.x}<span class="small mut"> / ${xpMaxOf(p)} · ${pctOf(p.x,xpMaxOf(p))}%</span></td>${p.m.map((v,i)=>`<td class="mono">${!mOk(p,v)?"·":v}<span class="mut">/${missionMaxR(MISSIONS[i],[p.r,...(p.e||[])])}</span></td>`).join("")}<td class="mono">${p.s&&p.s[1]?p.s[0]+"/"+p.s[1]+` <span class="mut">(${p.s[2]} XP)</span>`:"·"}</td><td class="mono">${p.k.map(k=>k?"✓":"·").join("")}</td></tr>`).join("")}</table></div>
       <div class="row" style="margin:12px 0"><button class="ghost" onclick="exportCsv()">${ic("download")} CSV</button><span class="sp"></span><button class="red" onclick="ask('Dzēst visus noskenētos rezultātus?',{t:'Dzēst',cls:'red'},()=>{iSave({players:{}});render()})">${ic("trash")} Notīrīt</button></div>`;
   } else if(I.tab==="plan"){
     const notes=["Uzrauga, palīdz","Pieņem K1 ziņojumus. Pārbauda, vai komanda runā!","Uzrauga, vai komanda apmainās ar pierādījumiem","Var apvienot ar pārtraukumu","Katrs pilda savas lomas uzdevumu; divlomu dalībnieks abus","Pieņem K2 ziņojumus individuāli","Pieņem komandu K3 ziņojumus","Kontrole, atļauts lietot pierakstus"];
@@ -941,8 +949,8 @@ function renderInstr(){
 function pinGo(){ if($("#pin").value===CFG.instrPin){ I.ok=true; try{sessionStorage.setItem("kn.instr","1")}catch(e){} render(); } else { toast("Nepareizs PIN"); } }
 function exportCsv(){
   const P=Object.values(iData().players);
-  const rows=[["Vārds","Komanda","Lomas","XP",...MISSIONS.map((m,i)=>"M"+(i+1)),"Trauksmes atvairītas","Trauksmes kopā","Trauksmju XP","K1","K2","K3"]];
-  P.forEach(p=>rows.push([p.n,teamOf(p.t).n,[p.r,...(p.e||[])].map(r=>roleOf(r).n).join(" + "),p.x,...p.m.map(v=>v<0?"":v),...((p.s&&p.s.length===3)?p.s:["","",""]),...p.k]));
+  const rows=[["Vārds","Komanda","Lomas","XP","Maks. XP","%",...MISSIONS.map((m,i)=>"M"+(i+1)),"Trauksmes atvairītas","Trauksmes kopā","Trauksmju XP","K1","K2","K3"]];
+  P.forEach(p=>rows.push([p.n,teamOf(p.t).n,[p.r,...(p.e||[])].map(r=>roleOf(r).n).join(" + "),p.x,xpMaxOf(p),pctOf(p.x,xpMaxOf(p)),...p.m.map(v=>!mOk(p,v)?"":v),...((p.s&&p.s.length===3)?p.s:["","",""]),...p.k]));
   const csv="﻿"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\n");
   try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="kibernet_"+today()+".csv"; a.click(); }catch(e){}
   const d=document.createElement("div"); d.className="modal"; d.innerHTML=`<div class="box card" style="max-width:640px;text-align:left"><b>CSV rezultāti</b><p class="small mut">Ja lejupielāde nesākās, nokopē un ielīmē Excel/Sheets.</p><textarea rows="10" class="mono small">${esc(csv.slice(1))}</textarea><div class="row" style="margin-top:10px"><button class="ghost sp" onclick="this.closest('.modal').remove()">Aizvērt</button><button class="sp" onclick="navigator.clipboard.writeText(this.closest('.box').querySelector('textarea').value).then(()=>toast('Nokopēts'),()=>{this.closest('.box').querySelector('textarea').select()})">${ic("copy")} Kopēt</button></div></div>`; document.body.appendChild(d);
