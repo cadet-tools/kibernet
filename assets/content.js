@@ -210,6 +210,10 @@ const MISSIONS = [
     {type:"mc", multi:true, q:"Ko darīt, ja atrodi botu vai viltus profilu?", opts:["Ziņot platformai ar ziņošanas rīku","Nedalīt tā saturu","Strīdēties ar to komentāros","Bloķēt","Uzrakstīt tam privāti, lai pārbaudītu, vai ir īsts"], ok:[0,1,3], pts:10, ex:"Ziņo, bloķē, nedali. Strīds ar botu tikai palielina tā redzamību, un privāta sarakste ar viltus profilu var būt bīstama."}
   ]},
 
+{ id:"mr", i:"zap", n:"Kiberskrējiens", min:4,
+  d:"Vadi savu Sargu cauri internetam: pārlec spamam, troļļiem un vīrusiem, pietupies zem pikšķerēšanas āķiem. Līdz 50 XP.",
+  steps:[ { type:"runner", id:"R1", pts:50, len:3200, tries:2 } ] },
+
 { id:"m5", i:"target", n:"Specialitātes misija", min:9, perRole:6, special:true,
   d:"Katrai lomai savs uzdevums. Kam ir 2 lomas, tas pilda abus. Iegūsti atslēgas vārdu!",
   steps:[

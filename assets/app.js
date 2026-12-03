@@ -34,7 +34,7 @@ function stepMax(st){
     case "bots": return st.accs.length*st.pts;
     case "comments": return st.items.length*st.pts;
     case "build": return st.need*st.pts;
-    case "code": case "final": return st.pts;
+    case "code": case "final": case "runner": return st.pts;
     default: return 0;
   }
 }
@@ -308,7 +308,7 @@ function renderReview(){
   let body=""; const keep=A; REV=true;
   try{
     sts.forEach((st,i)=>{
-      if(st.type==="brief"||st.type==="code"||st.type==="final") return;
+      if(st.type==="brief"||st.type==="code"||st.type==="final"||st.type==="runner") return;
       const a=ans[i];
       if(!a){ body+=`<div class="card"><p class="small mut">${i+1}. uzdevums: atbilde nav saglabāta (izlaists vai beidzās laiks).</p></div>`; return; }
       A=Object.assign({},a,{checked:true});
@@ -392,6 +392,9 @@ function renderMission(){
 function bottomBtn(st){
   if(A.checked) return `<button class="full li" onclick="nextStep()">Tālāk ${ic("right")}</button>`;
   if(st.type==="brief") return `<button class="full" onclick="A.checked=true;A.got=0;nextStep()">Sapratu ${ic("right")}</button>`;
+  if(st.type==="runner"){ const runs=(S.cur&&S.cur.runs)||A.runs||[], left=(st.tries||2)-runs.length, best=runs.length?Math.max(...runs.map(r=>r.xp)):0;
+    if(left<=0) return `<button class="full li" onclick="checkStep()">${ic("check")} Ieskaitīt labāko: ${best} XP</button>`;
+    return `<div class="row">${runs.length?`<button class="ghost" onclick="checkStep()">Ieskaitīt ${best} XP</button>`:""}<button class="sp li" onclick="runStart()">${ic("play")} ${runs.length?`Vēl mēģinājums (${left})`:"Sākt skrējienu"}</button></div>`; }
   if(st.type==="code") return `<div class="row"><button class="ghost" onclick="skipCode()">Izlaist (0 XP)</button><button class="sp" onclick="checkStep()">Apstiprināt kodu</button></div>`;
   return `<button class="full" onclick="checkStep()">Pārbaudīt ${ic("check")}</button>`;
 }
@@ -520,6 +523,23 @@ function renderStep(st){
         return `<button class="chip ${k}" onclick="pickChip(${i},${st.need})">${c.t}</button>`;}).join("")}</div>
       ${fbx(A.got>=A.max*0.99,"Labs komentārs ir pieklājīgs, konkrēts un neaizskar citus. Neatzīmē cilvēkus, lai par viņiem ņirgātos!",A.got,A.max)}</div>`;
   }
+  case "runner": {
+    if(S.cur && !REV) A.runs = S.cur.runs || A.runs || [];
+    A.runs = A.runs || [];
+    const tries=st.tries||2, best=A.runs.length?Math.max(...A.runs.map(r=>r.xp)):null;
+    const L=[["#ff4d6d","Spams","pārlec"],["#ff8a3d","Troļļa komentārs","pārlec"],["#a78bfa","Vīruss","pārlec"],["#ffc13d","Pikšķerēšanas āķis","pietupies"],["#3ef0ff","Vairogs","savāc, +2 XP"],["#b6ff3b","Pārbaudīts avots","savāc, +2 XP"]];
+    const bestRun=A.runs.find(r=>r.xp===best);
+    return `<div class="card glow runcard" style="text-align:center"><span class="tag">${ic("zap")} Kiberskrējiens</span><h2 style="margin:10px 0 2px">Nogādā savu Sargu līdz datu centram</h2>
+      <div class="avwrap" style="height:150px">${avatarSVG(rankIdx(xp()),130)}</div>
+      <p class="small" style="margin:0"><b style="color:var(--cy)">${ic("phone")} Pagriez telefonu horizontāli</b>: spēle atvērsies pilnekrānā.</p></div>
+    <div class="card runcard"><b>Ceļā sastapsi</b>
+      <div class="rlegend">${L.map(([c,n,d])=>`<div><span style="background:${c}"></span><div><b style="font-size:14px">${n}</b><div class="small mut">${d}</div></div></div>`).join("")}</div>
+      <p class="small" style="margin:0 0 6px"><b>Vadība:</b> pieskaries labajā pusē, lai lēktu (turi ilgāk, lai lēktu augstāk), turi kreisajā pusē, lai pietuptos. Var arī vilkt ↑ / ↓ vai lietot atstarpi un ↓.</p>
+      <p class="small mut" style="margin:0">XP: ceļš līdz 20, katrs vairogs +2, katra dzīvība finišā +4 (maks. ${st.pts}). <b>${tries} mēģinājumi</b>, ieskaita labāko. Trauksmes laikā skrējiens apstājas un netiek skaitīts.</p>
+      ${A.runs.length?`<div class="runtries">${A.runs.map((r,i)=>`<div class="${r.xp===best?"best":""}"><span class="small mut">${i+1}. mēģinājums</span><b>${r.xp} XP</b><span class="small mut">${r.win?"finišs":"ceļš "+r.dist+"%"} · vairogi ${r.coins}</span></div>`).join("")}${Array.from({length:Math.max(0,tries-A.runs.length)},(_,i)=>`<div><span class="small mut">${A.runs.length+i+1}. mēģinājums</span><b class="mut">·</b><span class="small mut">vēl nav</span></div>`).join("")}</div>`:""}
+      ${A.checked&&bestRun?fb(true, runSummary(bestRun), A.got, A.max):""}
+    </div>`;
+  }
   case "code": {
     return `<div class="card glow"><span class="tag">${ic("broadcast")} Ziņojums pieaugušajam</span><h2 style="margin:10px 0">${st.title}</h2>
       <ol>${st.todo.map(t=>`<li style="margin:6px 0">${t}</li>`).join("")}</ol>
@@ -580,6 +600,10 @@ function checkStep(){
     case "build": {
       if((A.ch||[]).length<st.need){ toast("Izvēlies "+st.need+" frāzes"); return false; }
       let g=0; A.ch.forEach(i=>{ g+= st.chips[i].g?1:-1; }); got=Math.max(0,g)*st.pts; break; }
+    case "runner": {
+      const runs=(S.cur&&S.cur.runs)||A.runs||[];
+      if(!runs.length){ toast("Vispirms izskrien vismaz vienu reizi"); return false; }
+      A.runs=runs; got=Math.max(...runs.map(r=>r.xp)); break; }
     case "code": {
       const v=(($("#code")||{}).value||A.code||"").trim(); A.code=v;
       if(v!==codeFor(st.id)){ const el=$("#code"); if(el){ el.classList.add("shake"); setTimeout(()=>el.classList.remove("shake"),300); } vib([60,40,60]); SFX.wrong(); toast("Nepareizs kods"); return false; }
@@ -595,11 +619,25 @@ function checkStep(){
   S.cur.res[S.cur.idx]=[got,max];
   S.cur.ans=S.cur.ans||[]; try{ S.cur.ans[S.cur.idx]=JSON.parse(JSON.stringify(A)); }catch(e){}
   save();
-  const gate = st.type==="code"||st.type==="final";
+  const gate = st.type==="code"||st.type==="final"||st.type==="runner";
   if(st.type==="code") SFX.code(); else if(st.type==="final") SFX.shield(); else SFX.select();
   rer();
   if(gate && got!==0) toast(sgn(got)+" XP"); else if(!gate) toast("Atbilde saglabāta");
   return true;
+}
+function runSummary(r){ if(!r) return "";
+  const N=Runner.NAMES, j=Object.entries(r.jumped||{}).filter(([k,v])=>v).map(([k,v])=>`${v} ${N[k]}`), h=Object.entries(r.hits||{}).filter(([k,v])=>v).map(([k,v])=>`${N[k]} (${v})`);
+  return `${r.win?"Sargs sasniedza datu centru!":"Sargs nonāca "+r.dist+"% ceļa."} ${j.length?"Izvairījies no: "+j.join(", ")+".":""} ${h.length?`<br><b style="color:var(--amb)">Uzķēries uz:</b> ${h.join(", ")}. Reālajā dzīvē tas varētu maksāt kontu vai datus!`:"<br>Ne reizi neuzķērās. Lieliski!"}`; }
+function runStart(){
+  const m=curM(), st=stepsFor(m)[S.cur.idx];
+  if(!window.Runner){ toast("Spēle nav ielādēta. Pārlādē lapu"); return; }
+  const runs=S.cur.runs||[]; if(runs.length>=(st.tries||2)){ toast("Mēģinājumi izmantoti"); return; }
+  const sig0=sigActive().map(g=>g.id).join(",");
+  window._run = Runner.open({ avatar:avatarSVG(rankIdx(xp())), color:teamOf(S.player.team).c, len:st.len||3200, triesLeft:(st.tries||2)-runs.length,
+    interrupt:()=>{ const a=sigActive(); return a.length>0 && a.map(g=>g.id).join(",")!==sig0; },
+    onDone:r=>{ S.cur.runs=[...(S.cur.runs||[]), r]; A.runs=S.cur.runs; save(); rer(); window.scrollTo(0,0); if(S.cur.runs.length>=(st.tries||2)) checkStep(); },
+    onAbort:why=>{ rer(); toast(why==="alarm"?"Trauksme! Skrējiens apturēts, mēģinājums netiek skaitīts":"Mēģinājums netiek skaitīts");
+      if(why==="alarm") setTimeout(()=>{ const g=sigActive()[0]; if(g && !document.querySelector(".modal.alarm")) openSignal(g.id); }, 300); } });
 }
 function skipCode(){ ask("Izlaist? Tu nesaņemsi XP par šo uzdevumu.",{t:"Izlaist"},doSkip); }
 function doSkip(){ const m=curM(), st=stepsFor(m)[S.cur.idx]; A.checked=true; A.got=0; A.max=Math.round(stepMax(st)*specMul()); S.cur.res[S.cur.idx]=[0,A.max]; save(); rer(); }
@@ -856,12 +894,13 @@ function submitSignal(g,d,force){
 
 // ---------- INSTRUCTOR ----------
 let I = {tab:"codes", ok:false, stream:null};
-function iData(){ return store(IKEY)||{players:{}}; }
+function iData(){ const d=store(IKEY)||{players:{}}; Object.values(d.players||{}).forEach(normM); return d; }
 function iSave(d){ store(IKEY,d); }
+function normM(o){ if(o && Array.isArray(o.m) && o.m.length===MISSIONS.length-1){ const i=MISSIONS.findIndex(m=>m.id==="mr"); if(i>=0) o.m.splice(i,0,null); } return o; }
 function addResult(str){
   str=String(str).trim();
   if(!str.startsWith("KN1:")) throw new Error("Nav KIBERNET kods");
-  const o=JSON.parse(decodeURIComponent(escape(atob(str.slice(4)))));
+  const o=normM(JSON.parse(decodeURIComponent(escape(atob(str.slice(4))))));
   const d=iData(); const prev=d.players[o.i];
   const sig=x=>JSON.stringify([x.n,x.t,x.r,x.e,x.x,x.m,x.k,x.q,x.s]);
   if(!prev){ o._st="new"; }
@@ -1023,7 +1062,7 @@ function renderInstr(){
       ${P.map(p=>`<tr><td><b>${esc(p.n)}</b>${p.te?' <span class="badge">TESTS</span>':""}${p.man?' <span class="badge">AR ROKU</span>':""}</td><td><span class="row" style="gap:6px">${teamBadge(teamOf(p.t),20)}${teamOf(p.t).n}</span></td><td><span class="row" style="gap:6px">${ic(roleOf(p.r).i)} ${roleOf(p.r).n}${(p.e||[]).map(e=>` + ${ic(roleOf(e).i)}`).join("")}</span></td><td class="pts">${p.x}<span class="small mut"> / ${xpMaxOf(p)} · ${pctOf(p.x,xpMaxOf(p))}%</span>${keyBadges(p)}</td>${p.m.map((v,i)=>`<td class="mono">${!mOk(p,v)?"·":v}<span class="mut">/${missionMaxR(MISSIONS[i],[p.r,...(p.e||[])])}</span></td>`).join("")}<td class="mono">${p.s&&p.s[1]?p.s[0]+"/"+p.s[1]+` <span class="mut">(${p.s[2]} XP)</span>`:"·"}</td><td class="mono">${p.k.map(k=>k?"✓":"·").join("")}</td></tr>`).join("")}</table></div>
       <div class="row" style="margin:12px 0"><button class="ghost" onclick="exportCsv()">${ic("download")} CSV</button><span class="sp"></span><button class="red" onclick="ask('Dzēst visus noskenētos rezultātus?',{t:'Dzēst',cls:'red'},()=>{iSave({players:{}});render()})">${ic("trash")} Notīrīt</button></div>`;
   } else if(I.tab==="plan"){
-    const notes=["Uzrauga, palīdz","Pieņem K1 ziņojumus. Pārbauda, vai komanda runā!","Uzrauga, vai komanda apmainās ar pierādījumiem","Var apvienot ar pārtraukumu","Katrs pilda savas lomas uzdevumu; divlomu dalībnieks abus","Pieņem K2 ziņojumus individuāli","Pieņem komandu K3 ziņojumus","Kontrole, atļauts lietot pierakstus"];
+    const notesById={m1:"Uzrauga, palīdz",m2:"Pieņem K1 ziņojumus. Pārbauda, vai komanda runā!",m3:"Uzrauga, vai komanda apmainās ar pierādījumiem",m4:"Var apvienot ar pārtraukumu",mr:"Katrs izspēlē skrējienu (pilnekrāns, telefons horizontāli). 2 mēģinājumi, ieskaita labāko",m5:"Katrs pilda savas lomas uzdevumu; divlomu dalībnieks abus",m6:"Pieņem K2 ziņojumus individuāli",m7:"Pieņem komandu K3 ziņojumus",m8:"Kontrole, atļauts lietot pierakstus"}, notes=MISSIONS.map(m=>notesById[m.id]||"");
     body=`<div class="card"><span class="tag">${ic("calendar")} 80 min plāns · H.4.1</span><p class="small mut" style="margin-top:8px">Misijas jaunsargi pilda savā tempā. Minūtes pie misijām ir telefona taimeris katrai misijai.</p>
       <table class="plan" style="margin-top:10px"><tr><th>Laiks</th><th>Posms</th><th>Instruktors</th></tr>
       <tr><td class="mono">0–5</td><td>Ievads, pievienošanās (QR uz projektora), komandas un lomas</td><td class="small">Sadala komandas pa 4–5, pārliecinās, ka katrā ir visas lomas</td></tr>
@@ -1085,6 +1124,7 @@ const KN = {
       case "comments": A.c={}; st.items.forEach((it,i)=>A.c[i]= wrong ? ACTS.find(a=>!it.ok.includes(a.id)).id : it.ok[0]); break;
       case "build": A.ch=st.chips.map((c,i)=>(c.g!==wrong)?i:-1).filter(i=>i>=0).slice(0,st.need); break;
       case "code": A.code = wrong ? "0000" : codeFor(st.id); break;
+      case "runner": A.runs=[{xp:correct?50:12,win:!!correct,coins:correct?11:2,lives:correct?3:0,dist:correct?100:40,hits:{spam:0,troll:correct?0:1,virus:0,hook:correct?0:2},jumped:{spam:6,troll:5,virus:4,hook:correct?3:1}}]; S.cur.runs=A.runs; break;
       case "final": A.w = ROLES.map(r=>r.frag.toLowerCase()); break;
     }
     if(st.type!=="code") rer(); else { const el=$("#code"); if(el) el.value=A.code; }

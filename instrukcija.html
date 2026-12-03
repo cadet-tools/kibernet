@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=43">
+<link rel="stylesheet" href="assets/app.css?v=44">
 <style>
 #app{max-width:980px;padding:28px 22px 60px}
 h1{font-size:40px}
@@ -54,11 +54,11 @@ td.t{font-family:var(--m);white-space:nowrap;color:var(--cy)}
 <body>
 <div id="app"></div>
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=43"></script>
-<script src="assets/sound.js?v=43"></script>
-<script src="assets/content.js?v=43"></script>
-<script src="assets/icons.js?v=43"></script>
-<script src="assets/app.js?v=43"></script>
+<script src="assets/qrcode.min.js?v=44"></script>
+<script src="assets/sound.js?v=44"></script>
+<script src="assets/content.js?v=44"></script>
+<script src="assets/icons.js?v=44"></script>
+<script src="assets/app.js?v=44"></script>
 <script>
 "use strict";
 {
@@ -96,7 +96,7 @@ ${sec(3,"Nodarbības gaita")}
 <tr><th>Min</th><th>Prezentācijā</th><th>Tu dari</th><th>Jaunsargi dara</th></tr>
 <tr><td class="t">0–5</td><td>Titulslaids → Mērķis → Kā tas notiks → <b>Pievienojies</b> (QR)</td><td>Sadali komandas. Staigā pa klasi: vai katrā komandā ir visas 4 lomas (vai papildlomas)?</td><td>Noskenē QR, vārds, komanda, cik ir komandā, lomas</td></tr>
 <tr><td class="t">5</td><td>Lomas → Misijas → Uzdevums → Sargs → Kodi → Trauksmes → Vairogs → Rezultāts → <b>Aiziet!</b></td><td>Ap 5 min paskaidro, kā viss notiek. Tad atstāj uz ekrāna slaidu “Aiziet!”</td><td>Klausās, tad sāk misijas</td></tr>
-${MISSIONS.map((m,i)=>`<tr><td class="t">${i===0?"5–75":""}</td><td>Misija ${i+1}: <b>${m.n}</b><br><span class="small mut">telefona taimeris ${m.min} min</span></td><td>${{m1:"Uzrauga, palīdz",m2:"<b>Pieņem K1</b> (skat. 4. sadaļu)",m3:"Pēc misijas: kurš ieraksts bija bīstamākais?",m4:"Var apvienot ar pārtraukumu",m5:"Pēc misijas 1–2 komandas nolasa savu komentāru",m6:"<b>Pieņem K2</b> katram individuāli",m7:"<b>Pieņem K3</b> no visas komandas kopā",m8:"Atver paneli → <b>Skenēt</b>"}[m.id]}</td><td>${m.d}</td></tr>`).join("")}
+${MISSIONS.map((m,i)=>`<tr><td class="t">${i===0?"5–75":""}</td><td>Misija ${i+1}: <b>${m.n}</b><br><span class="small mut">telefona taimeris ${m.min} min</span></td><td>${{m1:"Uzrauga, palīdz",m2:"<b>Pieņem K1</b> (skat. 4. sadaļu)",m3:"Pēc misijas: kurš ieraksts bija bīstamākais?",m4:"Var apvienot ar pārtraukumu",mr:"Katrs izspēlē <b>Kiberskrējienu</b>: telefons horizontāli, pilnekrāns. 2 mēģinājumi, ieskaita labāko (līdz 50 XP)",m5:"Pēc misijas 1–2 komandas nolasa savu komentāru",m6:"<b>Pieņem K2</b> katram individuāli",m7:"<b>Pieņem K3</b> no visas komandas kopā",m8:"Atver paneli → <b>Skenēt</b>"}[m.id]}</td><td>${m.d}</td></tr>`).join("")}
 <tr><td class="t" style="color:var(--red)">ik ${CFG.alarmEvery} min</td><td style="color:var(--red)">${ic("siren")} Trauksmes (${Math.round(CFG.lessonMin/CFG.alarmEvery)} reizes pēc pulksteņa)</td><td>Uznirst visiem telefoniem vienā brīdī. Nākamās laiku redzi panelī → Kodi. Iesaki komandām sēdēt kopā.</td><td>Sanāk komandā, saliek savas daļas 1 minūtes laikā</td></tr>
 <tr><td class="t">75–80</td><td><b>Reitings</b> → Kontrole (spied <kbd>A</kbd> atbildēm) → Noslēgums</td><td>Skenē QR, parādi reitingu, pārrunā kļūdas (panelis → Rezultāti → vājās vietas)</td><td>Rāda QR (“Iesniegt rezultātus”)</td></tr>
 </table></div>
@@ -114,7 +114,7 @@ ${sec(5,"Lomas, komandas izmērs un trauksmes")}
 <ul class="chk">
   <li><span>4 lomas: ${ROLES.map(r=>`#${r.no} <b>${r.n}</b> (${r.ev.toLowerCase()})`).join(", ")}.</span></li>
   <li><span><b>Kopīgās misijas (2.–4.):</b> katrs telefons rāda tikai savas lomas pierādījumu, citi ir slēgti. Pareizi atbildēt var tikai sarunājoties. <b>Staigā un klausies:</b> ja komanda klusē, atgādini, ka katram ir cita informācija.</span></li>
-  <li><span><b>Specialitātes misija (5.):</b> katrai lomai savi uzdevumi (manipulāciju detektors, ģeolokācija, botu tīkls, komentāru tiesa). Ar vismaz 50% loma iegūst <b>atslēgas vārdu</b> 7. misijai. Kam ir 2 lomas, tas pilda abus uzdevumus un var iegūt 2 vārdus.</span></li>
+  <li><span><b>Specialitātes misija (${MISSIONS.findIndex(m=>m.special)+1}.):</b> katrai lomai savi uzdevumi (manipulāciju detektors, ģeolokācija, botu tīkls, komentāru tiesa). Ar vismaz 50% loma iegūst <b>atslēgas vārdu</b> ${MISSIONS.findIndex(m=>m.steps.some(s=>s.type==="final"))+1}. misijai. Kam ir 2 lomas, tas pilda abus uzdevumus un var iegūt 2 vārdus.</span></li>
   <li><span><b>Grūtība:</b> kļūda atņem punktus, ziņām jāizvēlas arī pamatojums. Ne katra skaļa ziņa ir viltus: ir arī satīra, maldinoši virsraksti un patiesas, bet pārsteidzošas ziņas.</span></li>
   <li><span><b>Komandas izmērs:</b> 4+ katram 1 loma · 3 vienam 2 lomas · 2 katram 2 lomas · 1 visas 4 lomas. Telefons pats pajautā. Lomu var pievienot arī vēlāk ar pogu “+” pie lomas.</span></li>
   <li><span><b>Nav atslēgas vārda?</b> Ja dalībnieks specialitātes misijā savai lomai ieguva mazāk par 50%, viņa telefonā ir divas izvēles: <b>atkārtot lomas uzdevumus</b> (${CFG.keyRetries} reizi; jaunais rezultāts aizstāj iepriekšējo) vai <b>“No instruktora”</b>, kur tu ievadi PIN viņa telefonā un viņam tiek <b>−${CFG.keyPenalty} XP</b>. Abi tiek ieskaitīti reitingā un redzami rezultātu tabulā.</span></li>

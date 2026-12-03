@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=43">
+<link rel="stylesheet" href="assets/app.css?v=44">
 <style>
 html,body{height:100%;overflow:hidden}
 body{background:#05080f}
@@ -200,11 +200,11 @@ kbd{font:600 14px var(--m);padding:3px 7px;border-radius:6px;border:1px solid va
 <div id="notes"></div>
 
 <script>window.KN_MODE="lib";</script>
-<script src="assets/qrcode.min.js?v=43"></script>
-<script src="assets/sound.js?v=43"></script>
-<script src="assets/content.js?v=43"></script>
-<script src="assets/icons.js?v=43"></script>
-<script src="assets/app.js?v=43"></script>
+<script src="assets/qrcode.min.js?v=44"></script>
+<script src="assets/sound.js?v=44"></script>
+<script src="assets/content.js?v=44"></script>
+<script src="assets/icons.js?v=44"></script>
+<script src="assets/app.js?v=44"></script>
 <script>
 "use strict";
 {
@@ -271,8 +271,8 @@ L.push({id:"roles", note:"Izskaidro lomas: katra loma kopīgajās misijās redz 
       <div><b>1</b><span>tu pildi visas 4 lomas</span></div>
     </div></div>`});
 
-L.push({id:"missions", note:"Parādi misijas. 2.–4. misijā katra loma redz citu pierādījumu, 5. misijā katrai lomai savs uzdevums un atslēgas vārds.", html:`
-  ${kick("target","8 misijas")}
+L.push({id:"missions", note:`Parādi misijas. 2.–4. misijā katra loma redz citu pierādījumu. ${MISSIONS.findIndex(m=>m.id==="mr")+1}. misija ir Kiberskrējiens: katrs izspēlē skrējiena spēli ar savu Sargu (telefons horizontāli, līdz 50 XP). ${MISSIONS.findIndex(m=>m.special)+1}. misijā katrai lomai savs uzdevums un atslēgas vārds.`, html:`
+  ${kick("target",MISSIONS.length+" misijas")}
   <h2 class="rv">Ko tu darīsi operācijā</h2>
   <div class="mgrid">${MISSIONS.map((m,i)=>{ return `<div class="mcard rv"><div class="row" style="gap:12px"><span class="hdic">${ic(m.i)}</span><span class="mono mut" style="font-size:16px">${i+1}</span><span class="sp"></span><span class="mono" style="font-size:15px;color:var(--amb);display:flex;gap:5px;align-items:center">${ic("clock")} ${m.min}${m.perRole?"+":""} min</span></div><b>${m.n}</b><p>${m.d}</p>${m.special?`<span class="badge role">${ic("target")} katrai lomai savs</span>`:m.team?`<span class="badge role">${ic("users")} sadalīti pierādījumi</span>`:""}</div>`; }).join("")}</div>`});
 
@@ -322,7 +322,7 @@ L.push({id:"alarms", note:`Trauksmes notiek pēc pulksteņa ik ${CFG.alarmEvery}
     <div class="box rv"><h3>${ic("clock")} Jo ātrāk, jo labāk</h3><p style="margin:0">Pirmajās <b style="color:var(--li)">20 sekundēs</b> pilni punkti, tad punkti samazinās. Pēc <b style="color:var(--red)">1 minūtes</b> uzbrukums izdodas, un kodu vairs nevar ievadīt. Sēdiet kopā!</p></div>
   </div>`});
 
-L.push({id:"shield", note:"Atslēgas vārdu katra loma iegūst 5. misijā (specialitātes misijā), ja izpilda vismaz 50%. Divlomu dalībnieks var iegūt 2 vārdus. Ja kāds neieguva, vārds ir instruktora panelī (aizklāts ar PIN).", html:`
+L.push({id:"shield", note:`Atslēgas vārdu katra loma iegūst ${MISSIONS.findIndex(m=>m.special)+1}. misijā (specialitātes misijā), ja izpilda vismaz 50%. Divlomu dalībnieks var iegūt 2 vārdus. Ja kāds neieguva: telefonā var 1 reizi atkārtot lomas uzdevumus vai saņemt vārdu no instruktora ar PIN (−${CFG.keyPenalty} XP).`, html:`
   ${kick("key","Fināla operācija")}
   <h2 class="rv">Četras atslēgas, viens vairogs</h2>
   <div class="keys rv">${ROLES.map((r,k)=>`<div class="kslot"><div class="mono mut" style="font-size:15px">#${r.no} ${r.n}</div><div class="kw2"><span class="kq" style="animation-delay:${k*.35}s">? ? ? ? ?</span><span class="kw" style="animation-delay:${k*.35}s">${["ALFA","BRAVO","DELTA","EHO"][k]}</span></div></div>`).join("")}</div>
@@ -333,7 +333,7 @@ L.push({id:"shield", note:"Atslēgas vārdu katra loma iegūst 5. misijā (speci
 L.push({id:"submit", note:"Beigās jaunsargi spiež “Iesniegt rezultātus” un parāda QR. Tu skenē instruktora panelī (vislabāk datora kamera, tajā pašā pārlūkā), un reitings parādās nākamajā slaidā.", html:`
   ${kick("upload","Rezultāts")}
   <h2 class="rv">Parādi QR, un reitings parādās uz ekrāna</h2>
-  <div class="flow" style="margin-top:50px">${[["checkcircle","Pabeidz kontroli","8. misija: 3 jautājumi"],["upload","Iesniegt rezultātus","Telefons parāda QR kodu"],["scan","Instruktors noskenē","Pienes telefonu pie kameras"],["trophy","Komandu reitings","Parādās uz ekrāna"]].map(([i,t,d],k)=>`<div class="fstep rv"><div class="fic">${ic(i)}<span>${k+1}</span></div><b>${t}</b><p>${d}</p></div>`).join(`<div class="farr rv">${ic("right")}</div>`)}</div>
+  <div class="flow" style="margin-top:50px">${[["checkcircle","Pabeidz kontroli",`${MISSIONS.length}. misija: 3 jautājumi`],["upload","Iesniegt rezultātus","Telefons parāda QR kodu"],["scan","Instruktors noskenē","Pienes telefonu pie kameras"],["trophy","Komandu reitings","Parādās uz ekrāna"]].map(([i,t,d],k)=>`<div class="fstep rv"><div class="fic">${ic(i)}<span>${k+1}</span></div><b>${t}</b><p>${d}</p></div>`).join(`<div class="farr rv">${ic("right")}</div>`)}</div>
   <div class="box rv" style="margin-top:auto"><p style="margin:0">Starprezultātu var parādīt jebkurā brīdī. Atkārtota skenēšana vienkārši atjauno tavu rezultātu.</p></div>`});
 
 L.push({id:"go", note:"Starta slaids. Atstāj to uz ekrāna, kamēr komandas strādā. Augšā redzams nodarbības pulkstenis. Trauksmes uznāk tikai jaunsargu telefonos.", html:`

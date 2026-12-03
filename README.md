@@ -2,7 +2,7 @@
 
 Interaktīva komandu spēle Jaunsardzes nodarbībai **H.4.1. Medijpratība, n-etiķete, komentāri internetā** (2×40 min).
 
-Jaunsargi savos telefonos iziet 8 misijas, iegūst XP un uzlabo savu tēlu “Sargu”. Katrs komandā pilda savu lomu, un fināla operācijā komandai jāsaliek kopā visu lomu atslēgas vārdi. Pie instruktora jaunsargi nāk ziņot kā pie pieaugušā un saņem kodu kā parakstu. Beigās katrs parāda rezultātu QR, instruktors to noskenē un redz komandu reitingu.
+Jaunsargi savos telefonos iziet 9 misijas, iegūst XP un uzlabo savu tēlu “Sargu”. Katrs komandā pilda savu lomu, un fināla operācijā komandai jāsaliek kopā visu lomu atslēgas vārdi. Pie instruktora jaunsargi nāk ziņot kā pie pieaugušā un saņem kodu kā parakstu. Beigās katrs parāda rezultātu QR, instruktors to noskenē un redz komandu reitingu.
 
 **Nav servera un nav datubāzes.** Viss notiek un glabājas katrā ierīcē (localStorage).
 
@@ -29,7 +29,8 @@ Instruktora PIN pēc noklusējuma ir **1918**. To maina failā `assets/content.j
 | 4 | Moderators | Komentāri un reakcijas | Komentāru tiesa | CIENI |
 
 - **Kopīgās misijas (2.–4.):** katrs telefons rāda tikai savas lomas pierādījumu, citi ir slēgti. Pareizi atbildēt var tikai sarunājoties.
-- **Specialitātes misija (5.):** katrai lomai savi uzdevumi; ar ≥50% loma iegūst atslēgas vārdu 7. misijai.
+- **Kiberskrējiens (5.):** skrējiena spēle (kā Chrome dinozaurs) ar paša Sargu: pārlec spamam, troļļiem, vīrusiem, pietupies zem pikšķerēšanas āķiem, vāc vairogus. Pilnekrāns, telefons horizontāli, 2 mēģinājumi, ieskaita labāko, līdz 50 XP. Kods: `assets/runner.js`.
+- **Specialitātes misija (6.):** katrai lomai savi uzdevumi; ar ≥50% loma iegūst atslēgas vārdu 8. misijai.
 - **Grūtība:** kļūda atņem punktus, ziņām jāizvēlas pamatojums (pazīmes).
 - **Komandas izmērs:** 4+ katram 1 loma · 3 vienam 2 lomas · 2 katram 2 lomas · 1 visas 4 lomas. Divlomu dalībnieks redz abu lomu pierādījumus un pilda abu lomu specialitātes uzdevumus.
 
@@ -41,10 +42,11 @@ Instruktora PIN pēc noklusējuma ir **1918**. To maina failā `assets/content.j
 | 2 | Ziņu plūsma (6 ziņas) + kods K1 | sadalīti pierādījumi | 16 min |
 | 3 | Digitālās pēdas | sadalīti pierādījumi | 10 min |
 | 4 | Botu medības | sadalīti pierādījumi | 8 min |
-| 5 | Specialitātes misija | katrai lomai savs | 9 min (+6 par katru papildlomu) |
-| 6 | Trauksmes signāls + kods K2 | individuāli | 6 min |
-| 7 | Komandas operācija VAIROGS + kods K3 | visa komanda | 6 min |
-| 8 | Kontrole (J1–J3) | individuāli | 5 min |
+| 5 | Kiberskrējiens (spēle, līdz 50 XP) | individuāli | 4 min |
+| 6 | Specialitātes misija | katrai lomai savs | 9 min (+6 par katru papildlomu) |
+| 7 | Trauksmes signāls + kods K2 | individuāli | 6 min |
+| 8 | Komandas operācija VAIROGS + kods K3 | visa komanda | 6 min |
+| 9 | Kontrole (J1–J3) | individuāli | 5 min |
 
 ## Pēkšņās trauksmes
 
